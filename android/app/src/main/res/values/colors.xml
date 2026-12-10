@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- bg.canvas (tema oscuro, el de arranque de la app). -->
+    <color name="elsa_canvas">#030700</color>
+    <color name="ic_launcher_background">#030700</color>
+</resources>

@@ -5,28 +5,48 @@ import '../theme/theme.dart';
 
 /// `Componentes / Marca / Logo` · 46,7 × 26, color `color.logo`
 /// (verde en oscuro, negro en claro).
+///
+/// Usa el logo oficial de `assets/logos/` (el mismo del icono de la app y
+/// de la pantalla de arranque). Ese SVG trae un margen transparente
+/// simétrico alrededor del dibujo; [height] es la altura del dibujo, sin
+/// el margen, para que mida lo mismo que en Penpot.
 class ElsaLogo extends StatelessWidget {
   const ElsaLogo({super.key, this.height = 26, this.color});
 
+  /// Altura visible del logo.
   final double height;
 
   /// Por defecto, `color.logo`.
   final Color? color;
 
-  static const _ratio = 46.719 / 26;
+  static const asset = 'assets/logos/elsa-logo-verde-pantalla.svg';
+
+  // Dibujo de 921,3 × 512,2 dentro del viewBox de 938 × 530.
+  static const _ratio = 921.34375 / 512.15625;
+  static const _bleedX = 938 / 921.34375;
+  static const _bleedY = 530 / 512.15625;
 
   @override
   Widget build(BuildContext context) {
+    final width = height * _ratio;
     return Semantics(
       label: 'ELSA',
       image: true,
-      child: SvgPicture.asset(
-        'assets/brand/elsa_logo.svg',
+      child: SizedBox(
+        width: width,
         height: height,
-        width: height * _ratio,
-        colorFilter: ColorFilter.mode(
-          color ?? context.elsaColors.logo,
-          BlendMode.srcIn,
+        child: OverflowBox(
+          minWidth: width * _bleedX,
+          maxWidth: width * _bleedX,
+          minHeight: height * _bleedY,
+          maxHeight: height * _bleedY,
+          child: SvgPicture.asset(
+            asset,
+            colorFilter: ColorFilter.mode(
+              color ?? context.elsaColors.logo,
+              BlendMode.srcIn,
+            ),
+          ),
         ),
       ),
     );

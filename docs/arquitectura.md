@@ -265,6 +265,8 @@ Feature `features/onboarding/`, mismas capas que auth.
 - Componentes con prefijo `Elsa` desde `core/widgets/widgets.dart` (botones, campos, checkbox, chips, avisos, hojas, navegación, tarjetas, progreso, estados…). `ElsaPressable` da hover, presionado, foco y deshabilitado comunes.
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
+- Marca: el logo oficial está en `assets/logos/` (SVG y PNG en blanco, negro y verde); `ElsaLogo` usa el SVG verde teñido con `color.logo`. Los originales de Illustrator (`assets/vectores-ai/`) son fuente de diseño y **no** se empaquetan en la app.
+- Icono de instalación y pantalla de arranque nativa (Android e iOS) se generan con `python3 tool/generate_app_icons.py` (necesita `rsvg-convert` y `magick`). Si cambia el logo, se vuelve a ejecutar; no hace falta ningún paquete.
 
 ## Textos y localización
 
