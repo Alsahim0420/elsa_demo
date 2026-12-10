@@ -48,6 +48,28 @@ void main() {
     expect(appRedirect(auth, s, AppRoutes.devices), isNull);
   });
 
+  test('objetivos y plan: con la entrada hecha se permiten; si no, no', () {
+    const goals = [
+      AppRoutes.goal,
+      AppRoutes.racePlanEntry,
+      AppRoutes.ownRace,
+      AppRoutes.racePlanSetup,
+      AppRoutes.racePlan,
+      AppRoutes.session,
+    ];
+    for (final route in goals) {
+      expect(appRedirect(auth, OnboardingStage.done, route), isNull);
+      expect(
+        appRedirect(auth, OnboardingStage.entryPending, route),
+        AppRoutes.onboardingEntry,
+      );
+      expect(
+        appRedirect(AuthStatus.unauthenticated, OnboardingStage.done, route),
+        AppRoutes.login,
+      );
+    }
+  });
+
   test('los estados intermedios de la sesión siguen como antes', () {
     expect(
       appRedirect(

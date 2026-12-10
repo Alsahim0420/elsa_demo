@@ -1,0 +1,640 @@
+import 'dart:math' as math;
+
+import '../../domain/entities/goal.dart';
+import '../../domain/entities/race_plan.dart';
+import '../../domain/entities/ranking.dart';
+import '../../domain/entities/session.dart';
+import '../../domain/entities/subscription.dart';
+import '../../domain/validators/goal_validators.dart';
+import '../models/goal_model.dart';
+import '../models/goal_ranking_model.dart';
+import '../models/planned_session_model.dart';
+import '../models/race_plan_model.dart';
+import '../models/race_route_model.dart';
+import '../models/saved_race_model.dart';
+import 'goals_exception.dart';
+import 'goals_remote_data_source.dart';
+
+/// Servidor simulado de objetivos, planes de carrera y sesiones.
+///
+/// Datos de prueba (cubren los estados de Penpot · 03 Objetivos y plan):
+/// - Catálogo: `g-medellin` «Maratón de Medellín» (oficial, con GPX y
+///   ranking), `g-media-medellin` (propuesta de Laura Gómez, sin GPX:
+///   patrón del catálogo; ranking vacío), `g-oriente` «Gran Fondo Oriente
+///   Antioqueño» (ciclismo; simula estadísticas apagadas en el ranking),
+///   `g-bogota` y `g-letras`.
+/// - Crear un objetivo con el nombre (y año) de uno del catálogo da 409.
+/// - «Buscar ruta»: «oriente» o «gran fondo» → dos rutas propuestas;
+///   «medellín» o «letras» → una; «etapas», «multideporte», «triatlón» o
+///   «duatlón» → no disponible; cualquier otro nombre → no encontrada.
+/// - Sesiones de la semana relativas a hoy: hecha hace 3 días, saltada
+///   ayer (sin motivo), la de hoy planeada (ciclismo, 60 min, TSS 210) y
+///   una mañana.
+/// - Empieza en [tier] Free; «Quiero ser Premium» la cambia al instante.
+/// - [failLoads] y [failSaves] hacen fallar cargas y guardados.
+class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
+  FakeGoalsRemoteDataSource({
+    this.latency = const Duration(milliseconds: 500),
+    this.failLoads = false,
+    this.failSaves = false,
+    this.tier = SubscriptionTier.free,
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now {
+    _sessions = {for (final s in _seedSessions(_now())) s.id: s};
+  }
+
+  final Duration latency;
+  bool failLoads;
+  bool failSaves;
+  SubscriptionTier tier;
+  final DateTime Function() _now;
+
+  final Map<String, GoalModel> _goals = {for (final g in _catalog) g.id: g};
+  final Map<String, RacePlanModel> _plans = {};
+  late final Map<String, PlannedSessionModel> _sessions;
+  String? _joinedGoalId;
+  var _created = 0;
+
+  // ── Catálogo ──────────────────────────────────────────────────────────
+
+  static final _catalog = [
+    GoalModel(
+      id: 'g-medellin',
+      name: 'Maratón de Medellín',
+      sport: GoalSport.running,
+      date: DateTime(2027, 9, 6),
+      city: 'Medellín',
+      distanceKm: 42.195,
+      elevationGainM: 480,
+      route: _route('Ruta oficial 2027', 42.2, 480, base: 1480),
+    ),
+    GoalModel(
+      id: 'g-media-medellin',
+      name: 'Media Maratón de Medellín',
+      sport: GoalSport.running,
+      date: DateTime(2027, 5, 16),
+      city: 'Medellín',
+      distanceKm: 21.0975,
+      elevationGainM: 210,
+      origin: GoalOrigin.athlete,
+      proposedBy: 'Laura Gómez',
+    ),
+    GoalModel(
+      id: 'g-oriente',
+      name: 'Gran Fondo Oriente Antioqueño',
+      sport: GoalSport.cycling,
+      date: DateTime(2027, 3, 14),
+      city: 'Guatapé, Antioquia',
+      distanceKm: 120,
+      elevationGainM: 2100,
+      route: _route('Ruta oficial 2027', 120, 2100, base: 1900),
+    ),
+    GoalModel(
+      id: 'g-bogota',
+      name: 'Media Maratón de Bogotá',
+      sport: GoalSport.running,
+      date: DateTime(2027, 7, 25),
+      city: 'Bogotá',
+      distanceKm: 21.0975,
+      elevationGainM: 150,
+    ),
+    GoalModel(
+      id: 'g-letras',
+      name: 'Ascenso al Alto de Letras',
+      sport: GoalSport.cycling,
+      date: DateTime(2027, 6, 20),
+      city: 'Mariquita, Tolima',
+      distanceKm: 80,
+      elevationGainM: 3800,
+      route: _route('Mariquita · Alto de Letras', 80, 3800, base: 500),
+    ),
+  ];
+
+  static final Map<String, Map<RankingMetric, GoalRankingModel>> _rankings = {
+    'g-medellin': {
+      RankingMetric.distance: const GoalRankingModel(
+        entries: [
+          RankingEntryModel(position: 1, name: 'Valentina Ríos', value: 182),
+          RankingEntryModel(position: 2, name: 'Andrés Rojas', value: 164),
+          RankingEntryModel(position: 3, value: 121),
+        ],
+      ),
+      RankingMetric.elevation: const GoalRankingModel(
+        entries: [
+          RankingEntryModel(position: 1, name: 'Andrés Rojas', value: 2350),
+          RankingEntryModel(position: 2, name: 'Valentina Ríos', value: 1980),
+          RankingEntryModel(position: 3, value: 1240),
+        ],
+      ),
+    },
+    'g-oriente': {
+      for (final m in RankingMetric.values)
+        m: GoalRankingModel(
+          statsHidden: true,
+          entries: [
+            RankingEntryModel(
+              position: 3,
+              value: m == RankingMetric.distance ? 121 : 1240,
+            ),
+          ],
+        ),
+    },
+  };
+
+  /// Perfil sintético: subidas y bajadas suaves alrededor de [base].
+  static RaceRouteModel _route(
+    String name,
+    double km,
+    int gain, {
+    required double base,
+  }) {
+    const n = 40;
+    final amp = gain / 6;
+    return RaceRouteModel(
+      name: name,
+      distanceKm: km,
+      elevationGainM: gain,
+      profile: [
+        for (var i = 0; i <= n; i++)
+          RoutePointModel(
+            distanceKm: double.parse((km * i / n).toStringAsFixed(2)),
+            elevationM: double.parse(
+              (base +
+                      amp * math.sin(i / n * math.pi * 3) +
+                      amp * 0.6 * math.sin(i / n * math.pi * 7))
+                  .toStringAsFixed(1),
+            ),
+          ),
+      ],
+    );
+  }
+
+  static List<PlannedSessionModel> _seedSessions(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    DateTime day(int offset) =>
+        DateTime(today.year, today.month, today.day + offset);
+    const blocks = [
+      SessionBlockModel(kind: SessionBlockKind.warmUp, minutes: 10, zone: 1),
+      SessionBlockModel(kind: SessionBlockKind.main, minutes: 40, zone: 3),
+      SessionBlockModel(kind: SessionBlockKind.coolDown, minutes: 10, zone: 1),
+    ];
+    return [
+      PlannedSessionModel(
+        id: 'sesion-hecha',
+        sport: GoalSport.running,
+        date: day(-3),
+        minutes: 45,
+        tss: 60,
+        blocks: const [
+          SessionBlockModel(
+            kind: SessionBlockKind.warmUp,
+            minutes: 10,
+            zone: 1,
+          ),
+          SessionBlockModel(kind: SessionBlockKind.main, minutes: 30, zone: 2),
+          SessionBlockModel(
+            kind: SessionBlockKind.coolDown,
+            minutes: 5,
+            zone: 1,
+          ),
+        ],
+        modes: const [SessionMode.outdoor],
+        status: SessionStatus.done,
+        doneAt: day(-3).add(const Duration(hours: 7)),
+      ),
+      PlannedSessionModel(
+        id: 'sesion-saltada',
+        sport: GoalSport.cycling,
+        date: day(-1),
+        minutes: 90,
+        tss: 120,
+        blocks: const [
+          SessionBlockModel(
+            kind: SessionBlockKind.warmUp,
+            minutes: 15,
+            zone: 1,
+          ),
+          SessionBlockModel(kind: SessionBlockKind.main, minutes: 65, zone: 2),
+          SessionBlockModel(
+            kind: SessionBlockKind.coolDown,
+            minutes: 10,
+            zone: 1,
+          ),
+        ],
+        status: SessionStatus.skipped,
+      ),
+      PlannedSessionModel(
+        id: 'sesion-hoy',
+        sport: GoalSport.cycling,
+        date: today,
+        minutes: 60,
+        tss: 210,
+        blocks: blocks,
+      ),
+      PlannedSessionModel(
+        id: 'sesion-manana',
+        sport: GoalSport.running,
+        date: day(1),
+        minutes: 40,
+        tss: 45,
+        blocks: const [
+          SessionBlockModel(
+            kind: SessionBlockKind.warmUp,
+            minutes: 10,
+            zone: 1,
+          ),
+          SessionBlockModel(kind: SessionBlockKind.main, minutes: 25, zone: 2),
+          SessionBlockModel(
+            kind: SessionBlockKind.coolDown,
+            minutes: 5,
+            zone: 1,
+          ),
+        ],
+        modes: const [SessionMode.outdoor],
+      ),
+    ];
+  }
+
+  // ── Utilidades ────────────────────────────────────────────────────────
+
+  Future<void> _delay() async {
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
+  }
+
+  Future<void> _load() async {
+    await _delay();
+    if (failLoads) throw const GoalsException(GoalsException.network);
+  }
+
+  Future<void> _save() async {
+    await _delay();
+    if (failSaves) throw const GoalsException(GoalsException.network);
+  }
+
+  GoalModel _goal(String id) =>
+      _goals[id] ?? (throw const GoalsException(GoalsException.notFound));
+
+  PlannedSessionModel _session(String id) =>
+      _sessions[id] ?? (throw const GoalsException(GoalsException.notFound));
+
+  static const _stopWords = {'de', 'del', 'la', 'el', 'los', 'las', 'y', 'en'};
+
+  static Set<String> _tokens(String name) => {
+    for (final w in GoalValidators.normalize(name).split(' '))
+      if (w.length > 2 && !_stopWords.contains(w) && int.tryParse(w) == null) w,
+  };
+
+  /// Nombre sin el año final («Maratón de Medellín 2027»).
+  static ({String name, int? year}) _splitYear(String name) {
+    final m = RegExp(r'^(.*?)\s+(\d{4})$').firstMatch(name.trim());
+    return m == null
+        ? (name: name, year: null)
+        : (name: m[1]!, year: int.parse(m[2]!));
+  }
+
+  // ── Objetivos ─────────────────────────────────────────────────────────
+
+  @override
+  Future<List<GoalModel>> searchGoals(String query) async {
+    await _load();
+    final q = GoalValidators.normalize(query);
+    return [
+      for (final g in _goals.values)
+        if (q.isEmpty || GoalValidators.normalize(g.name).contains(q)) g,
+    ]..sort((a, b) => a.date.compareTo(b.date));
+  }
+
+  @override
+  Future<GoalModel> fetchGoal(String id) async {
+    await _load();
+    return _goal(id);
+  }
+
+  @override
+  Future<GoalRankingModel> fetchRanking(
+    String goalId,
+    RankingMetric metric,
+  ) async {
+    await _load();
+    _goal(goalId);
+    return _rankings[goalId]?[metric] ?? const GoalRankingModel(entries: []);
+  }
+
+  @override
+  Future<GoalModel?> fetchJoinedGoal() async {
+    await _load();
+    final id = _joinedGoalId;
+    return id == null ? null : _goals[id];
+  }
+
+  @override
+  Future<GoalModel> joinGoal(String id) async {
+    await _save();
+    final previous = _joinedGoalId;
+    if (previous != null) {
+      _goals[previous] = _goals[previous]!.copyWith(joined: false);
+    }
+    final joined = _goal(id).copyWith(joined: true);
+    _goals[id] = joined;
+    _joinedGoalId = id;
+    return joined;
+  }
+
+  @override
+  Future<List<GoalModel>> findSimilar(String name) async {
+    await _load();
+    final words = _tokens(name);
+    return [
+      for (final g in _goals.values)
+        if (_tokens(g.name).intersection(words).isNotEmpty) g,
+    ];
+  }
+
+  @override
+  Future<GoalModel> createGoal({
+    required String name,
+    required DateTime date,
+    required double distanceKm,
+    required String city,
+    required GoalSport sport,
+    RaceRouteModel? route,
+  }) async {
+    await _save();
+    final split = _splitYear(name);
+    final key = GoalValidators.normalize(split.name);
+    final year = split.year ?? date.year;
+    final duplicate = _goals.values.any(
+      (g) => GoalValidators.normalize(g.name) == key && g.date.year == year,
+    );
+    if (duplicate) throw const GoalsException(GoalsException.alreadyInCatalog);
+    final goal = GoalModel(
+      id: 'g-nuevo-${++_created}',
+      name: name.trim(),
+      sport: sport,
+      date: date,
+      city: city.trim(),
+      distanceKm: distanceKm,
+      elevationGainM: route?.elevationGainM,
+      origin: GoalOrigin.athlete,
+      route: route,
+    );
+    _goals[goal.id] = goal;
+    return goal;
+  }
+
+  // ── Mi propia carrera ─────────────────────────────────────────────────
+
+  @override
+  Future<List<RaceRouteModel>> searchRoutes(String raceName) async {
+    await _load();
+    final q = GoalValidators.normalize(raceName);
+    bool has(List<String> words) => words.any(q.contains);
+    if (has(['etapas', 'multideporte', 'triatlon', 'duatlon'])) {
+      throw const GoalsException(GoalsException.unsupportedFormat);
+    }
+    if (has(['oriente', 'gran fondo'])) {
+      return [
+        _route('Ruta oficial 2027', 120, 2100, base: 1900),
+        _route('Ruta corta', 80, 1300, base: 1900),
+      ];
+    }
+    if (has(['medellin'])) {
+      return [_route('Ruta oficial 2027', 42.2, 480, base: 1480)];
+    }
+    if (has(['letras'])) {
+      return [_route('Mariquita · Alto de Letras', 80, 3800, base: 500)];
+    }
+    throw const GoalsException(GoalsException.raceNotFound);
+  }
+
+  @override
+  Future<SavedRaceModel> saveOwnRace({
+    required String name,
+    required DateTime date,
+    required GoalSport sport,
+    required double distanceKm,
+    required int startHour,
+    required int startMinute,
+    RaceRouteModel? route,
+    int? elevationGainM,
+  }) async {
+    await _save();
+    final goal = GoalModel(
+      id: 'g-propia-${++_created}',
+      name: name.trim(),
+      sport: sport,
+      date: date,
+      city: '',
+      distanceKm: route?.distanceKm ?? distanceKm,
+      elevationGainM: route?.elevationGainM ?? elevationGainM,
+      origin: GoalOrigin.athlete,
+      route: route,
+      joined: true,
+    );
+    final previous = _joinedGoalId;
+    if (previous != null) {
+      _goals[previous] = _goals[previous]!.copyWith(joined: false);
+    }
+    _goals[goal.id] = goal;
+    _joinedGoalId = goal.id;
+    return SavedRaceModel(
+      goal: goal,
+      startHour: startHour,
+      startMinute: startMinute,
+      weekHours: const [1, 2, 0, 1.5, 2, 3, 0],
+      planOpensOn: DateTime(date.year, date.month, date.day - 30),
+    );
+  }
+
+  // ── Plan de carrera ───────────────────────────────────────────────────
+
+  @override
+  Future<RacePlanModel> generatePlan({
+    required String goalId,
+    required double weightKg,
+    RaceRouteModel? route,
+  }) async {
+    await _save();
+    final goal = _goal(goalId);
+    final plan = _buildPlan(goal, weightKg, route ?? goal.route);
+    _plans[goalId] = plan;
+    _weights[goalId] = weightKg;
+    return plan;
+  }
+
+  final Map<String, double> _weights = {};
+
+  @override
+  Future<RacePlanModel> fetchPlan(String goalId) async {
+    await _load();
+    return _plans[goalId] ??
+        (throw const GoalsException(GoalsException.notFound));
+  }
+
+  @override
+  Future<RacePlanModel> regeneratePlan(String goalId) async {
+    await _save();
+    final current =
+        _plans[goalId] ?? (throw const GoalsException(GoalsException.notFound));
+    if (current.regenerationsLeft <= 0) {
+      throw const GoalsException(GoalsException.quotaExhausted);
+    }
+    final left = current.regenerationsLeft - 1;
+    final goal = _goal(goalId);
+    final plan = _buildPlan(
+      goal,
+      _weights[goalId] ?? GoalValidators.defaultWeightKg,
+      goal.route,
+      variation: RacePlan.maxRegenerations - left,
+    ).copyWith(regenerationsLeft: left, raceDate: current.raceDate);
+    _plans[goalId] = plan;
+    return plan;
+  }
+
+  @override
+  Future<RacePlanModel> changeRaceDate(String goalId, DateTime date) async {
+    await _save();
+    final current =
+        _plans[goalId] ?? (throw const GoalsException(GoalsException.notFound));
+    _goals[goalId] = _goal(goalId).copyWith(date: date);
+    final plan = current.copyWith(raceDate: date);
+    _plans[goalId] = plan;
+    return plan;
+  }
+
+  /// Plan simulado: ritmo según deporte, distancia, desnivel y peso; tres
+  /// tramos (salida contenida, ritmo y cierre), dos hitos y una toma por
+  /// hora. El Maratón de Medellín a 68 kg da 3 h 40 min a 5:13 /km.
+  static RacePlanModel _buildPlan(
+    GoalModel goal,
+    double weightKg,
+    RaceRouteModel? route, {
+    int variation = 0,
+  }) {
+    final km = route?.distanceKm ?? goal.distanceKm;
+    final gain = route?.elevationGainM ?? goal.elevationGainM ?? 0;
+    final running = goal.sport == GoalSport.running;
+    final int pace;
+    if (running) {
+      pace =
+          287 +
+          (km * 0.4).round() +
+          (gain / 100).round() +
+          ((weightKg - 60) / 2).round() -
+          variation;
+    } else {
+      final speed =
+          32 - (gain / km) * 0.4 - (weightKg - 60) * 0.05 + variation * 0.2;
+      pace = (3600 / speed).round();
+    }
+    final n = km.round();
+    final a = (n * 0.24).round(), b = (n * 0.71).round();
+    int at(double f) => (pace * (1 + f)).round();
+    final total = (pace * km).round();
+    final hours = (total / 3600).ceil();
+    return RacePlanModel(
+      goalId: goal.id,
+      goalName: goal.name,
+      sport: goal.sport,
+      raceDate: goal.date,
+      distanceKm: km,
+      targetTimeSeconds: total,
+      paceSeconds: pace,
+      segments: [
+        RaceSegmentModel(fromKm: 1, toKm: a, paceSeconds: at(-0.025)),
+        RaceSegmentModel(fromKm: a + 1, toKm: b, paceSeconds: at(0.006)),
+        RaceSegmentModel(fromKm: b + 1, toKm: n, paceSeconds: at(0.054)),
+      ],
+      milestones: [
+        RaceMilestoneModel(
+          km: (n / 2).round(),
+          fuel: RaceFuel.gel,
+          waterMl: 250,
+        ),
+        RaceMilestoneModel(km: (n * 0.83).round(), fuel: RaceFuel.caffeineGel),
+      ],
+      hydration: [
+        for (var h = 1; h <= hours; h++)
+          HydrationHourModel(hour: h, ml: 500, electrolytes: true),
+      ],
+      nutrition: [
+        for (var h = 1; h <= hours; h++)
+          NutritionHourModel(hour: h, gels: running ? 1 : 2, gramsPerGel: 25),
+      ],
+    );
+  }
+
+  // ── Sesiones ──────────────────────────────────────────────────────────
+
+  @override
+  Future<List<PlannedSessionModel>> fetchWeekSessions() async {
+    await _load();
+    return _sessions.values.toList()..sort((a, b) => a.date.compareTo(b.date));
+  }
+
+  @override
+  Future<PlannedSessionModel> fetchSession(String id) async {
+    await _load();
+    return _session(id);
+  }
+
+  @override
+  Future<PlannedSessionModel> markDone(String id) async {
+    await _save();
+    final s = _session(id);
+    final done = s.copyWith(
+      status: SessionStatus.done,
+      previousStatus: () => s.status,
+      doneAt: _now,
+    );
+    _sessions[id] = done;
+    return done;
+  }
+
+  @override
+  Future<PlannedSessionModel> undoDone(String id) async {
+    await _save();
+    final s = _session(id);
+    if (!s.toEntity().canUndo(_now())) {
+      throw const GoalsException(GoalsException.network);
+    }
+    final undone = s.copyWith(
+      status: s.previousStatus ?? SessionStatus.planned,
+      previousStatus: () => null,
+      doneAt: () => null,
+    );
+    _sessions[id] = undone;
+    return undone;
+  }
+
+  @override
+  Future<PlannedSessionModel> reschedule(String id, DateTime date) async {
+    await _save();
+    if (tier != SubscriptionTier.premium) {
+      throw const GoalsException(GoalsException.premiumRequired);
+    }
+    final moved = _session(id).copyWith(date: date);
+    _sessions[id] = moved;
+    return moved;
+  }
+
+  @override
+  Future<void> sendToDevice(String id, SessionMode mode) async {
+    await _save();
+    _session(id);
+  }
+
+  // ── Suscripción ───────────────────────────────────────────────────────
+
+  @override
+  Future<SubscriptionTier> fetchTier() async {
+    await _load();
+    return tier;
+  }
+
+  @override
+  Future<SubscriptionTier> startPremium() async {
+    await _save();
+    return tier = SubscriptionTier.premium;
+  }
+}

@@ -296,7 +296,7 @@ class ElsaLinkArrow extends StatelessWidget {
       builder: (context, states) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: style),
+          Flexible(child: Text(label, style: style)),
           const SizedBox(width: ElsaSpace.space1),
           ExcludeSemantics(child: Text('→', style: style)),
         ],

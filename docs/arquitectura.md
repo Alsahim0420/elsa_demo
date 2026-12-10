@@ -21,14 +21,15 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 7. [Ambientes](#ambientes)
 8. [Autenticación](#autenticación)
 9. [Onboarding y primeros pasos](#onboarding-y-primeros-pasos)
-10. [Errores](#errores)
-11. [Tema y componentes](#tema-y-componentes)
-12. [Textos y localización](#textos-y-localización)
-13. [Generación de código](#generación-de-código)
-14. [Pruebas](#pruebas)
-15. [Cómo agregar un feature](#cómo-agregar-un-feature)
-16. [Comandos](#comandos)
-17. [Simulado y pendiente](#simulado-y-pendiente)
+10. [Objetivos y plan](#objetivos-y-plan)
+11. [Errores](#errores)
+12. [Tema y componentes](#tema-y-componentes)
+13. [Textos y localización](#textos-y-localización)
+14. [Generación de código](#generación-de-código)
+15. [Pruebas](#pruebas)
+16. [Cómo agregar un feature](#cómo-agregar-un-feature)
+17. [Comandos](#comandos)
+18. [Simulado y pendiente](#simulado-y-pendiente)
 
 ---
 
@@ -45,6 +46,7 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 | Almacenamiento seguro | `flutter_secure_storage` (tokens) |
 | Tipografías e iconos | `google_fonts` (Archivo, Inter, Inter Tight); Phosphor Regular empaquetado en `assets/fonts` |
 | Imágenes vectoriales | `flutter_svg` (logos en `assets/brand`) |
+| Archivos | `file_picker` (elegir el GPX de una ruta). El GPX se lee sin paquetes extra (`GpxParser`). |
 
 ## Estructura de carpetas
 
@@ -67,6 +69,8 @@ lib/
     widgets/                Componentes base Elsa* (barril: widgets.dart)
   features/
     auth/                   Acceso (completo, ver abajo)
+    onboarding/             Onboarding y primeros pasos
+    goals/                  Objetivos, plan de carrera y sesiones (Penpot · 03)
     home/                   Inicio provisional
     design_system/          Galería de componentes (ruta /sistema-de-diseno)
 test/
@@ -189,8 +193,8 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 
 ## Rutas y redirección
 
-- Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`.
-- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`).
+- Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion` (todas en `AppRoutes.signedIn`).
+- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`). Una ruta de objetivos sin sus argumentos abre Inicio.
 - [`authRedirect(status, location)`](../lib/app/router/auth_redirect.dart) es **pura y probada**. Devuelve la ruta destino o `null` si se permite:
 
 | Estado de sesión | Destino |
@@ -254,6 +258,29 @@ Feature `features/onboarding/`, mismas capas que auth.
 - **Permisos**: `HealthPermissionService` (interfaz; `FakeHealthPermissionService`). Si se niega Apple Health el estado queda `denied` y la pantalla ofrece abrir Ajustes. Apple Health solo se ofrece en iOS.
 - Datos simulados en `fake_onboarding_remote_data_source.dart` (usuarios semilla, catálogo de objetivos, cálculo de FTP, conmutadores `failSaves` / `failingIntegrations`).
 
+## Objetivos y plan
+
+Feature `features/goals/` (Penpot · «03 · Objetivos y plan»), mismas capas.
+
+| Pantalla (Penpot) | Dónde | Bloc |
+|---|---|---|
+| OBJ-006 Puerta del objetivo + «Crear «X» con sugerencias» | hoja `showGoalGate` | `GoalGateBloc` |
+| OBJ-005/001 Detalle, OBJ-008 Ranking, OBJ-007 Aviso de reemplazo | `/objetivo` | `GoalDetailBloc` |
+| OBJ-016 Plan de Carrera (entrada) | `/plan-de-carrera/nuevo` | — |
+| OBJ-017/012 Mi propia carrera (rutas, GPX, generando, evento guardado) | `/mi-propia-carrera` | `OwnRaceBloc` |
+| OBJ-018 Datos del plan de carrera | `/plan-de-carrera/datos` | `RacePlanSetupBloc` |
+| OBJ-019/014 Plan de carrera, OBJ-020 Vista previa Free, cambio de fecha | `/plan-de-carrera` | `RacePlanBloc` |
+| OBJ-010/009 Sesión, OBJ-011 Reprogramar, hoja Premium | `/sesion` | `SessionDetailBloc` |
+| Tarjeta provisional en Inicio · Entreno (propuesta) | `TrainingEntryCard` | `WeekSessionsBloc` |
+
+- **Flujo del catálogo**: buscar → elegir → detalle → «Unirse al Objetivo» (si hay otro plan, antes el aviso de reemplazo) → datos del plan (recorrido, «Subir GPX», peso) → «Generar mi plan» → plan.
+- **Generar el plan** está detrás de `GenerateRacePlan`, que simula lo que tarda (`racePlanLatency` en `initDependencies`, 1,5 s; cero en pruebas). «Mi propia carrera» guarda (`SaveOwnRace`) y genera.
+- **GPX**: `GpxFileSource` (interfaz) con `FilePickerGpxFileSource` (real) y `FakeGpxFileSource` (pruebas). `GpxParser` (capa de datos) lee `trkpt`/`rtept`, calcula distancia (haversine) y desnivel solo si todos los puntos traen altura; si traen hora es una actividad; más de 10 MB, sin puntos o que no sea GPX → `gpxInvalid`. Cerrar el selector es `cancelled` y no muestra error.
+- **Del onboarding** se leen el peso y el plan actual con `OnboardingAthleteDataSource` (capa de datos, vía `WatchOnboarding`).
+- **Premium**: Free ve la vista previa del plan (sin hidratación ni nutrición) y no puede mover sesiones (hoja Premium). «Quiero ser Premium» / «Hazte Premium» activan Premium al instante (simulado, sin pagos).
+- Fallos: `GoalFailure` + `GoalFailureType`; la capa de datos lanza `GoalsException`. Textos en `goals_texts.dart` (`goalFailure`, `goalError`).
+- Datos simulados documentados en `fake_goals_remote_data_source.dart`.
+
 ## Errores
 
 - `Failure` (base) → cada feature define el suyo (p. ej. `AuthFailure` con `AuthFailureType`).
@@ -266,6 +293,7 @@ Feature `features/onboarding/`, mismas capas que auth.
 - Oscuro por defecto; el claro solo con el botón de tema (`ElsaThemeToggle`).
 - Acceso: `context.elsaColors.textBrand`, `context.elsaText.titleSection`, tokens `ElsaSpace`, `ElsaRadius`, `ElsaSize`, `ElsaMotion`…
 - Componentes con prefijo `Elsa` desde `core/widgets/widgets.dart` (botones, campos, checkbox, chips, avisos, hojas, navegación, tarjetas, progreso, estados…). `ElsaPressable` da hover, presionado, foco y deshabilitado comunes.
+- Componentes de objetivos: `ElsaToast` admite acción (`actionLabel`/`onAction`, SD 11.30 «acción en el aviso»: botón `text` debajo); `ElsaSessionProfile` (SD 11.18, hueco del gráfico de un bloque de sesión). Propuestos: `ElsaElevationProfile` (altimetría de una ruta dibujada a partir del GPX) y `ElsaTimeField` (HH:MM con máscara). `ElsaListRow` recorta etiqueta y valor con «…» (el valor, hasta el 60 % del ancho).
 - Componentes propuestos (no están en Penpot, pendientes de diseño): `ElsaRulerPicker`, selector numérico con regla deslizable, «−» y «+», vibración en cada paso y semántica de control deslizante; lo usan peso y estatura (`WeightHeightFields`). `ElsaWheelDatePicker`, fecha con tres ruedas (día · mes · año) que ajusta los días al mes y respeta los límites; lo usa la fecha de nacimiento (`BirthDatePicker`, con la edad debajo).
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
@@ -331,5 +359,7 @@ flutter build apk --dart-define-from-file=.env.prod
 ## Simulado y pendiente
 
 - **Simulado**: correo/contraseña, registro, verificación, recuperación, términos y reactivar cuenta (`FakeAuthRemoteDataSource`); backend de onboarding, conexión de dispositivos y permiso de salud (`FakeOnboardingRemoteDataSource`, `FakeHealthPermissionService`). Inicio es provisional.
+- **Simulado en objetivos y plan** (`FakeGoalsRemoteDataSource`): catálogo (5 objetivos), búsqueda, sugerencias y 409; ranking (lleno, vacío y con estadísticas apagadas); unirse y plan actual; rutas propuestas por nombre; generación del plan (fórmula de ritmo, tramos, hitos, hidratación y nutrición por hora) con 1,5 s de espera; regeneraciones (3); cambio de fecha; sesiones de la semana relativas a hoy (hecha, saltada, hoy, mañana), marcar como hecha, deshacer en 72 h, mover y enviar al dispositivo; suscripción Free y «Quiero ser Premium» sin pagos. Lo único real es elegir y leer el GPX.
+- **Pendiente en objetivos y plan**: backend real; pagos de Premium; «Ver todo lo que incluye Premium», «Hablar con coach» (muestran «Muy pronto»); diseño de escritorio (se ve la versión móvil centrada); el gráfico de cada bloque de la sesión (hoy el hueco de SD 11.18); puente de mantenimiento si el objetivo está a más de 24 semanas; desde dónde se entra a objetivos (hoy, la tarjeta provisional de Entreno). En macOS se añadió `com.apple.security.files.user-selected.read-only` para el selector de archivos.
 - **Cognito QA**: Google funciona con `elsa360://elsa360.com/grant`; **Apple** falta habilitarlo en el App Client.
 - **Pendiente**: abrir Términos y Privacidad (faltan URL y paquete), `/logout` de la Hosted UI, configuración de macOS (Keychain) y web (página de callback), backend para términos y perfil tras el acceso social.

@@ -6,13 +6,15 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
+import '../../../goals/presentation/widgets/training_entry_card.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
 import '../../../onboarding/presentation/widgets/getting_started_section.dart';
 
 /// Inicio provisional: lo que muestra «Entrada · Éxito» (saludo y tarjetas
 /// cargando) con la tarjeta «Primeros pasos». La página «04 · Inicio» se
 /// implementa aparte. La pestaña Perfil muestra la entrada «Primeros pasos»
-/// si se cerró la tarjeta (ONB-016).
+/// si se cerró la tarjeta (ONB-016). La pestaña Entreno lleva la entrada
+/// provisional a objetivos, plan de carrera y sesiones.
 class HomePage extends StatelessWidget {
   const HomePage({super.key, this.onToggleTheme});
 
@@ -35,6 +37,7 @@ class _HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<_HomeView> {
+  static const _trainingTab = 1;
   static const _profileTab = 4;
 
   int _tab = 0;
@@ -117,6 +120,10 @@ class _HomeViewState extends State<_HomeView> {
                 ),
                 const SizedBox(height: ElsaSpace.space6),
                 if (_tab == 0) const _GettingStarted(),
+                if (_tab == _trainingTab) ...[
+                  const TrainingEntryCard(),
+                  const SizedBox(height: ElsaSpace.space6),
+                ],
                 for (var i = 0; i < 4; i++) ...[
                   const ElsaSkeletonListItem(),
                   const SizedBox(height: ElsaSpace.space4),

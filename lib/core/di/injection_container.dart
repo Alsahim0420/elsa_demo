@@ -32,6 +32,42 @@ import '../../features/auth/presentation/bloc/password_reset/password_reset_bloc
 import '../../features/auth/presentation/bloc/register/register_bloc.dart';
 import '../../features/auth/presentation/bloc/terms/terms_bloc.dart';
 import '../../features/auth/presentation/bloc/verify_account/verify_account_bloc.dart';
+import '../../features/goals/data/datasources/fake_goals_remote_data_source.dart';
+import '../../features/goals/data/datasources/goals_athlete_data_source.dart';
+import '../../features/goals/data/datasources/goals_remote_data_source.dart';
+import '../../features/goals/data/datasources/gpx_file_source.dart';
+import '../../features/goals/data/repositories/goals_repository_impl.dart';
+import '../../features/goals/domain/repositories/goals_repository.dart';
+import '../../features/goals/domain/usecases/change_race_date.dart';
+import '../../features/goals/domain/usecases/create_goal.dart';
+import '../../features/goals/domain/usecases/find_similar_goals.dart';
+import '../../features/goals/domain/usecases/generate_race_plan.dart';
+import '../../features/goals/domain/usecases/get_athlete_weight.dart';
+import '../../features/goals/domain/usecases/get_current_plan.dart';
+import '../../features/goals/domain/usecases/get_goal.dart';
+import '../../features/goals/domain/usecases/get_goal_ranking.dart';
+import '../../features/goals/domain/usecases/get_race_plan.dart';
+import '../../features/goals/domain/usecases/get_session.dart';
+import '../../features/goals/domain/usecases/get_subscription_tier.dart';
+import '../../features/goals/domain/usecases/get_week_sessions.dart';
+import '../../features/goals/domain/usecases/import_gpx.dart';
+import '../../features/goals/domain/usecases/join_goal.dart';
+import '../../features/goals/domain/usecases/mark_session_done.dart';
+import '../../features/goals/domain/usecases/regenerate_race_plan.dart';
+import '../../features/goals/domain/usecases/reschedule_session.dart';
+import '../../features/goals/domain/usecases/save_own_race.dart';
+import '../../features/goals/domain/usecases/search_goals.dart';
+import '../../features/goals/domain/usecases/search_race_routes.dart';
+import '../../features/goals/domain/usecases/send_session_to_device.dart';
+import '../../features/goals/domain/usecases/start_premium.dart';
+import '../../features/goals/domain/usecases/undo_session_done.dart';
+import '../../features/goals/presentation/bloc/goal_detail/goal_detail_bloc.dart';
+import '../../features/goals/presentation/bloc/goal_gate/goal_gate_bloc.dart';
+import '../../features/goals/presentation/bloc/own_race/own_race_bloc.dart';
+import '../../features/goals/presentation/bloc/race_plan/race_plan_bloc.dart';
+import '../../features/goals/presentation/bloc/race_plan_setup/race_plan_setup_bloc.dart';
+import '../../features/goals/presentation/bloc/session_detail/session_detail_bloc.dart';
+import '../../features/goals/presentation/bloc/week_sessions/week_sessions_bloc.dart';
 import '../../features/onboarding/data/datasources/fake_health_permission_service.dart';
 import '../../features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import '../../features/onboarding/data/datasources/onboarding_local_data_source.dart';
@@ -68,6 +104,9 @@ final sl = GetIt.instance;
 /// - Correo, registro, verificación y recuperación: simulados por ahora.
 /// - Onboarding: servidor y permiso de Apple Health simulados; el progreso
 ///   se guarda en el equipo con `flutter_secure_storage`.
+/// - Objetivos y plan: servidor simulado; el GPX se elige con el selector
+///   del sistema (`file_picker`). [racePlanLatency] simula lo que tarda
+///   generar el plan de carrera (cero en pruebas).
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
@@ -75,6 +114,9 @@ Future<void> initDependencies({
   OnboardingRemoteDataSource? onboardingRemote,
   OnboardingLocalDataSource? onboardingLocal,
   HealthPermissionService? healthPermissions,
+  GoalsRemoteDataSource? goalsRemote,
+  GpxFileSource? gpxFiles,
+  Duration racePlanLatency = const Duration(milliseconds: 1500),
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -224,4 +266,100 @@ Future<void> initDependencies({
         watchOnboarding: sl(),
       ),
     );
+
+  // ── Objetivos y plan · datos ──────────────────────────────────────────
+  sl
+    ..registerLazySingleton<GoalsRemoteDataSource>(
+      () => goalsRemote ?? FakeGoalsRemoteDataSource(),
+    )
+    ..registerLazySingleton<GpxFileSource>(
+      () => gpxFiles ?? const FilePickerGpxFileSource(),
+    )
+    ..registerLazySingleton<GoalsAthleteDataSource>(
+      () => OnboardingAthleteDataSource(sl()),
+    )
+    ..registerLazySingleton<GoalsRepository>(
+      () => GoalsRepositoryImpl(remote: sl(), gpxFiles: sl(), athlete: sl()),
+    )
+    // ── Objetivos y plan · dominio ──────────────────────────────────────
+    ..registerLazySingleton(() => SearchGoals(sl()))
+    ..registerLazySingleton(() => GetGoal(sl()))
+    ..registerLazySingleton(() => GetGoalRanking(sl()))
+    ..registerLazySingleton(() => GetCurrentPlan(sl()))
+    ..registerLazySingleton(() => JoinGoal(sl()))
+    ..registerLazySingleton(() => FindSimilarGoals(sl()))
+    ..registerLazySingleton(() => CreateGoal(sl()))
+    ..registerLazySingleton(() => ImportGpx(sl()))
+    ..registerLazySingleton(() => SearchRaceRoutes(sl()))
+    ..registerLazySingleton(() => SaveOwnRace(sl()))
+    ..registerLazySingleton(
+      () => GenerateRacePlan(sl(), latency: racePlanLatency),
+    )
+    ..registerLazySingleton(() => GetRacePlan(sl()))
+    ..registerLazySingleton(() => RegenerateRacePlan(sl()))
+    ..registerLazySingleton(() => ChangeRaceDate(sl()))
+    ..registerLazySingleton(() => GetWeekSessions(sl()))
+    ..registerLazySingleton(() => GetSession(sl()))
+    ..registerLazySingleton(() => MarkSessionDone(sl()))
+    ..registerLazySingleton(() => UndoSessionDone(sl()))
+    ..registerLazySingleton(() => RescheduleSession(sl()))
+    ..registerLazySingleton(() => SendSessionToDevice(sl()))
+    ..registerLazySingleton(() => GetSubscriptionTier(sl()))
+    ..registerLazySingleton(() => StartPremium(sl()))
+    ..registerLazySingleton(() => GetAthleteWeight(sl()))
+    // ── Objetivos y plan · presentación ─────────────────────────────────
+    ..registerFactory(
+      () => GoalGateBloc(
+        searchGoals: sl(),
+        findSimilarGoals: sl(),
+        createGoal: sl(),
+        importGpx: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => GoalDetailBloc(
+        getGoal: sl(),
+        getGoalRanking: sl(),
+        getCurrentPlan: sl(),
+        joinGoal: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => OwnRaceBloc(
+        searchRaceRoutes: sl(),
+        importGpx: sl(),
+        saveOwnRace: sl(),
+        generateRacePlan: sl(),
+        getAthleteWeight: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => RacePlanSetupBloc(
+        getGoal: sl(),
+        getAthleteWeight: sl(),
+        importGpx: sl(),
+        generateRacePlan: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => RacePlanBloc(
+        getRacePlan: sl(),
+        getSubscriptionTier: sl(),
+        regenerateRacePlan: sl(),
+        changeRaceDate: sl(),
+        startPremium: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => SessionDetailBloc(
+        getSession: sl(),
+        getSubscriptionTier: sl(),
+        markSessionDone: sl(),
+        undoSessionDone: sl(),
+        rescheduleSession: sl(),
+        sendSessionToDevice: sl(),
+        startPremium: sl(),
+      ),
+    )
+    ..registerFactory(() => WeekSessionsBloc(getWeekSessions: sl()));
 }

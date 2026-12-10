@@ -1,0 +1,43 @@
+part of 'session_detail_bloc.dart';
+
+sealed class SessionDetailEvent {
+  const SessionDetailEvent();
+}
+
+/// Carga la sesión y la suscripción (también «Reintentar»).
+final class SessionDetailStarted extends SessionDetailEvent {
+  const SessionDetailStarted(this.sessionId);
+  final String sessionId;
+}
+
+/// «Indoor» / «Outdoor».
+final class SessionModeChanged extends SessionDetailEvent {
+  const SessionModeChanged(this.mode);
+  final SessionMode mode;
+}
+
+/// «Marcar como hecha».
+final class SessionMarkDonePressed extends SessionDetailEvent {
+  const SessionMarkDonePressed();
+}
+
+/// «Deshacer · 72h».
+final class SessionUndoPressed extends SessionDetailEvent {
+  const SessionUndoPressed();
+}
+
+/// «Mover sesión» al día elegido.
+final class SessionRescheduleSubmitted extends SessionDetailEvent {
+  const SessionRescheduleSubmitted(this.date);
+  final DateTime? date;
+}
+
+/// «Enviar al dispositivo».
+final class SessionSendPressed extends SessionDetailEvent {
+  const SessionSendPressed();
+}
+
+/// «Quiero ser Premium» (simulado).
+final class SessionPremiumRequested extends SessionDetailEvent {
+  const SessionPremiumRequested();
+}

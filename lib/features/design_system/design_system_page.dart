@@ -27,6 +27,13 @@ class _DesignSystemPageState extends State<DesignSystemPage> {
   bool _gettingStarted = true;
   double? _weight;
   DateTime? _birth;
+  final _startTime = TextEditingController();
+
+  @override
+  void dispose() {
+    _startTime.dispose();
+    super.dispose();
+  }
 
   static const _destinations = [
     ElsaNavDestination(label: 'Inicio', icon: ElsaIcons.house),
@@ -254,6 +261,48 @@ class _Gallery extends StatelessWidget {
               monthLabel: 'Mes',
               yearLabel: 'Año',
               onChanged: (d) => _set(() => s._birth = d),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Objetivos y plan (SD 11.18, SD 11.30 y propuestos)',
+          children: [
+            const ElsaToast(
+              message: 'Sesión marcada como hecha',
+              actionLabel: 'Deshacer · 72h',
+              onAction: _noop,
+            ),
+            ElsaButton(
+              label: 'Ver aviso con acción',
+              variant: ElsaButtonVariant.outlineNeutralMd,
+              onPressed: () => showElsaToast(
+                context,
+                message: 'Sesión marcada como hecha',
+                actionLabel: 'Deshacer · 72h',
+                onAction: () {},
+              ),
+            ),
+            const ElsaSessionProfile(
+              label: 'Calentamiento',
+              caption: '10 min en zona 1',
+            ),
+            const ElsaElevationProfile(
+              points: [
+                Offset(0, 1480),
+                Offset(8, 1560),
+                Offset(15, 1510),
+                Offset(24, 1640),
+                Offset(33, 1530),
+                Offset(42.2, 1490),
+              ],
+              semanticLabel: 'Perfil de la ruta: 42,2 km · 480 m D+',
+              startLabel: '0 km',
+              endLabel: '42,2 km',
+            ),
+            ElsaTimeField(
+              label: 'Hora de largada',
+              controller: s._startTime,
+              onChanged: (_) {},
             ),
           ],
         ),
@@ -694,3 +743,5 @@ class _Section extends StatelessWidget {
     );
   }
 }
+
+void _noop() {}

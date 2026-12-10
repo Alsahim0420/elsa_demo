@@ -8,6 +8,12 @@ import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/verify_account_page.dart';
 import '../../features/auth/presentation/widgets/auth_loading_view.dart';
 import '../../features/design_system/design_system_page.dart';
+import '../../features/goals/presentation/pages/goal_detail_page.dart';
+import '../../features/goals/presentation/pages/own_race_page.dart';
+import '../../features/goals/presentation/pages/race_plan_entry_page.dart';
+import '../../features/goals/presentation/pages/race_plan_page.dart';
+import '../../features/goals/presentation/pages/race_plan_setup_page.dart';
+import '../../features/goals/presentation/pages/session_detail_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/onboarding/domain/entities/onboarding_progress.dart';
 import '../../features/onboarding/presentation/pages/device_connect_page.dart';
@@ -57,6 +63,29 @@ class AppRouter {
     AppRoutes.devices => const DeviceConnectPage(),
     AppRoutes.home => HomePage(onToggleTheme: onToggleTheme),
     AppRoutes.designSystem => DesignSystemPage(onToggleTheme: onToggleTheme),
+    AppRoutes.goal when args is GoalArgs => GoalDetailPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.racePlanEntry => RacePlanEntryPage(onToggleTheme: onToggleTheme),
+    AppRoutes.ownRace => OwnRacePage(onToggleTheme: onToggleTheme),
+    AppRoutes.racePlanSetup when args is RacePlanArgs => RacePlanSetupPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.racePlan when args is RacePlanArgs => RacePlanPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.session when args is SessionArgs => SessionDetailPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    // Sin argumentos (p. ej. enlace roto): a Inicio.
+    AppRoutes.goal ||
+    AppRoutes.racePlanSetup ||
+    AppRoutes.racePlan ||
+    AppRoutes.session => HomePage(onToggleTheme: onToggleTheme),
     _ => const AuthLoadingView(),
   };
 }

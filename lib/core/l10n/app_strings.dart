@@ -230,6 +230,212 @@ abstract class AppStrings {
   String validationHeightRange(int min, int max);
   String get validationGoalRequired;
   String get validationDaysRequired;
+
+  // ── Objetivos y plan · formatos ───────────────────────────────────────
+  List<String> get weekdayShort;
+  String dayMonth(DateTime date);
+  String shortDate(DateTime date);
+  String mediumDate(DateTime date);
+  String weekdayDayMonth(DateTime date);
+  String eventDate(DateTime date, int hour, int minute);
+  String days(int days);
+  String km(double km);
+  String goalDistance(double km, {required bool running});
+  String meters(double meters);
+  String metersGain(int meters);
+  String durationHm(Duration d);
+  String pace(int secondsPerKm);
+  String speed(int secondsPerKm);
+  String hoursShort(double hours);
+  String get badgeOfficial;
+  String get badgeProposed;
+  String get badgePremium;
+  String get noData;
+
+  // ── Objetivos y plan · puerta del objetivo ────────────────────────────
+  String get goalGateTitle;
+  String get goalSearchPlaceholder;
+  String goalCardBody(String date, String distance);
+  String get goalNoResults;
+  String goalCreate(String name);
+  String get goalAlreadyInCatalog;
+  String get newGoalOverline;
+  String newGoalTitle(String name);
+  String get similarTitle;
+  String get similarMessage;
+  String get goalNameLabel;
+  String get raceDateLabel;
+  String get distanceKmLabel;
+  String get cityLabel;
+  String get cityPlaceholder;
+  String get addGpx;
+  String get gpxAdded;
+  String get createAndChoose;
+  String get backToList;
+
+  // ── Objetivos y plan · detalle y ranking ──────────────────────────────
+  String get proposedByElsa;
+  String proposedBy(String name);
+  String get proposedByYou;
+  String get goalDate;
+  String get goalPlace;
+  String get goalDistanceLabel;
+  String get goalElevation;
+  String get goalDaysLeft;
+  String get goalTabsLabel;
+  String get tabInfo;
+  String get tabRanking;
+  String get joinGoal;
+  String get buildRacePlan;
+  String get rankingSubtitle;
+  String get rankingMetricLabel;
+  String get metricDistance;
+  String get metricElevation;
+  String rankingRow(int position, String name);
+  String get you;
+  String get rankingEmptyTitle;
+  String get rankingEmpty;
+  String get rankingStatsHidden;
+  String get replaceTitle;
+  String replaceMessage(String plan);
+  String get replaceNote;
+  String get replaceConfirm;
+
+  // ── Objetivos y plan · mi propia carrera ──────────────────────────────
+  String get racePlanTitle;
+  String get racePlanEntryHint;
+  String get ownRace;
+  String get catalogRace;
+  String get raceNameLabel;
+  String get raceNamePlaceholder;
+  String get distancePlaceholder;
+  String get startTimeLabel;
+  String get searchRoute;
+  String get proposedRoutes;
+  String routeSummary(String distance, String? gain);
+  String get routeProfileTitle;
+  String get routeNoProfile;
+  String get gpxNoElevation;
+  String get gpxFromActivity;
+  String get raceNotFound;
+  String get elevationLabel;
+  String get unsupportedFormat;
+  String get generatingPlan;
+  String get raceSaved;
+  String get weekTitle;
+  String get eventInWeek;
+  String planOpensOn(DateTime date);
+  String get seeMyRacePlan;
+
+  // ── Objetivos y plan · plan de carrera ────────────────────────────────
+  String get racePlanOverline;
+  String get routeLabel;
+  String get routeCatalogPattern;
+  String get routeCatalogGpx;
+  String get routeUploaded;
+  String get noGpxMessage;
+  String get uploadGpx;
+  String get yourData;
+  String get weightKgLabel;
+  String get generateMyPlan;
+  String get myPlanNormal;
+  String get myPlanPreview;
+  String get targetTime;
+  String get paceLabel;
+  String get speedLabel;
+  String get targetTimeInfo;
+  String get paceInfo;
+  String get distanceInfo;
+  String get planTabsLabel;
+  String get tabTactics;
+  String get tabPerKm;
+  String get tabAll;
+  String kmRange(int from, int to);
+  String kmSingle(int km);
+  String get milestonesTitle;
+  String fuelWithWater(String fuel, int ml);
+  String get fuelGel;
+  String get fuelCaffeineGel;
+  String regeneratePlan(int left, int total);
+  String get hydrationTitle;
+  String hourLabel(int hour);
+  String hydrationValue(int ml, {required bool electrolytes});
+  String get nutritionTitle;
+  String nutritionValue(int gels, int grams);
+  String get raceTomorrowTitle;
+  String get raceTomorrowMessage;
+  String get changeDateTitle;
+  String get changeDateMessage;
+  String get saveDate;
+  String get freeNoFueling;
+  String get goPremiumTitle;
+  String get goPremiumBody;
+  String get becomePremium;
+
+  // ── Objetivos y plan · Premium ────────────────────────────────────────
+  String get premiumTitle;
+  String get premiumMessage;
+  String get tierFree;
+  String get tierFreeBody;
+  String get tierPremium;
+  String get tierPremiumBody;
+  String get wantPremium;
+  String get seePremium;
+  String get maybeLater;
+  String get premiumActivated;
+
+  // ── Objetivos y plan · sesión ─────────────────────────────────────────
+  String sessionTitle(String sport, int minutes);
+  String get sportCyclingLower;
+  String get sportRunningLower;
+  String get sessionPlanned;
+  String get sessionSkipped;
+  String get sessionDone;
+  String get sessionModeLabel;
+  String get modeIndoor;
+  String get modeOutdoor;
+  String get targetLoad;
+  String tss(int tss);
+  String get blockWarmUp;
+  String get blockMain;
+  String get blockCoolDown;
+  String blockCaption(int minutes, int zone);
+  String get reschedule;
+  String get sendToDevice;
+  String get sessionMarkedDone;
+  String get undo72h;
+  String get sessionUndone;
+  String get sessionMoved;
+  String get sessionSent;
+  String get skippedTitle;
+  String get skippedMessage;
+  String get skipReasonLabel;
+  String get noSkipReason;
+  String get markDone;
+  String get rescheduleAgain;
+  String get talkToCoach;
+  String get rescheduleTitle;
+  String get rescheduleMessage;
+  String get todayIn;
+  String get newDay;
+  String get moveSession;
+
+  // ── Objetivos y plan · Inicio (provisional) y errores ─────────────────
+  String get trainingCardTitle;
+  String get findGoal;
+  String get todaySession;
+  String get thisWeek;
+  String sessionRow(String day, String title);
+  String get goalsErrorTitle;
+  String get goalsLoadFailed;
+  String get goalsSaveFailed;
+  String get quotaExhausted;
+  String get validationDistanceRange;
+  String get validationTimeInvalid;
+  String get validationElevationRange;
+  String get validationDayRequired;
+  String get validationRacePast;
+  String get gpxInvalid;
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -700,6 +906,497 @@ class AppStringsEs extends AppStrings {
       'Elige una intención y un objetivo para continuar.';
   @override
   String get validationDaysRequired => 'Elige al menos un día.'; // propuesto
+
+  // ── Objetivos y plan · formatos ───────────────────────────────────────
+  static const _weekdaysShort = [
+    'lun',
+    'mar',
+    'mié',
+    'jue',
+    'vie',
+    'sáb',
+    'dom',
+  ];
+
+  static String _cap(String s) => '${s[0].toUpperCase()}${s.substring(1)}';
+
+  /// Miles con punto («2.100»).
+  static String _thousands(int n) {
+    final digits = n.abs().toString();
+    final b = StringBuffer(n < 0 ? '-' : '');
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) b.write('.');
+      b.write(digits[i]);
+    }
+    return b.toString();
+  }
+
+  /// Un decimal con coma, sin «,0».
+  static String _decimal(double v) => v == v.roundToDouble()
+      ? _thousands(v.round())
+      : v.toStringAsFixed(1).replaceAll('.', ',');
+
+  @override
+  List<String> get weekdayShort => [for (final d in _weekdaysShort) _cap(d)];
+  @override
+  String dayMonth(DateTime date) => '${date.day} de ${_months[date.month - 1]}';
+  @override
+  String shortDate(DateTime date) =>
+      '${_weekdaysShort[date.weekday - 1]} ${date.day} '
+      '${_monthsShort[date.month - 1]} ${date.year}';
+  @override
+  String mediumDate(DateTime date) =>
+      '${date.day} ${_monthsShort[date.month - 1]} ${date.year}';
+  @override
+  String weekdayDayMonth(DateTime date) =>
+      '${_weekdays[date.weekday - 1]} ${date.day} '
+      '${_monthsShort[date.month - 1]}';
+  @override
+  String eventDate(DateTime date, int hour, int minute) {
+    final h12 = hour % 12 == 0 ? 12 : hour % 12;
+    final period = hour < 12 ? 'a. m.' : 'p. m.';
+    return '${_cap(_weekdaysShort[date.weekday - 1])} ${date.day} '
+        '${_monthsShort[date.month - 1]} · '
+        '$h12:${minute.toString().padLeft(2, '0')} $period';
+  }
+
+  @override
+  String days(int days) => days == 1 ? '1 día' : '$days días';
+  @override
+  String km(double km) => '${_decimal(km)} km';
+  @override
+  String goalDistance(double km, {required bool running}) =>
+      running ? '${km.round()}K' : this.km(km);
+  @override
+  String meters(double meters) => '${_thousands(meters.round())} m';
+  @override
+  String metersGain(int meters) => '${_thousands(meters)} m D+';
+  @override
+  String durationHm(Duration d) {
+    final h = d.inHours, m = d.inMinutes % 60;
+    return h == 0 ? '$m min' : '$h h $m min';
+  }
+
+  @override
+  String pace(int secondsPerKm) =>
+      '${secondsPerKm ~/ 60}:${(secondsPerKm % 60).toString().padLeft(2, '0')} /km';
+  @override
+  String speed(int secondsPerKm) => // propuesto (ciclismo)
+      '${(3600 / secondsPerKm).toStringAsFixed(1).replaceAll('.', ',')} km/h';
+  @override
+  String hoursShort(double hours) => hours == 0
+      ? '0'
+      : hours == hours.roundToDouble()
+      ? '${hours.round()}h'
+      : _decimal(hours);
+  @override
+  String get badgeOfficial => 'Oficial';
+  @override
+  String get badgeProposed => 'Propuesta';
+  @override
+  String get badgePremium => 'Premium';
+  @override
+  String get noData => 'Sin dato'; // propuesto
+
+  // ── Objetivos y plan · puerta del objetivo ────────────────────────────
+  @override
+  String get goalGateTitle => '¿Para qué deporte quieres entrenar?';
+  @override
+  String get goalSearchPlaceholder => 'Buscar objetivos';
+  @override
+  String goalCardBody(String date, String distance) => '$date · $distance';
+  @override
+  String get goalNoResults => 'No hay objetivos que coincidan';
+  @override
+  String goalCreate(String name) => 'Crear «$name»';
+  @override
+  String get goalAlreadyInCatalog =>
+      'Eso ya está en el catálogo para ese año: búscalo y elígelo.';
+  @override
+  String get newGoalOverline => 'Carrera nueva';
+  @override
+  String newGoalTitle(String name) => 'Crear «$name» con sugerencias';
+  @override
+  String get similarTitle => '¿Es alguna de estas?';
+  @override
+  String get similarMessage =>
+      'Elige una para no duplicarla. Si no es ninguna, crea la tuya abajo.';
+  @override
+  String get goalNameLabel => 'Nombre';
+  @override
+  String get raceDateLabel => 'Fecha de la carrera';
+  @override
+  String get distanceKmLabel => 'Distancia (km)';
+  @override
+  String get cityLabel => 'Ciudad';
+  @override
+  String get cityPlaceholder => 'Ej.: Guatapé, Antioquia'; // propuesto
+  @override
+  String get addGpx => 'Agregar la ruta (GPX)';
+  @override
+  String get gpxAdded => 'Ruta agregada'; // propuesto
+  @override
+  String get createAndChoose => 'Crear y elegir';
+  @override
+  String get backToList => 'Volver a la lista';
+
+  // ── Objetivos y plan · detalle y ranking ──────────────────────────────
+  @override
+  String get proposedByElsa => 'Propuesto por ELSA';
+  @override
+  String proposedBy(String name) => 'Propuesto por $name';
+  @override
+  String get proposedByYou => 'Propuesto por ti'; // propuesto
+  @override
+  String get goalDate => 'Fecha';
+  @override
+  String get goalPlace => 'Lugar';
+  @override
+  String get goalDistanceLabel => 'Distancia';
+  @override
+  String get goalElevation => 'Elevación';
+  @override
+  String get goalDaysLeft => 'Faltan';
+  @override
+  String get goalTabsLabel => 'Secciones del objetivo'; // propuesto
+  @override
+  String get tabInfo => 'Información';
+  @override
+  String get tabRanking => 'Ver ranking';
+  @override
+  String get joinGoal => 'Unirse al Objetivo';
+  @override
+  String get buildRacePlan => 'Armar mi plan de carrera'; // propuesto
+  @override
+  String get rankingSubtitle =>
+      'Últimas 4 semanas · km y desnivel de los inscritos';
+  @override
+  String get rankingMetricLabel => 'Métrica del ranking'; // propuesto
+  @override
+  String get metricDistance => 'Distancia';
+  @override
+  String get metricElevation => 'Desnivel';
+  @override
+  String rankingRow(int position, String name) => '$position · $name';
+  @override
+  String get you => 'Tú';
+  @override
+  String get rankingEmptyTitle => 'Aún no hay ranking'; // propuesto
+  @override
+  String get rankingEmpty =>
+      'Nadie ha registrado actividades en las últimas 4 semanas.';
+  @override
+  String get rankingStatsHidden =>
+      'Tienes las estadísticas apagadas: solo tú ves tu fila. Actívalas en '
+      'tu perfil para aparecer en el ranking.';
+  @override
+  String get replaceTitle => '¿Reemplazar tu plan actual?';
+  @override
+  String replaceMessage(String plan) =>
+      'Tu objetivo nuevo toma el relevo de «$plan»: ese plan se cierra '
+      '(queda en tu historial) y entrenas para este. Si está a más de 24 '
+      'semanas, un puente de mantenimiento te lleva hasta él.';
+  @override
+  String get replaceNote =>
+      'Tu plan se arma de nuevo para el objetivo nuevo; no arrastra el '
+      'progreso del plan actual.';
+  @override
+  String get replaceConfirm => 'Reemplazar y seguir';
+
+  // ── Objetivos y plan · mi propia carrera ──────────────────────────────
+  @override
+  String get racePlanTitle => 'Plan de Carrera';
+  @override
+  String get racePlanEntryHint => 'Elige cómo armar tu plan de carrera';
+  @override
+  String get ownRace => 'Mi propia carrera';
+  @override
+  String get catalogRace => 'Carrera del catálogo';
+  @override
+  String get raceNameLabel => 'Nombre de la carrera';
+  @override
+  String get raceNamePlaceholder => 'Ej.: Maratón de Medellín';
+  @override
+  String get distancePlaceholder => 'Ej.: 42';
+  @override
+  String get startTimeLabel => 'Hora de largada';
+  @override
+  String get searchRoute => 'Buscar ruta';
+  @override
+  String get proposedRoutes => 'Rutas propuestas'; // propuesto
+  @override
+  String routeSummary(String distance, String? gain) =>
+      gain == null ? distance : '$distance · $gain';
+  @override
+  String get routeProfileTitle => 'Perfil de la ruta';
+  @override
+  String get routeNoProfile => 'Sin perfil';
+  @override
+  String get gpxNoElevation =>
+      'Este GPX no trae altimetría: no inventamos el desnivel.';
+  @override
+  String get gpxFromActivity =>
+      'Tomamos tu actividad como la ruta de la carrera.';
+  @override
+  String get raceNotFound => // propuesto
+      'No encontramos esta carrera: escribe la distancia y el desnivel.';
+  @override
+  String get elevationLabel => 'Desnivel (m D+)';
+  @override
+  String get unsupportedFormat =>
+      'Las carreras por etapas o multideporte no están disponibles en esta '
+      'versión.';
+  @override
+  String get generatingPlan => 'Generando tu plan';
+  @override
+  String get raceSaved => 'Tu carrera quedó guardada';
+  @override
+  String get weekTitle => 'Tu semana';
+  @override
+  String get eventInWeek => 'Evento en tu semana';
+  @override
+  String planOpensOn(DateTime date) =>
+      'Tu plan se abre el ${date.day} de ${_months[date.month - 1]} de '
+      '${date.year}';
+  @override
+  String get seeMyRacePlan => 'Ver mi plan de carrera';
+
+  // ── Objetivos y plan · plan de carrera ────────────────────────────────
+  @override
+  String get racePlanOverline => 'Plan de carrera';
+  @override
+  String get routeLabel => 'Recorrido';
+  @override
+  String get routeCatalogPattern => 'Patrón del catálogo';
+  @override
+  String get routeCatalogGpx => 'GPX del catálogo'; // propuesto
+  @override
+  String get routeUploaded => 'Tu GPX'; // propuesto
+  @override
+  String get noGpxMessage =>
+      'Este objetivo no tiene GPX; usaremos el patrón del catálogo para '
+      'armar tu plan';
+  @override
+  String get uploadGpx => 'Subir GPX';
+  @override
+  String get yourData => 'Tus datos';
+  @override
+  String get weightKgLabel => 'Peso (kg)';
+  @override
+  String get generateMyPlan => 'Generar mi plan';
+  @override
+  String get myPlanNormal => 'Mi plan · Normal';
+  @override
+  String get myPlanPreview => 'Mi plan · Vista previa';
+  @override
+  String get targetTime => 'Tiempo objetivo';
+  @override
+  String get paceLabel => 'Ritmo';
+  @override
+  String get speedLabel => 'Velocidad'; // propuesto (ciclismo)
+  @override
+  String get targetTimeInfo => // propuesto
+      'Tiempo estimado para terminar con tu forma actual.';
+  @override
+  String get paceInfo => // propuesto
+      'Ritmo medio que sostiene el tiempo objetivo.';
+  @override
+  String get distanceInfo => // propuesto
+      'Distancia del recorrido con que se armó tu plan.';
+  @override
+  String get planTabsLabel => 'Vista del plan'; // propuesto
+  @override
+  String get tabTactics => 'Bloques tácticos';
+  @override
+  String get tabPerKm => 'Km a km';
+  @override
+  String get tabAll => 'Todo el plan';
+  @override
+  String kmRange(int from, int to) => 'Km $from a $to';
+  @override
+  String kmSingle(int km) => 'Km $km';
+  @override
+  String get milestonesTitle => 'Hitos que deciden la prueba';
+  @override
+  String fuelWithWater(String fuel, int ml) => '$fuel y $ml ml de agua';
+  @override
+  String get fuelGel => 'Gel';
+  @override
+  String get fuelCaffeineGel => 'Gel con cafeína';
+  @override
+  String regeneratePlan(int left, int total) =>
+      'Regenerar mi plan · quedan $left de $total';
+  @override
+  String get hydrationTitle => 'Hidratación';
+  @override
+  String hourLabel(int hour) => 'Hora $hour';
+  @override
+  String hydrationValue(int ml, {required bool electrolytes}) =>
+      electrolytes ? '$ml ml con electrolitos' : '$ml ml de agua';
+  @override
+  String get nutritionTitle => 'Nutrición durante';
+  @override
+  String nutritionValue(int gels, int grams) =>
+      gels == 1 ? '1 gel de $grams g' : '$gels geles de $grams g';
+  @override
+  String get raceTomorrowTitle => 'Carrera mañana';
+  @override
+  String get raceTomorrowMessage =>
+      'Tu plan de carrera trae solo táctica, nutrición e hidratación.';
+  @override
+  String get changeDateTitle => 'Cambiar la fecha de la carrera';
+  @override
+  String get changeDateMessage =>
+      'Tu plan se recalcula con la nueva fecha. Elige una fecha que no haya '
+      'pasado.';
+  @override
+  String get saveDate => 'Guardar fecha';
+  @override
+  String get freeNoFueling =>
+      'Tu plan Free no incluye hidratación ni nutrición';
+  @override
+  String get goPremiumTitle => 'Pásate a Premium';
+  @override
+  String get goPremiumBody =>
+      'Hidratación, geles por hora y nutrición para tu carrera.';
+  @override
+  String get becomePremium => 'Hazte Premium';
+
+  // ── Objetivos y plan · Premium ────────────────────────────────────────
+  @override
+  String get premiumTitle => 'Mueve tus entrenos';
+  @override
+  String get premiumMessage =>
+      'Con Premium cambias de fecha cualquier entreno y el plan se reajusta '
+      'solo.';
+  @override
+  String get tierFree => 'Free';
+  @override
+  String get tierFreeBody => 'Tu plan sigue tal como salió.';
+  @override
+  String get tierPremium => 'Premium';
+  @override
+  String get tierPremiumBody => 'Mueves sesiones y el plan se reajusta.';
+  @override
+  String get wantPremium => 'Quiero ser Premium';
+  @override
+  String get seePremium => 'Ver todo lo que incluye Premium';
+  @override
+  String get maybeLater => 'Quizás luego';
+  @override
+  String get premiumActivated => // propuesto
+      'Ya tienes Premium (simulado, sin cobro).';
+
+  // ── Objetivos y plan · sesión ─────────────────────────────────────────
+  @override
+  String sessionTitle(String sport, int minutes) =>
+      'Sesión de $sport · $minutes min';
+  @override
+  String get sportCyclingLower => 'ciclismo';
+  @override
+  String get sportRunningLower => 'running';
+  @override
+  String get sessionPlanned => 'Plan';
+  @override
+  String get sessionSkipped => 'Saltada';
+  @override
+  String get sessionDone => 'Hecho';
+  @override
+  String get sessionModeLabel => 'Modo';
+  @override
+  String get modeIndoor => 'Indoor';
+  @override
+  String get modeOutdoor => 'Outdoor';
+  @override
+  String get targetLoad => 'Carga objetivo';
+  @override
+  String tss(int tss) => 'TSS $tss';
+  @override
+  String get blockWarmUp => 'Calentamiento';
+  @override
+  String get blockMain => 'Trabajo principal';
+  @override
+  String get blockCoolDown => 'Vuelta a la calma';
+  @override
+  String blockCaption(int minutes, int zone) => '$minutes min en zona $zone';
+  @override
+  String get reschedule => 'Reprogramar';
+  @override
+  String get sendToDevice => 'Enviar al dispositivo';
+  @override
+  String get sessionMarkedDone => 'Sesión marcada como hecha';
+  @override
+  String get undo72h => 'Deshacer · 72h';
+  @override
+  String get sessionUndone => 'La sesión volvió a su estado anterior'; // propuesto
+  @override
+  String get sessionMoved => 'Sesión movida'; // propuesto
+  @override
+  String get sessionSent => 'Sesión enviada a tu dispositivo'; // propuesto
+  @override
+  String get skippedTitle => 'Entrenamiento saltado';
+  @override
+  String get skippedMessage => 'Esta sesión fue marcada como saltada.';
+  @override
+  String get skipReasonLabel => 'Motivo';
+  @override
+  String get noSkipReason => 'Sin motivo registrado.';
+  @override
+  String get markDone => 'Marcar como hecha';
+  @override
+  String get rescheduleAgain => 'Reagendar';
+  @override
+  String get talkToCoach => 'Hablar con coach';
+  @override
+  String get rescheduleTitle => 'Reprogramar sesión';
+  @override
+  String get rescheduleMessage =>
+      'Muévela a otro día de esta semana. Tu carga total no cambia, solo '
+      'cómo se reparte.';
+  @override
+  String get todayIn => 'Hoy en';
+  @override
+  String get newDay => 'Nuevo día';
+  @override
+  String get moveSession => 'Mover sesión';
+
+  // ── Objetivos y plan · Inicio (provisional) y errores ─────────────────
+  @override
+  String get trainingCardTitle => 'Objetivos y plan'; // propuesto
+  @override
+  String get findGoal => 'Buscar objetivo'; // propuesto
+  @override
+  String get todaySession => 'Sesión de hoy'; // propuesto
+  @override
+  String get thisWeek => 'Esta semana'; // propuesto
+  @override
+  String sessionRow(String day, String title) => '$day · $title'; // propuesto
+  @override
+  String get goalsErrorTitle => 'Algo salió mal'; // propuesto
+  @override
+  String get goalsLoadFailed => // propuesto
+      'No pudimos cargar esta información. Inténtalo de nuevo.';
+  @override
+  String get goalsSaveFailed => // propuesto
+      'No pudimos guardar el cambio. Inténtalo de nuevo.';
+  @override
+  String get quotaExhausted => // propuesto
+      'Ya usaste todas las regeneraciones de este plan.';
+  @override
+  String get validationDistanceRange => // propuesto
+      'Escribe una distancia entre 1 y 1.000 km.';
+  @override
+  String get validationTimeInvalid => // propuesto
+      'Escribe la hora como HH:MM (24 h).';
+  @override
+  String get validationElevationRange => // propuesto
+      'Escribe un desnivel entre 0 y 10.000 m.';
+  @override
+  String get validationDayRequired => 'Elige un día.'; // propuesto
+  @override
+  String get validationRacePast => 'Esta carrera ya pasó.';
+  @override
+  String get gpxInvalid => 'El archivo GPX no es válido o pesa más de 10 MB.';
 }
 
 /// Entrega un [AppStrings] distinto al de por defecto (otro idioma).

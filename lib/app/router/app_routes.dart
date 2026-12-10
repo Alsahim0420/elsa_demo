@@ -15,11 +15,28 @@ abstract final class AppRoutes {
   static const devices = '/dispositivos';
   static const designSystem = '/sistema-de-diseno';
 
+  /// Objetivos y plan (Penpot · 03).
+  static const goal = '/objetivo';
+  static const racePlanEntry = '/plan-de-carrera/nuevo';
+  static const ownRace = '/mi-propia-carrera';
+  static const racePlanSetup = '/plan-de-carrera/datos';
+  static const racePlan = '/plan-de-carrera';
+  static const session = '/sesion';
+
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
 
   /// Pantallas con sesión y la entrada hecha.
-  static const signedIn = {home, devices};
+  static const signedIn = {
+    home,
+    devices,
+    goal,
+    racePlanEntry,
+    ownRace,
+    racePlanSetup,
+    racePlan,
+    session,
+  };
 
   /// Accesibles con cualquier estado (herramientas internas).
   static const open = {designSystem};
@@ -45,4 +62,22 @@ class ResetPasswordArgs {
 
   /// Correo ya escrito en Entrada, para no repetirlo.
   final String email;
+}
+
+/// Argumentos de [AppRoutes.goal].
+class GoalArgs {
+  const GoalArgs(this.goalId);
+  final String goalId;
+}
+
+/// Argumentos de [AppRoutes.racePlanSetup] y [AppRoutes.racePlan].
+class RacePlanArgs {
+  const RacePlanArgs(this.goalId);
+  final String goalId;
+}
+
+/// Argumentos de [AppRoutes.session].
+class SessionArgs {
+  const SessionArgs(this.sessionId);
+  final String sessionId;
 }

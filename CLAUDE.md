@@ -50,6 +50,14 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   con la fecha en letras y la edad), también propuesto. Solo deja elegir
   edades de 16 a 100 años; parte del 1 de enero de hace 30 años.
 
+- Objetivos y plan (`features/goals/`): la entrada es una tarjeta
+  provisional en Inicio · Entreno (propuesta). «Quiero ser Premium» y
+  «Hazte Premium» activan Premium al instante (simulado). Propuestos sin
+  Penpot: altimetría dibujada desde el GPX (`ElsaElevationProfile`), campo
+  de hora (`ElsaTimeField`), fechas de carrera con ruedas, 7 días en
+  «Reprogramar» (pasados deshabilitados) y el aviso «No encontramos esta
+  carrera…». Escritorio pendiente.
+
 ## Entorno
 
 - No tener el proyecto en Escritorio/Documentos con iCloud: la firma de

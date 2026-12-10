@@ -1,0 +1,62 @@
+import 'goal.dart';
+
+enum SessionStatus { planned, done, skipped }
+
+enum SessionMode { indoor, outdoor }
+
+enum SessionBlockKind { warmUp, main, coolDown }
+
+/// Bloque de una sesión («10 min en zona 1»).
+class SessionBlock {
+  const SessionBlock({
+    required this.kind,
+    required this.minutes,
+    required this.zone,
+  });
+
+  final SessionBlockKind kind;
+  final int minutes;
+  final int zone;
+}
+
+/// Sesión del plan de entreno.
+class PlannedSession {
+  const PlannedSession({
+    required this.id,
+    required this.sport,
+    required this.date,
+    required this.minutes,
+    required this.tss,
+    required this.blocks,
+    this.modes = const [SessionMode.indoor, SessionMode.outdoor],
+    this.status = SessionStatus.planned,
+    this.doneAt,
+    this.skipReason,
+  });
+
+  /// Tiempo para deshacer «hecha» («Deshacer · 72h»).
+  static const undoWindow = Duration(hours: 72);
+
+  final String id;
+  final GoalSport sport;
+  final DateTime date;
+  final int minutes;
+
+  /// Carga objetivo (TSS).
+  final int tss;
+  final List<SessionBlock> blocks;
+  final List<SessionMode> modes;
+  final SessionStatus status;
+
+  /// Cuándo se marcó como hecha.
+  final DateTime? doneAt;
+
+  /// Motivo con el que se saltó (lo escribe la persona); `null` si no dio.
+  final String? skipReason;
+
+  /// Se puede deshacer «hecha» hasta 72 h después de marcarla.
+  bool canUndo(DateTime now) =>
+      status == SessionStatus.done &&
+      doneAt != null &&
+      now.difference(doneAt!) < undoWindow;
+}

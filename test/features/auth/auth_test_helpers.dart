@@ -4,6 +4,8 @@ import 'package:app_elsa_360/features/auth/data/datasources/fake_auth_remote_dat
 import 'package:app_elsa_360/features/auth/data/datasources/fake_social_auth_data_source.dart';
 import 'package:app_elsa_360/features/auth/domain/entities/social_provider.dart';
 import 'package:app_elsa_360/features/auth/presentation/bloc/auth/auth_bloc.dart';
+import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
+import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_health_permission_service.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
@@ -18,6 +20,8 @@ Future<void> initTestDependencies({
   FakeOnboardingRemoteDataSource? onboardingRemote,
   OnboardingLocalDataSource? onboardingLocal,
   FakeHealthPermissionService? healthPermissions,
+  FakeGoalsRemoteDataSource? goalsRemote,
+  FakeGpxFileSource? gpxFiles,
 }) => initDependencies(
   authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
   socialAuth: FakeSocialAuthDataSource(
@@ -30,6 +34,9 @@ Future<void> initTestDependencies({
   onboardingLocal: onboardingLocal ?? InMemoryOnboardingLocalDataSource(),
   healthPermissions:
       healthPermissions ?? FakeHealthPermissionService(available: true),
+  goalsRemote: goalsRemote ?? FakeGoalsRemoteDataSource(latency: Duration.zero),
+  gpxFiles: gpxFiles ?? FakeGpxFileSource(),
+  racePlanLatency: Duration.zero,
 );
 
 /// Pantalla alta para que el formulario entero quepa sin desplazar.

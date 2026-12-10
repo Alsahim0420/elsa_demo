@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
+import 'elsa_button.dart';
 import 'elsa_icons.dart';
 import 'elsa_pressable.dart';
 
@@ -108,11 +109,18 @@ class ElsaToast extends StatelessWidget {
     required this.message,
     this.status = ElsaStatus.success,
     this.onClose,
+    this.actionLabel,
+    this.onAction,
   });
 
   final String message;
   final ElsaStatus status;
   final VoidCallback? onClose;
+
+  /// Acción del aviso (SD 11.30 · «acción en el aviso»): botón `text` 32
+  /// debajo del aviso, separado 4 (p. ej. «Deshacer · 72h»).
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   static IconData _icon(ElsaStatus s) => switch (s) {
     ElsaStatus.success => ElsaIcons.checkCircle,
@@ -124,7 +132,7 @@ class ElsaToast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.elsaColors;
-    return Semantics(
+    final toast = Semantics(
       liveRegion: true,
       child: Container(
         padding: const EdgeInsets.symmetric(
@@ -167,16 +175,34 @@ class ElsaToast extends StatelessWidget {
         ),
       ),
     );
+    final label = actionLabel;
+    if (label == null) return toast;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        toast,
+        const SizedBox(height: ElsaSpace.space1),
+        ElsaButton(
+          label: label,
+          variant: ElsaButtonVariant.text,
+          onPressed: onAction,
+        ),
+      ],
+    );
   }
 }
 
 /// Muestra un [ElsaToast] durante 4 s: arriba en móvil, abajo a la derecha
 /// en escritorio (≥ `bp.lg`). Entra con fundido + subida, sale con fundido.
+/// Con [actionLabel], la acción va debajo; al tocarla se cierra el aviso.
 void showElsaToast(
   BuildContext context, {
   required String message,
   ElsaStatus status = ElsaStatus.success,
   Duration duration = const Duration(seconds: 4),
+  String? actionLabel,
+  VoidCallback? onAction,
 }) {
   final overlay = Overlay.of(context, rootOverlay: true);
   late OverlayEntry entry;
@@ -194,6 +220,8 @@ void showElsaToast(
       message: message,
       status: status,
       duration: duration,
+      actionLabel: actionLabel,
+      onAction: onAction,
       onDismissed: remove,
     ),
   );
@@ -206,12 +234,16 @@ class _ToastHost extends StatefulWidget {
     required this.status,
     required this.duration,
     required this.onDismissed,
+    this.actionLabel,
+    this.onAction,
   });
 
   final String message;
   final ElsaStatus status;
   final Duration duration;
   final VoidCallback onDismissed;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   State<_ToastHost> createState() => _ToastHostState();
@@ -263,6 +295,13 @@ class _ToastHostState extends State<_ToastHost>
         message: widget.message,
         status: widget.status,
         onClose: _close,
+        actionLabel: widget.actionLabel,
+        onAction: widget.onAction == null
+            ? null
+            : () {
+                widget.onAction!();
+                _close();
+              },
       ),
     );
     toast = FadeTransition(opacity: curved, child: toast);

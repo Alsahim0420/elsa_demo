@@ -26,6 +26,9 @@ class ElsaListGroup extends StatelessWidget {
   final String? title;
   final List<ElsaListRow> rows;
 
+  /// Parte del ancho que puede ocupar el valor.
+  static const double _valueMaxFraction = 0.6;
+
   @override
   Widget build(BuildContext context) {
     final c = context.elsaColors;
@@ -61,30 +64,46 @@ class ElsaListGroup extends StatelessWidget {
                         ? c.bgSurfaceRaised
                         : c.bgSurface,
                     child: ExcludeSemantics(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              rows[i].label,
-                              style: t.bodySmMedium.copyWith(
-                                color: c.textSecondary,
+                      // Textos largos: una línea con «…»; el valor ocupa como
+                      // máximo el 60 % del ancho.
+                      child: LayoutBuilder(
+                        builder: (context, box) => Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                rows[i].label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.bodySmMedium.copyWith(
+                                  color: c.textSecondary,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: ElsaSpace.space4),
-                          Text(
-                            rows[i].value,
-                            style: t.bodySmMedium.copyWith(color: c.textBrand),
-                          ),
-                          if (rows[i].onTap != null) ...[
-                            const SizedBox(width: ElsaSpace.space2),
-                            Icon(
-                              ElsaIcons.caretRight,
-                              size: ElsaSize.iconSm,
-                              color: c.textBrand,
+                            const SizedBox(width: ElsaSpace.space4),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: box.maxWidth * _valueMaxFraction,
+                              ),
+                              child: Text(
+                                rows[i].value,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: t.bodySmMedium.copyWith(
+                                  color: c.textBrand,
+                                ),
+                              ),
                             ),
+                            if (rows[i].onTap != null) ...[
+                              const SizedBox(width: ElsaSpace.space2),
+                              Icon(
+                                ElsaIcons.caretRight,
+                                size: ElsaSize.iconSm,
+                                color: c.textBrand,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
