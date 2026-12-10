@@ -20,6 +20,8 @@ export 'elsa_notice.dart';
 export 'elsa_pressable.dart';
 export 'elsa_progress.dart';
 export 'elsa_segmented.dart';
+export 'elsa_sheet.dart';
 export 'elsa_states.dart';
 export 'elsa_switch.dart';
 export 'elsa_text_field.dart';
+export 'elsa_text_link.dart';

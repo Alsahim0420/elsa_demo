@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
@@ -32,6 +33,7 @@ class ElsaTextField extends StatefulWidget {
     this.onSubmitted,
     this.maxLines = 1,
     this.minLines,
+    this.inputFormatters,
   });
 
   /// Campo de contraseña: oculta el texto y añade el ojo para mostrarlo.
@@ -53,7 +55,8 @@ class ElsaTextField extends StatefulWidget {
        keyboardType = TextInputType.visiblePassword,
        autofillHints = const [AutofillHints.password],
        maxLines = 1,
-       minLines = null;
+       minLines = null,
+       inputFormatters = null;
 
   /// Campo de búsqueda: lupa a la izquierda, sin label visible.
   const ElsaTextField.search({
@@ -74,7 +77,8 @@ class ElsaTextField extends StatefulWidget {
        textInputAction = TextInputAction.search,
        autofillHints = null,
        maxLines = 1,
-       minLines = null;
+       minLines = null,
+       inputFormatters = null;
 
   /// Se muestra en `label.caps` (mayúsculas).
   final String? label;
@@ -98,6 +102,9 @@ class ElsaTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final int? maxLines;
   final int? minLines;
+
+  /// Filtros de entrada (p. ej. solo dígitos en códigos).
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<ElsaTextField> createState() => _ElsaTextFieldState();
@@ -137,6 +144,7 @@ class _ElsaTextFieldState extends State<ElsaTextField> {
       onSubmitted: widget.onSubmitted,
       maxLines: widget.obscureText ? 1 : widget.maxLines,
       minLines: widget.minLines,
+      inputFormatters: widget.inputFormatters,
       style: t.bodySm,
       cursorColor: c.focus,
       decoration: InputDecoration(

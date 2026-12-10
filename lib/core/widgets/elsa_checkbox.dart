@@ -15,6 +15,8 @@ class ElsaCheckbox extends StatelessWidget {
     required this.onChanged,
     required this.label,
     this.hasError = false,
+    this.trailing,
+    this.errorText,
   });
 
   final bool value;
@@ -24,6 +26,14 @@ class ElsaCheckbox extends StatelessWidget {
   final String label;
   final bool hasError;
 
+  /// Contenido a la derecha del texto, fuera del área pulsable (p. ej. los
+  /// enlaces a Términos del Servicio · Política de Privacidad).
+  final Widget? trailing;
+
+  /// Mensaje bajo la casilla (`label` en `status.danger.fg`). Implica
+  /// [hasError].
+  final String? errorText;
+
   static const double _box = 18;
 
   @override
@@ -31,7 +41,8 @@ class ElsaCheckbox extends StatelessWidget {
     final c = context.elsaColors;
     final t = context.elsaText;
 
-    return ElsaPressable(
+    final showError = hasError || errorText != null;
+    final box = ElsaPressable(
       onTap: onChanged == null ? null : () => onChanged!(!value),
       isButton: false,
       toggled: value,
@@ -50,10 +61,10 @@ class ElsaCheckbox extends StatelessWidget {
               decoration: BoxDecoration(
                 color: value ? c.bgBrand : null,
                 borderRadius: ElsaRadius.xsAll,
-                border: value && !hasError
+                border: value && !showError
                     ? null
                     : Border.all(
-                        color: hasError ? c.statusDangerFg : c.borderInput,
+                        color: showError ? c.statusDangerFg : c.borderInput,
                         width: ElsaBorderWidth.defaultWidth,
                       ),
               ),
@@ -71,6 +82,31 @@ class ElsaCheckbox extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    if (trailing == null && errorText == null) return box;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            box,
+            if (trailing != null) ...[
+              const SizedBox(width: ElsaSpace.space2),
+              Expanded(child: trailing!),
+            ],
+          ],
+        ),
+        if (errorText != null)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              errorText!,
+              style: t.label.copyWith(color: c.statusDangerFg),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -1,6 +1,9 @@
 import 'package:app_elsa_360/core/theme/theme.dart';
 import 'package:app_elsa_360/core/widgets/widgets.dart';
-import 'package:app_elsa_360/main.dart';
+import 'package:app_elsa_360/app/app.dart';
+import 'package:app_elsa_360/app/router/app_routes.dart';
+import 'package:app_elsa_360/core/di/injection_container.dart';
+import 'package:app_elsa_360/features/auth/data/datasources/fake_auth_remote_data_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,7 +28,15 @@ void main() {
   testWidgets('la galería arranca en oscuro y cambia a claro', (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const ElsaApp(useGoogleFonts: false));
+    await initDependencies(
+      authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
+    );
+    await tester.pumpWidget(
+      const ElsaApp(
+        useGoogleFonts: false,
+        initialRoute: AppRoutes.designSystem,
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
 
     BuildContext ctx() => tester.element(find.byType(ElsaAppBar));

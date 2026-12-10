@@ -94,6 +94,13 @@ abstract final class ElsaSize {
   static const double titleBar = 48;
   static const double bottomNav = 74;
   static const double sidebar = 256;
+
+  /// Ancho máximo de la columna de formularios en escritorio (pantallas de
+  /// «01 · Acceso» a 1280). No es un token de Penpot: sale de las medidas.
+  static const double formMaxWidth = 560;
+
+  /// Alto del logo en la cabecera de acceso (Penpot · B1).
+  static const double logoAuth = 42;
 }
 
 /// Grosor de bordes (`border.width.*`). `default` es palabra reservada en

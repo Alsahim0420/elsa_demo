@@ -223,7 +223,11 @@ class _ButtonSpec {
       ElsaButtonVariant.text => _ButtonSpec(
         height: ElsaSize.controlSm,
         horizontalPadding: ElsaSpace.space4,
-        textStyle: t.bodySmMedium,
+        // Penpot: «Botón · text» va subrayado.
+        textStyle: t.bodySmMedium.copyWith(
+          decoration: TextDecoration.underline,
+          decorationColor: c.textPrimary,
+        ),
         foreground: c.textPrimary,
         background: surfaceFrom(_transparent),
       ),

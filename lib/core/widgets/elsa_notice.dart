@@ -53,6 +53,51 @@ class ElsaNotice extends StatelessWidget {
   }
 }
 
+/// Aviso destacado con título (p. ej. «Te invitó Laura Martínez» al crear
+/// cuenta con código de referido).
+///
+/// Fondo `bg.selected`, radio 10, padding 12 × 16, título 14/600
+/// `text.primary` y mensaje `label` en `text.secondary`, separación 4.
+class ElsaHighlightNotice extends StatelessWidget {
+  const ElsaHighlightNotice({
+    super.key,
+    required this.title,
+    required this.message,
+  });
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.elsaColors;
+    final t = context.elsaText;
+    return Semantics(
+      container: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ElsaSpace.space4,
+          vertical: ElsaSpace.space3,
+        ),
+        decoration: BoxDecoration(
+          color: c.bgSelected,
+          borderRadius: ElsaRadius.mdAll,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title, style: t.bodySmSemibold),
+            const SizedBox(height: ElsaSpace.space1),
+            Text(message, style: t.label.copyWith(color: c.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// `Componentes / Aviso / Toast`.
 ///
 /// Fondo `bg.surface-raised`, radio 10, padding 12 × 16, separación 8:

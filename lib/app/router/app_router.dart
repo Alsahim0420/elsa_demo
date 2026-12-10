@@ -1,0 +1,80 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/auth/domain/entities/auth_session.dart';
+import '../../features/auth/presentation/pages/account_deactivated_page.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/auth/presentation/pages/reset_password_page.dart';
+import '../../features/auth/presentation/pages/verify_account_page.dart';
+import '../../features/auth/presentation/widgets/auth_loading_view.dart';
+import '../../features/design_system/design_system_page.dart';
+import '../../features/home/presentation/pages/home_page.dart';
+import 'app_routes.dart';
+import 'auth_redirect.dart';
+
+/// Construye las rutas aplicando [authRedirect] también a la navegación
+/// directa (p. ej. `pushNamed('/inicio')` sin sesión lleva a Entrada).
+class AppRouter {
+  AppRouter({required this.status, required this.onToggleTheme});
+
+  /// Estado actual de la sesión.
+  final AuthStatus Function() status;
+  final VoidCallback onToggleTheme;
+
+  Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    final requested = settings.name ?? AppRoutes.splash;
+    final target = authRedirect(status(), requested) ?? requested;
+    final args = target == requested ? settings.arguments : null;
+    return MaterialPageRoute<void>(
+      settings: RouteSettings(name: target, arguments: args),
+      builder: (_) => _page(target, args),
+    );
+  }
+
+  Widget _page(String name, Object? args) => switch (name) {
+    AppRoutes.login => LoginPage(
+      args: args is LoginArgs ? args : const LoginArgs(),
+    ),
+    AppRoutes.register => RegisterPage(
+      args: args is RegisterArgs ? args : const RegisterArgs(),
+    ),
+    AppRoutes.verify => const VerifyAccountPage(),
+    AppRoutes.resetPassword => ResetPasswordPage(
+      args: args is ResetPasswordArgs ? args : const ResetPasswordArgs(),
+    ),
+    AppRoutes.deactivated => const AccountDeactivatedPage(),
+    AppRoutes.home => HomePage(onToggleTheme: onToggleTheme),
+    AppRoutes.designSystem => DesignSystemPage(onToggleTheme: onToggleTheme),
+    _ => const AuthLoadingView(),
+  };
+}
+
+/// Recuerda la ruta con nombre que está arriba (las hojas y diálogos no
+/// cuentan), para decidir la redirección cuando cambia la sesión.
+class CurrentRouteObserver extends NavigatorObserver {
+  String? current;
+
+  void _set(Route<dynamic>? route) {
+    if (route is PageRoute) current = route.settings.name;
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _set(route);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute) _set(previousRoute);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute && route.settings.name == current) {
+      _set(previousRoute);
+    }
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _set(newRoute);
+}
