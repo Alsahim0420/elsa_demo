@@ -54,6 +54,7 @@ import '../../features/onboarding/domain/usecases/watch_onboarding.dart';
 import '../../features/onboarding/presentation/bloc/basic_data/basic_data_bloc.dart';
 import '../../features/onboarding/presentation/bloc/device_connect/device_connect_bloc.dart';
 import '../../features/onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
+import '../../features/onboarding/presentation/bloc/onboarding_flow/onboarding_flow_bloc.dart';
 import '../../features/onboarding/presentation/bloc/onboarding_gate/onboarding_gate_bloc.dart';
 import '../../features/onboarding/presentation/bloc/training_wizard/training_wizard_bloc.dart';
 
@@ -197,9 +198,11 @@ Future<void> initDependencies({
       dispose: (bloc) => bloc.close(),
     )
     ..registerFactory(
+      () => OnboardingFlowBloc(completeEntry: sl(), watchOnboarding: sl()),
+    )
+    ..registerFactory(
       () => DeviceConnectBloc(
         setIntegration: sl(),
-        completeEntry: sl(),
         openPermissionSettings: sl(),
         getAvailableIntegrations: sl(),
         watchOnboarding: sl(),

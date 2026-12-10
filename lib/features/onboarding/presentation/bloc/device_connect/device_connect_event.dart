@@ -11,11 +11,6 @@ final class DeviceToggled extends DeviceConnectEvent {
   final bool connected;
 }
 
-/// «Continuar» o «Después» en la entrada a la app.
-final class DeviceEntryFinished extends DeviceConnectEvent {
-  const DeviceEntryFinished();
-}
-
 /// «Abrir Ajustes» tras negar el permiso de Apple Health.
 final class DevicePermissionSettingsRequested extends DeviceConnectEvent {
   const DevicePermissionSettingsRequested();

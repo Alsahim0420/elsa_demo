@@ -22,6 +22,10 @@ abstract final class OnboardingValidators {
   static const minHeightCm = 120;
   static const maxHeightCm = 230;
 
+  /// Dónde empiezan los selectores de peso y estatura si aún no hay dato.
+  static const defaultWeightKg = 70.0;
+  static const defaultHeightCm = 170;
+
   static final _date = RegExp(r'^(\d{2})/(\d{2})/(\d{4})$');
 
   /// DD/MM/AAAA → fecha, o `null` si no es una fecha real.

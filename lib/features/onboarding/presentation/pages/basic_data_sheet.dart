@@ -7,6 +7,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/basic_profile.dart';
 import '../bloc/basic_data/basic_data_bloc.dart';
+import '../widgets/birth_date_picker.dart';
 import '../widgets/onboarding_texts.dart';
 import '../widgets/weight_height_fields.dart';
 
@@ -20,36 +21,8 @@ Future<void> showBasicDataSheet(BuildContext context) => showElsaModal<void>(
   ),
 );
 
-class BasicDataSheet extends StatefulWidget {
+class BasicDataSheet extends StatelessWidget {
   const BasicDataSheet({super.key});
-
-  @override
-  State<BasicDataSheet> createState() => _BasicDataSheetState();
-}
-
-class _BasicDataSheetState extends State<BasicDataSheet> {
-  // Se crean al montar: algunos campos no se muestran y un `late` perezoso
-  // se crearía por primera vez en dispose().
-  late final TextEditingController _birthDate;
-  late final TextEditingController _weight;
-  late final TextEditingController _height;
-
-  @override
-  void initState() {
-    super.initState();
-    final initial = context.read<BasicDataBloc>().state;
-    _birthDate = TextEditingController(text: initial.birthDate);
-    _weight = TextEditingController(text: initial.weight);
-    _height = TextEditingController(text: initial.height);
-  }
-
-  @override
-  void dispose() {
-    _birthDate.dispose();
-    _weight.dispose();
-    _height.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,87 +31,100 @@ class _BasicDataSheetState extends State<BasicDataSheet> {
     return BlocConsumer<BasicDataBloc, BasicDataState>(
       listenWhen: (a, b) => b.status == BasicDataStatus.saved,
       listener: (context, _) => Navigator.of(context).pop(),
-      builder: (context, state) {
-        final fields = <Widget>[
-          if (state.shows(BasicField.birthDate))
-            ElsaDateField(
-              label: s.birthDateLabel,
-              placeholder: s.birthDatePlaceholder,
-              controller: _birthDate,
-              errorText: s.onboardingError(state.errorOf(BasicField.birthDate)),
-              onChanged: (v) => bloc.add(BasicDataBirthDateChanged(v)),
-            ),
-          if (state.shows(BasicField.sex))
-            _Labeled(
-              label: s.sexLabel,
-              error: s.onboardingError(state.errorOf(BasicField.sex)),
-              child: ElsaSegmented<Sex?>(
-                options: s.sexOptions,
-                selected: state.sex,
-                semanticLabel: s.sexLabel,
-                onChanged: (v) => bloc.add(BasicDataSexChanged(v!)),
-              ),
-            ),
-          if (state.shows(BasicField.weight) || state.shows(BasicField.height))
-            WeightHeightFields(
-              weightController: _weight,
-              heightController: _height,
-              weightError: s.onboardingError(state.errorOf(BasicField.weight)),
-              heightError: s.onboardingError(state.errorOf(BasicField.height)),
-              onWeightChanged: (v) => bloc.add(BasicDataWeightChanged(v)),
-              onHeightChanged: (v) => bloc.add(BasicDataHeightChanged(v)),
-            ),
-          if (state.shows(BasicField.level))
-            _Labeled(
-              label: s.levelLabel,
-              error: s.onboardingError(state.errorOf(BasicField.level)),
-              child: ElsaOptionGroup<SportLevel>(
-                options: s.levelOptions,
-                selected: state.level,
-                semanticLabel: s.levelLabel,
-                onChanged: (v) => bloc.add(BasicDataLevelChanged(v)),
-              ),
-            ),
-        ];
-        return ElsaModal(
-          overline: s.basicDataOverline,
-          title: s.basicDataTitle,
-          message: s.basicDataMessage,
-          closeLabel: s.close,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < fields.length; i++) ...[
-                if (i > 0) const SizedBox(height: ElsaSpace.space4),
-                fields[i],
-              ],
-              if (state.failure != null) ...[
-                const SizedBox(height: ElsaSpace.space6),
-                ElsaNotice(
-                  kind: ElsaNoticeKind.danger,
-                  message: s.onboardingFailure(state.failure!),
-                ),
-              ],
-            ],
+      builder: (context, state) => ElsaModal(
+        overline: s.basicDataOverline,
+        title: s.basicDataTitle,
+        message: s.basicDataMessage,
+        closeLabel: s.close,
+        body: const BasicDataForm(),
+        actions: [
+          ElsaButton(
+            label: s.basicDataSave,
+            expand: true,
+            loading: state.isSaving,
+            onPressed: state.isSaving
+                ? null
+                : () => bloc.add(const BasicDataSubmitted()),
           ),
-          actions: [
-            ElsaButton(
-              label: s.basicDataSave,
-              expand: true,
-              loading: state.isSaving,
-              onPressed: state.isSaving
-                  ? null
-                  : () => bloc.add(const BasicDataSubmitted()),
-            ),
-            ElsaButton(
-              label: s.notNow,
-              variant: ElsaButtonVariant.outlineNeutral,
-              expand: true,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        );
-      },
+          ElsaButton(
+            label: s.notNow,
+            variant: ElsaButtonVariant.outlineNeutral,
+            expand: true,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Campos que faltan de los datos básicos y el aviso si falla el guardado.
+/// Lo usan la hoja y la página «Completa tus datos» del onboarding. Lee
+/// [BasicDataBloc].
+class BasicDataForm extends StatelessWidget {
+  const BasicDataForm({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final bloc = context.read<BasicDataBloc>();
+    final state = context.watch<BasicDataBloc>().state;
+    final fields = <Widget>[
+      if (state.shows(BasicField.birthDate))
+        BirthDatePicker(
+          label: s.birthDateLabel,
+          value: state.birthDate,
+          today: state.today,
+          errorText: s.onboardingError(state.errorOf(BasicField.birthDate)),
+          onChanged: (v) => bloc.add(BasicDataBirthDateChanged(v)),
+        ),
+      if (state.shows(BasicField.sex))
+        _Labeled(
+          label: s.sexLabel,
+          error: s.onboardingError(state.errorOf(BasicField.sex)),
+          child: ElsaSegmented<Sex?>(
+            options: s.sexOptions,
+            selected: state.sex,
+            semanticLabel: s.sexLabel,
+            onChanged: (v) => bloc.add(BasicDataSexChanged(v!)),
+          ),
+        ),
+      if (state.shows(BasicField.weight) || state.shows(BasicField.height))
+        WeightHeightFields(
+          weight: state.weight,
+          height: state.height,
+          weightError: s.onboardingError(state.errorOf(BasicField.weight)),
+          heightError: s.onboardingError(state.errorOf(BasicField.height)),
+          onWeightChanged: (v) => bloc.add(BasicDataWeightChanged(v)),
+          onHeightChanged: (v) => bloc.add(BasicDataHeightChanged(v)),
+        ),
+      if (state.shows(BasicField.level))
+        _Labeled(
+          label: s.levelLabel,
+          error: s.onboardingError(state.errorOf(BasicField.level)),
+          child: ElsaOptionGroup<SportLevel>(
+            options: s.levelOptions,
+            selected: state.level,
+            semanticLabel: s.levelLabel,
+            onChanged: (v) => bloc.add(BasicDataLevelChanged(v)),
+          ),
+        ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < fields.length; i++) ...[
+          if (i > 0) const SizedBox(height: ElsaSpace.space4),
+          fields[i],
+        ],
+        if (state.failure != null) ...[
+          const SizedBox(height: ElsaSpace.space6),
+          ElsaNotice(
+            kind: ElsaNoticeKind.danger,
+            message: s.onboardingFailure(state.failure!),
+          ),
+        ],
+      ],
     );
   }
 }

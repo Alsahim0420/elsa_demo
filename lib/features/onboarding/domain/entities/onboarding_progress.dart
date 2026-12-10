@@ -8,10 +8,12 @@ enum OnboardingStage {
   /// Aún no se sabe (cargando el progreso).
   unknown,
 
-  /// Falta la pantalla de dispositivo (se hace o se salta con «Después»).
+  /// Quedan pasos de «Primeros pasos» con pantalla sin hacer: al abrir la
+  /// app se muestran en páginas antes de Inicio.
   entryPending,
 
-  /// Entrada hecha: va a Inicio.
+  /// Nada pendiente, o la persona ya terminó o saltó las páginas en esta
+  /// apertura de la app: va a Inicio.
   done,
 }
 
@@ -27,7 +29,9 @@ class OnboardingProgress {
     this.plan,
   });
 
-  /// La pantalla de dispositivo ya se hizo o se saltó.
+  /// Las páginas de primeros pasos ya se terminaron o saltaron en esta
+  /// apertura de la app. El repositorio lo vuelve a `false` al cargar, para
+  /// que se muestren otra vez mientras queden pasos pendientes.
   final bool entryCompleted;
 
   /// Destino de un enlace que trajo a la persona (p. ej. un evento).
@@ -42,9 +46,25 @@ class OnboardingProgress {
   /// Plan creado al terminar el asistente.
   final TrainingPlanSummary? plan;
 
-  /// El onboarding solo se abre si quedan pasos suyos sin completar (plan o
-  /// dispositivo) y no se terminó o saltó ya la entrada.
-  bool get hasPendingEntrySteps => plan == null || !hasConnectedIntegration;
+  /// Pasos de «Primeros pasos» que tienen pantalla, en el orden de sus
+  /// páginas al abrir la app: objetivos (asistente), datos básicos y, como
+  /// «Último paso», dispositivos.
+  static const entrySteps = [
+    GettingStartedStep.seasonGoals,
+    GettingStartedStep.completeProfile,
+    GettingStartedStep.syncDevices,
+  ];
+
+  /// Los de [entrySteps] que faltan: cada uno es una página (el asistente,
+  /// varias).
+  List<GettingStartedStep> get pendingEntrySteps => [
+    for (final step in entrySteps)
+      if (!completedSteps.contains(step)) step,
+  ];
+
+  /// Las páginas solo se abren si queda algún paso pendiente y no se
+  /// terminaron o saltaron ya en esta apertura.
+  bool get hasPendingEntrySteps => pendingEntrySteps.isNotEmpty;
 
   OnboardingStage get stage => entryCompleted || !hasPendingEntrySteps
       ? OnboardingStage.done

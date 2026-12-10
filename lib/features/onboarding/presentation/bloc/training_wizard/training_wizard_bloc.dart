@@ -64,14 +64,31 @@ class TrainingWizardBloc
     on<TrainingWizardLevelChanged>(
       (e, emit) => emit(state.copyWith(level: e.level)),
     );
+    // Con las reglas y las ruedas se ajusta en varios toques: la sección
+    // sigue abierta aunque el valor ya sea válido, hasta pulsar «Listo».
     on<TrainingWizardWeightChanged>(
-      (e, emit) => emit(state.copyWith(weight: e.text)),
+      (e, emit) => emit(
+        state.copyWith(
+          weight: e.text,
+          openSection: () => AboutYouSection.weightHeight,
+        ),
+      ),
     );
     on<TrainingWizardHeightChanged>(
-      (e, emit) => emit(state.copyWith(height: e.text)),
+      (e, emit) => emit(
+        state.copyWith(
+          height: e.text,
+          openSection: () => AboutYouSection.weightHeight,
+        ),
+      ),
     );
     on<TrainingWizardBirthDateChanged>(
-      (e, emit) => emit(state.copyWith(birthDate: e.text)),
+      (e, emit) => emit(
+        state.copyWith(
+          birthDate: e.text,
+          openSection: () => AboutYouSection.birthDate,
+        ),
+      ),
     );
     on<TrainingWizardDayToggled>(_onDayToggled);
     on<TrainingWizardWarmUpChanged>(

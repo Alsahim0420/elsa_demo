@@ -58,6 +58,7 @@ abstract final class ElsaIcons {
   static const pencilSimple = IconData(0xe3b4, fontFamily: _family);
   static const personSimpleBike = IconData(0xe734, fontFamily: _family);
   static const play = IconData(0xe3d0, fontFamily: _family);
+  static const minus = IconData(0xe32a, fontFamily: _family);
   static const plus = IconData(0xe3d4, fontFamily: _family);
   static const shareNetwork = IconData(0xe408, fontFamily: _family);
   static const signIn = IconData(

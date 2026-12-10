@@ -1,14 +1,11 @@
 part of 'device_connect_bloc.dart';
 
-enum DeviceConnectStatus { idle, saving, done, failure }
-
 final class DeviceConnectState {
   const DeviceConnectState({
     required this.available,
     this.statuses = const {},
     this.connecting = const {},
     this.pendingDestination,
-    this.status = DeviceConnectStatus.idle,
     this.failure,
     this.failedIntegration,
   });
@@ -30,7 +27,6 @@ final class DeviceConnectState {
 
   /// Variante «Con destino de un enlace».
   final String? pendingDestination;
-  final DeviceConnectStatus status;
   final Failure? failure;
 
   /// Integración que falló al conectar (para el aviso).
@@ -47,12 +43,9 @@ final class DeviceConnectState {
       available.contains(Integration.appleHealth) &&
       statusOf(Integration.appleHealth) == ConnectionStatus.denied;
 
-  bool get isSaving => status == DeviceConnectStatus.saving;
-
   DeviceConnectState copyWith({
     Map<Integration, ConnectionStatus>? statuses,
     Set<Integration>? connecting,
-    DeviceConnectStatus? status,
     Failure? Function()? failure,
     Integration? Function()? failedIntegration,
   }) => DeviceConnectState(
@@ -60,7 +53,6 @@ final class DeviceConnectState {
     statuses: statuses ?? this.statuses,
     connecting: connecting ?? this.connecting,
     pendingDestination: pendingDestination,
-    status: status ?? this.status,
     failure: failure != null ? failure() : this.failure,
     failedIntegration: failedIntegration != null
         ? failedIntegration()

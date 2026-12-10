@@ -17,13 +17,15 @@ abstract interface class OnboardingRepository {
   OnboardingProgress? get current;
 
   /// Carga el progreso de [userId]: primero lo guardado en el equipo (para
-  /// retomar tras cerrar la app), si no, lo del servidor.
+  /// retomar tras cerrar la app), si no, lo del servidor. Cada carga cuenta
+  /// como una apertura de la app: las páginas de primeros pasos vuelven a
+  /// estar pendientes si queda algún paso.
   Future<Result<OnboardingProgress>> load(String userId);
 
   /// Olvida el progreso en memoria (al salir).
   void clear();
 
-  /// Pantalla de dispositivo hecha o saltada.
+  /// Páginas de primeros pasos terminadas o saltadas en esta apertura.
   Future<Result<OnboardingProgress>> completeEntry();
 
   /// Integraciones que se ofrecen en esta plataforma.

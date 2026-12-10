@@ -5,6 +5,7 @@ import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/auth/domain/entities/social_provider.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/login_page.dart';
 import 'package:app_elsa_360/features/home/presentation/pages/home_page.dart';
+import 'package:app_elsa_360/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'auth_test_helpers.dart';
@@ -114,9 +115,8 @@ void main() {
     expect(find.text(s.passwordUpdated), findsOneWidget);
   });
 
-  testWidgets('flujo completo: sin sesión va a Entrada y al entrar a Inicio', (
-    tester,
-  ) async {
+  testWidgets('flujo completo: sin sesión va a Entrada y al entrar, con '
+      'pasos pendientes, a Primeros pasos', (tester) async {
     useTallScreen(tester);
     await tester.pumpWidget(const ElsaApp(useGoogleFonts: false));
     await settle(tester);
@@ -129,8 +129,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await settle(tester);
 
-    expect(find.byType(HomePage), findsOneWidget);
-    expect(find.textContaining('Laura'), findsOneWidget);
+    // Laura no tiene plan ni dispositivo: ve primero sus pasos pendientes.
+    expect(find.byType(OnboardingPage), findsOneWidget);
+    expect(find.byType(HomePage), findsNothing);
     expect(find.byType(LoginPage), findsNothing);
   });
 

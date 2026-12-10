@@ -209,7 +209,7 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 |---|---|---|
 | sin sesión | — | `/login` |
 | `authenticated` / `termsPending` | `unknown` | `/` (cargando progreso) |
-| `authenticated` / `termsPending` | `entryPending` | `/bienvenida` |
+| `authenticated` / `termsPending` | `entryPending` (quedan pasos con pantalla y no se cerraron en esta apertura) | `/bienvenida` (primeros pasos en páginas) |
 | `authenticated` / `termsPending` | `done` | `/inicio` (y `/dispositivos`) |
 
 - Se aplica en dos sitios: en `AppRouter.onGenerateRoute` (navegación directa) y en `ElsaApp` cuando cambia la sesión (`pushNamedAndRemoveUntil`). `CurrentRouteObserver` recuerda la ruta actual (ignora hojas y diálogos).
@@ -243,7 +243,10 @@ Datos de prueba del simulador (documentados en `fake_auth_remote_data_source.dar
 
 Feature `features/onboarding/`, mismas capas que auth.
 
-- **Entrada**: tras crear cuenta, `/bienvenida` (`DeviceConnectPage`) para conectar dispositivos; «Después» la omite. Al terminar, `completeEntry()` marca la entrada como hecha y el redirect lleva a Inicio.
+- **Primeros pasos al abrir la app** (`/bienvenida`, `OnboardingPage`): cada vez que se carga el progreso (abrir la app con sesión o entrar) y queda algún paso con pantalla sin hacer (`OnboardingProgress.pendingEntrySteps`), se abre un `PageView` con **solo los pasos pendientes, cada uno en su página**, en este orden: objetivos (las páginas del asistente: objetivo → cuéntanos de ti → disponibilidad → resumen) → «Completa tus datos» (solo los datos básicos que sigan faltando) → «Último paso» (dispositivos).
+  - `OnboardingFlowBloc` fija los pasos al abrir, lleva el actual y cierra: «Saltar» pasa al siguiente; al terminar o saltar el último, `completeEntry()` las cierra **solo en esta apertura** y el redirect lleva a Inicio.
+  - `entryCompleted` se vuelve a `false` en `OnboardingRepository.load`: mientras queden pasos, las páginas vuelven a salir en la siguiente apertura.
+  - El `BasicDataBloc` de la página de datos es perezoso: se crea al llegar a ella, después de «Cuéntanos de ti», para pedir solo lo que falte (p. ej. el sexo).
 - **Primeros pasos** (Inicio y Perfil): tarjeta con 8 pasos; los completados se derivan del progreso (datos básicos completos, dispositivo conectado, plan creado). Los pasos sin pantalla muestran «Muy pronto».
 - **Gate de datos básicos** (`BasicDataSheet`): pide solo los campos que faltan.
 - **Asistente de entrenamiento** (`TrainingWizardSheet` + `TrainingWizardBloc`): **un único estado** con paso actual, respuestas, siguiente/atrás, validación por paso e indicador de páginas. `WizardFlow` (dominio, puro) decide pasos visibles y omitibles («Cuéntanos de ti» se salta si los datos ya estaban). Atrás conserva respuestas; cerrar guarda el borrador y al reabrir se retoma en el mismo paso.
@@ -263,6 +266,7 @@ Feature `features/onboarding/`, mismas capas que auth.
 - Oscuro por defecto; el claro solo con el botón de tema (`ElsaThemeToggle`).
 - Acceso: `context.elsaColors.textBrand`, `context.elsaText.titleSection`, tokens `ElsaSpace`, `ElsaRadius`, `ElsaSize`, `ElsaMotion`…
 - Componentes con prefijo `Elsa` desde `core/widgets/widgets.dart` (botones, campos, checkbox, chips, avisos, hojas, navegación, tarjetas, progreso, estados…). `ElsaPressable` da hover, presionado, foco y deshabilitado comunes.
+- Componentes propuestos (no están en Penpot, pendientes de diseño): `ElsaRulerPicker`, selector numérico con regla deslizable, «−» y «+», vibración en cada paso y semántica de control deslizante; lo usan peso y estatura (`WeightHeightFields`). `ElsaWheelDatePicker`, fecha con tres ruedas (día · mes · año) que ajusta los días al mes y respeta los límites; lo usa la fecha de nacimiento (`BirthDatePicker`, con la edad debajo).
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
 - Marca: el logo oficial está en `assets/logos/` (SVG y PNG en blanco, negro y verde); `ElsaLogo` usa el SVG verde teñido con `color.logo`. Los originales de Illustrator (`assets/vectores-ai/`) son fuente de diseño y **no** se empaquetan en la app.

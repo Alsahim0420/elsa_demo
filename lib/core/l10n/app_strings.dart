@@ -164,14 +164,23 @@ abstract class AppStrings {
   String get basicDataTitle;
   String get basicDataMessage;
   String get birthDateLabel;
-  String get birthDatePlaceholder;
+  List<String> get monthLabelsShort;
+  String longDate(DateTime date);
+  String yearsOld(int years);
+  String get dayLabel;
+  String get monthLabel;
+  String get yearLabel;
+  String get dateHint;
   String get sexLabel;
   String get sexMale;
   String get sexFemale;
   String get weightLabel;
-  String get weightPlaceholder;
   String get heightLabel;
-  String get heightPlaceholder;
+  String get unitKg;
+  String get unitCm;
+  String get pickerDecrease;
+  String get pickerIncrease;
+  String get rulerHint;
   String get levelLabel;
   String get levelBeginner;
   String get levelIntermediate;
@@ -546,7 +555,22 @@ class AppStringsEs extends AppStrings {
   @override
   String get birthDateLabel => 'Fecha de nacimiento';
   @override
-  String get birthDatePlaceholder => 'DD/MM/AAAA';
+  List<String> get monthLabelsShort => [
+    for (final m in _monthsShort) '${m[0].toUpperCase()}${m.substring(1)}',
+  ];
+  @override
+  String longDate(DateTime date) =>
+      '${date.day} de ${_months[date.month - 1]} de ${date.year}';
+  @override
+  String yearsOld(int years) => '$years años'; // propuesto
+  @override
+  String get dayLabel => 'Día'; // propuesto (lectores de pantalla)
+  @override
+  String get monthLabel => 'Mes'; // propuesto (lectores de pantalla)
+  @override
+  String get yearLabel => 'Año'; // propuesto (lectores de pantalla)
+  @override
+  String get dateHint => 'Gira las ruedas para elegir'; // propuesto
   @override
   String get sexLabel => 'Sexo';
   @override
@@ -556,11 +580,17 @@ class AppStringsEs extends AppStrings {
   @override
   String get weightLabel => 'Peso actual (kg)';
   @override
-  String get weightPlaceholder => 'Ej.: 68';
-  @override
   String get heightLabel => 'Estatura (cm)';
   @override
-  String get heightPlaceholder => 'Ej.: 172';
+  String get unitKg => 'kg';
+  @override
+  String get unitCm => 'cm';
+  @override
+  String get pickerDecrease => 'Restar'; // propuesto (lectores de pantalla)
+  @override
+  String get pickerIncrease => 'Sumar'; // propuesto (lectores de pantalla)
+  @override
+  String get rulerHint => 'Desliza la regla o usa − y +'; // propuesto
   @override
   String get levelLabel => 'Nivel deportivo';
   @override

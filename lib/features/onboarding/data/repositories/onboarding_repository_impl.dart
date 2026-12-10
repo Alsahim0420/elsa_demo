@@ -83,7 +83,10 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   Future<Result<OnboardingProgress>> load(String userId) async {
     try {
       final saved = await _local.read(userId) ?? await _remote.fetch(userId);
-      final progress = saved?.toEntity() ?? const OnboardingProgress();
+      // Cada carga es una nueva apertura de la app: si quedan pasos, las
+      // páginas de primeros pasos se vuelven a mostrar.
+      final progress = (saved?.toEntity() ?? const OnboardingProgress())
+          .copyWith(entryCompleted: false);
       await _local.write(userId, OnboardingProgressModel.fromEntity(progress));
       _userId = userId;
       _publish(progress);

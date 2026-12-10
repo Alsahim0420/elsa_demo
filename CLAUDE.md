@@ -35,11 +35,20 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
 
 - ¿Quitar el texto «ELSA360» bajo el logo en la cabecera de acceso?
 - Nombre bajo el icono: se puso «ELSA 360» (Android e iOS); confirmar.
-- Onboarding a pantalla completa antes de Inicio (`OnboardingPage`):
-  orden objetivo → cuéntanos de ti → disponibilidad → resumen → «Último
-  paso» (dispositivos); «Saltar» y la flecha atrás son propuestas.
+- Primeros pasos a pantalla completa antes de Inicio (`OnboardingPage`):
+  se abre en cada apertura de la app mientras queden pasos con pantalla
+  sin hacer, una página por paso pendiente: objetivo → cuéntanos de ti →
+  disponibilidad → resumen → «Completa tus datos» → «Último paso»
+  (dispositivos). «Saltar» (pasa al siguiente paso), la flecha atrás y la
+  página «Completa tus datos» (título y orden) son propuestas.
 - Apple en Cognito QA: falta habilitarlo en el App Client (AWS).
 - Hammerhead y Apple Health no tienen logo en Penpot (cuadro gris).
+- Peso y estatura usan `ElsaRulerPicker` (regla deslizable con − y +),
+  componente propuesto que no está en Penpot: falta que diseño lo valide.
+  Pasos: 0,5 kg y 1 cm; parten de 70 kg y 170 cm.
+- Fecha de nacimiento usa `ElsaWheelDatePicker` (ruedas día · mes · año
+  con la fecha en letras y la edad), también propuesto. Solo deja elegir
+  edades de 16 a 100 años; parte del 1 de enero de hace 30 años.
 
 ## Entorno
 

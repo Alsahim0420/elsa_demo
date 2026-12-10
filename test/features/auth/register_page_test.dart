@@ -137,12 +137,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await settle(tester);
 
-    // Cuenta nueva: onboarding antes de Inicio; se salta hasta el final.
+    // Cuenta nueva: primeros pasos antes de Inicio; se saltan hasta el
+    // final (asistente y datos básicos).
     expect(find.byType(OnboardingPage), findsOneWidget);
-    await tester.tap(find.text(s.onboardingSkip));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    await settle(tester);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text(s.onboardingSkip));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await settle(tester);
+      await settle(tester);
+    }
     await tester.tap(find.text(s.deviceLater));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));

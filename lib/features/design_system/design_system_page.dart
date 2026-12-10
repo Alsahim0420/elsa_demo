@@ -25,6 +25,8 @@ class _DesignSystemPageState extends State<DesignSystemPage> {
   int _page = 0;
   bool _option = true;
   bool _gettingStarted = true;
+  double? _weight;
+  DateTime? _birth;
 
   static const _destinations = [
     ElsaNavDestination(label: 'Inicio', icon: ElsaIcons.house),
@@ -198,6 +200,60 @@ class _Gallery extends StatelessWidget {
               label: 'Correo',
               placeholder: 'tu@correo.com',
               enabled: false,
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Selector con regla (propuesto)',
+          children: [
+            ElsaRulerPicker(
+              label: 'Peso actual (kg)',
+              unit: 'kg',
+              value: s._weight,
+              min: 30,
+              max: 250,
+              initialValue: 70,
+              step: 0.5,
+              decimals: 1,
+              hint: 'Desliza la regla o usa − y +',
+              decreaseLabel: 'Restar',
+              increaseLabel: 'Sumar',
+              onChanged: (v) => _set(() => s._weight = v),
+            ),
+            ElsaRulerPicker(
+              label: 'Estatura (cm)',
+              unit: 'cm',
+              value: 172,
+              min: 120,
+              max: 230,
+              initialValue: 170,
+              errorText: 'Revisa la estatura.',
+              decreaseLabel: 'Restar',
+              increaseLabel: 'Sumar',
+              onChanged: (_) {},
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Selector de fecha con ruedas (propuesto)',
+          children: [
+            ElsaWheelDatePicker(
+              label: 'Fecha de nacimiento',
+              value: s._birth,
+              firstDate: DateTime(1926),
+              lastDate: DateTime(2010, 12, 31),
+              initialDate: DateTime(1996),
+              monthLabels: const [
+                'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', //
+                'Jul', 'Ago', 'Sept', 'Oct', 'Nov', 'Dic',
+              ],
+              describe: (d) => '${d.day}/${d.month}/${d.year}',
+              caption: (d) => '${2026 - d.year} años',
+              hint: 'Gira las ruedas para elegir',
+              dayLabel: 'Día',
+              monthLabel: 'Mes',
+              yearLabel: 'Año',
+              onChanged: (d) => _set(() => s._birth = d),
             ),
           ],
         ),

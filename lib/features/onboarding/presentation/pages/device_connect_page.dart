@@ -13,8 +13,8 @@ import '../widgets/onboarding_texts.dart';
 /// app») abierta desde «Sincroniza tus dispositivos» en Primeros pasos:
 /// «Continuar» y «Después» vuelven a Inicio.
 ///
-/// En la entrada a la app es la última página de `OnboardingPage`, que usa
-/// [DeviceConnectBody] y [DeviceConnectActions].
+/// Al abrir la app es la última página de `OnboardingPage` (si falta
+/// conectar algo), que usa [DeviceConnectBody] y [DeviceConnectActions].
 class DeviceConnectPage extends StatelessWidget {
   const DeviceConnectPage({super.key});
 
@@ -112,7 +112,7 @@ class DeviceConnectBody extends StatelessWidget {
             name: s.integrationName(i),
             logoImage: integrationLogo(i),
             connected: state.statusOf(i) == ConnectionStatus.connected,
-            onChanged: state.connecting.contains(i) || state.isSaving
+            onChanged: state.connecting.contains(i)
                 ? null
                 : (v) => bloc.add(DeviceToggled(i, connected: v)),
           ),
@@ -150,9 +150,16 @@ class DeviceConnectBody extends StatelessWidget {
 
 /// «Continuar» (con algún dispositivo conectado) y «Después».
 class DeviceConnectActions extends StatelessWidget {
-  const DeviceConnectActions({super.key, required this.onFinish});
+  const DeviceConnectActions({
+    super.key,
+    required this.onFinish,
+    this.saving = false,
+  });
 
   final VoidCallback onFinish;
+
+  /// Guardando al terminar: botones en carga y deshabilitados.
+  final bool saving;
 
   @override
   Widget build(BuildContext context) {
@@ -165,8 +172,8 @@ class DeviceConnectActions extends StatelessWidget {
           ElsaButton(
             label: s.continueLabel,
             expand: true,
-            loading: state.isSaving,
-            onPressed: state.isSaving ? null : onFinish,
+            loading: saving,
+            onPressed: saving ? null : onFinish,
           ),
           const SizedBox(height: ElsaSpace.space2),
         ],
@@ -174,8 +181,8 @@ class DeviceConnectActions extends StatelessWidget {
           label: s.deviceLater,
           variant: ElsaButtonVariant.outlineNeutral,
           expand: true,
-          loading: state.isSaving && !state.hasConnected,
-          onPressed: state.isSaving ? null : onFinish,
+          loading: saving && !state.hasConnected,
+          onPressed: saving ? null : onFinish,
         ),
       ],
     );
