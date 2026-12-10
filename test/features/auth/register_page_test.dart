@@ -6,7 +6,7 @@ import 'package:app_elsa_360/features/auth/presentation/pages/login_page.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/register_page.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/verify_account_page.dart';
 import 'package:app_elsa_360/features/home/presentation/pages/home_page.dart';
-import 'package:app_elsa_360/features/onboarding/presentation/pages/device_connect_page.dart';
+import 'package:app_elsa_360/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'auth_test_helpers.dart';
@@ -137,8 +137,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await settle(tester);
 
-    // Cuenta nueva: «Último paso · Conecta tu reloj o app», que se salta.
-    expect(find.byType(DeviceConnectPage), findsOneWidget);
+    // Cuenta nueva: onboarding antes de Inicio; se salta hasta el final.
+    expect(find.byType(OnboardingPage), findsOneWidget);
+    await tester.tap(find.text(s.onboardingSkip));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
     await tester.tap(find.text(s.deviceLater));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));

@@ -4,7 +4,7 @@ import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/login_page.dart';
 import 'package:app_elsa_360/features/home/presentation/pages/home_page.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/health_permission.dart';
-import 'package:app_elsa_360/features/onboarding/presentation/pages/device_connect_page.dart';
+import 'package:app_elsa_360/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +24,8 @@ void main() {
   Future<void> wait(WidgetTester tester) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
+    // Termina el cambio de página (el PageView ignora toques mientras anima).
     await settle(tester);
   }
 
@@ -55,70 +57,26 @@ void main() {
     matching: find.text(text),
   );
 
-  testWidgets('cuenta nueva: dispositivo, datos básicos, asistente y '
+  Finder inPage(String text) => find.descendant(
+    of: find.byType(OnboardingPage),
+    matching: find.text(text),
+  );
+
+  Future<void> skipToDevices(WidgetTester tester) async {
+    await tester.tap(find.text(s.onboardingSkip));
+    await wait(tester);
+    expect(find.text('ÚLTIMO PASO'), findsOneWidget);
+  }
+
+  testWidgets('cuenta nueva: onboarding en páginas, Inicio, datos básicos y '
       'Primeros pasos', (tester) async {
     await launchAndSignIn(tester);
 
-    // 1 · Pantalla de dispositivo: «Sin dispositivo» solo tiene «Después».
-    expect(find.byType(DeviceConnectPage), findsOneWidget);
-    expect(find.text('ÚLTIMO PASO'), findsOneWidget);
-    expect(find.text(s.deviceTitle), findsOneWidget);
-    expect(find.text(s.deviceSubtitle), findsOneWidget);
-    expect(find.text(s.integrationAppleHealth), findsOneWidget);
-    expect(find.text(s.continueLabel), findsNothing);
-
-    // «Con dispositivo»: aparece «Continuar».
-    await tester.tap(toggleOf(s.integrationGarmin));
-    await settle(tester);
-    expect(find.text(s.continueLabel), findsOneWidget);
-    await tester.tap(find.text(s.continueLabel));
-    await wait(tester);
-
-    // 2 · Inicio con la tarjeta desplegada la primera vez.
-    expect(find.byType(HomePage), findsOneWidget);
-    expect(find.text(s.gettingStartedTitle), findsOneWidget);
-    expect(counter('1/8'), findsOneWidget); // Dispositivo conectado.
-    for (final label in [
-      s.stepCompleteProfile,
-      s.stepSyncDevices,
-      s.stepSeasonGoals,
-      s.stepNutrition,
-    ]) {
-      expect(find.text(label), findsOneWidget);
-    }
-
-    // 3 · Puerta de datos básicos: pide todo lo que falta.
-    await tester.tap(find.text(s.stepCompleteProfile));
-    await wait(tester);
-    expect(find.text(s.basicDataTitle), findsOneWidget);
-    expect(find.text('DATOS BÁSICOS'), findsOneWidget);
-
-    await tester.tap(find.text(s.basicDataSave));
-    await settle(tester);
-    expect(find.text(s.validationRequired), findsWidgets);
-
-    await tester.enterText(textField(0), '14032012');
-    await tester.tap(find.text(s.sexMale));
-    await tester.enterText(textField(1), '68');
-    await tester.enterText(textField(2), '172');
-    await tester.tap(find.text(s.levelIntermediate));
-    await settle(tester);
-    expect(find.text('14/03/2012'), findsOneWidget); // Máscara DD/MM/AAAA.
-    await tester.tap(find.text(s.basicDataSave));
-    await settle(tester);
-    expect(find.text(s.validationTooYoung(16)), findsOneWidget);
-
-    await tester.enterText(textField(0), '14031990');
-    await tester.tap(find.text(s.basicDataSave));
-    await wait(tester);
-    expect(find.text(s.basicDataTitle), findsNothing);
-    expect(counter('2/8'), findsOneWidget);
-
-    // 4 · Asistente desde «Define tus objetivos de temporada».
-    await tester.tap(find.text(s.stepSeasonGoals));
-    await wait(tester);
+    // 1 · Página «objetivo»: valida antes de avanzar.
+    expect(find.byType(OnboardingPage), findsOneWidget);
+    expect(find.byType(HomePage), findsNothing);
     expect(find.text(s.wizardGoalTitle), findsOneWidget);
-
+    expect(find.byIcon(ElsaIcons.caretLeft), findsNothing);
     await tester.tap(find.text(s.continueLabel));
     await settle(tester);
     expect(find.text(s.validationGoalRequired), findsOneWidget);
@@ -128,33 +86,80 @@ void main() {
     await tester.tap(find.text('Gran Fondo Bogotá 2027'));
     await tester.tap(find.text(s.continueLabel));
     await wait(tester);
+    expect(find.text(s.wizardAboutYouTitle), findsOneWidget);
 
-    // Los datos ya están (se guardaron en la puerta): salta al paso 3.
-    expect(find.text(s.wizardAboutYouTitle), findsNothing);
+    // Volver conserva la elección.
+    await tester.tap(find.byIcon(ElsaIcons.caretLeft));
+    await wait(tester);
+    expect(find.text(s.wizardGoalTitle), findsOneWidget);
+    await tester.tap(find.text(s.continueLabel));
+    await wait(tester);
+
+    // 2 · «Cuéntanos de ti» (cuenta nueva: faltan los datos).
+    await tester.tap(find.text(s.continueLabel));
+    await settle(tester);
+    expect(find.text(s.wizardAboutYouTitle), findsOneWidget);
+    // Con errores se abren todas las secciones que faltan.
+    expect(find.text(s.done), findsNWidgets(3));
+    await tester.tap(find.text(s.levelIntermediate));
+    await tester.enterText(textField(0), '68');
+    await tester.enterText(textField(1), '172');
+    await tester.enterText(textField(2), '14031990');
+    await tester.tap(find.text(s.continueLabel));
+    await wait(tester);
+
+    // 3 · Disponibilidad.
     expect(find.text(s.wizardAvailabilityTitle), findsOneWidget);
     await tester.tap(find.text(s.save));
     await settle(tester);
     expect(find.text(s.validationDaysRequired), findsOneWidget);
-
     for (final day in ['L', 'X', 'V', 'S']) {
-      await tester.tap(
-        find.descendant(of: find.byType(ElsaModal), matching: find.text(day)),
-      );
+      await tester.tap(inPage(day));
     }
     await tester.tap(find.text(s.save));
     await wait(tester);
 
+    // 4 · Resumen del plan.
     expect(find.text(s.wizardSummaryTitle), findsOneWidget);
-    expect(find.text('Gran Fondo Bogotá 2027'), findsOneWidget);
-    expect(find.text('4'), findsOneWidget);
-    expect(find.text('6 h'), findsOneWidget);
-    expect(find.text('210 W'), findsOneWidget);
-    await tester.tap(find.text(s.startTraining));
+    expect(inPage('Gran Fondo Bogotá 2027'), findsOneWidget);
+    expect(inPage('6 h'), findsOneWidget);
+    expect(inPage('210 W'), findsOneWidget);
+    expect(find.text(s.onboardingSkip), findsNothing);
+    await tester.tap(find.text(s.continueLabel));
     await wait(tester);
-    expect(find.text(s.wizardSummaryTitle), findsNothing);
+
+    // 5 · Último paso: «Sin dispositivo» solo tiene «Después».
+    expect(find.text('ÚLTIMO PASO'), findsOneWidget);
+    expect(find.text(s.deviceTitle), findsOneWidget);
+    expect(find.text(s.integrationAppleHealth), findsOneWidget);
+    expect(find.text(s.continueLabel), findsNothing);
+    await tester.tap(toggleOf(s.integrationGarmin));
+    await settle(tester);
+    await tester.tap(find.text(s.continueLabel));
+    await wait(tester);
+
+    // 6 · Inicio con la tarjeta desplegada la primera vez.
+    expect(find.byType(OnboardingPage), findsNothing);
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.text(s.gettingStartedTitle), findsOneWidget);
+    // Dispositivo y objetivos; falta el sexo para completar el perfil.
+    expect(counter('2/8'), findsOneWidget);
+
+    // 7 · Puerta de datos básicos: pide solo lo que falta.
+    await tester.tap(find.text(s.stepCompleteProfile));
+    await wait(tester);
+    expect(find.text(s.basicDataTitle), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text(s.basicDataSave));
+    await settle(tester);
+    expect(find.text(s.validationRequired), findsWidgets);
+    await tester.tap(find.text(s.sexMale));
+    await tester.tap(find.text(s.basicDataSave));
+    await wait(tester);
+    expect(find.text(s.basicDataTitle), findsNothing);
     expect(counter('3/8'), findsOneWidget);
 
-    // 5 · Plegar, cerrar y retomar desde Mi Perfil.
+    // 8 · Plegar, cerrar y retomar desde Mi Perfil.
     await tester.tap(find.byIcon(ElsaIcons.caretUp));
     await settle(tester);
     expect(find.text(s.stepNutrition), findsNothing);
@@ -170,23 +175,23 @@ void main() {
     await tester.tap(find.text(s.navProfile));
     await settle(tester);
     expect(find.text(s.gettingStartedEntryTitle(3, 8)), findsOneWidget);
-    expect(find.text(s.gettingStartedEntryBody), findsOneWidget);
     await tester.tap(find.text(s.gettingStartedEntryTitle(3, 8)));
     await settle(tester);
     expect(find.byType(ElsaGettingStartedCard), findsOneWidget);
     expect(find.text(s.stepNutrition), findsNothing); // Vuelve plegada.
   });
 
-  testWidgets('redirección: cerrar la app a mitad vuelve a la pantalla de '
-      'dispositivo; terminada, va directo a Inicio', (tester) async {
+  testWidgets('redirección: cerrar la app a mitad vuelve al onboarding; '
+      'terminado, va directo a Inicio', (tester) async {
     await launchAndSignIn(tester);
-    expect(find.byType(DeviceConnectPage), findsOneWidget);
+    expect(find.byType(OnboardingPage), findsOneWidget);
 
     await closeApp(tester);
     await launchAndSignIn(tester);
-    expect(find.byType(DeviceConnectPage), findsOneWidget);
+    expect(find.byType(OnboardingPage), findsOneWidget);
     expect(find.byType(HomePage), findsNothing);
 
+    await skipToDevices(tester);
     await tester.tap(find.text(s.deviceLater));
     await wait(tester);
     expect(find.byType(HomePage), findsOneWidget);
@@ -194,21 +199,15 @@ void main() {
     await closeApp(tester);
     await launchAndSignIn(tester);
     expect(find.byType(HomePage), findsOneWidget);
-    expect(find.byType(DeviceConnectPage), findsNothing);
+    expect(find.byType(OnboardingPage), findsNothing);
     // La tarjeta ya se vio: ahora aparece plegada.
     expect(find.text(s.gettingStartedTitle), findsOneWidget);
     expect(find.text(s.stepNutrition), findsNothing);
   });
 
-  testWidgets('el asistente se retoma en el último paso tras cerrar la app', (
-    tester,
-  ) async {
+  testWidgets('el onboarding se retoma en la página donde quedó; «Saltar» '
+      'guarda el avance para Primeros pasos', (tester) async {
     await launchAndSignIn(tester);
-    await tester.tap(find.text(s.deviceLater));
-    await wait(tester);
-    // Primera vez en Inicio: la tarjeta viene desplegada.
-    await tester.tap(find.text(s.stepSeasonGoals));
-    await wait(tester);
     await tester.tap(find.text(s.intentKeepFit));
     await settle(tester);
     await tester.tap(find.text('Ciclo de 12 semanas para mantener tu forma.'));
@@ -216,40 +215,36 @@ void main() {
     await wait(tester);
     expect(find.text(s.wizardAboutYouTitle), findsOneWidget);
 
-    // Volver atrás conserva la elección.
-    await tester.tap(find.byIcon(ElsaIcons.caretLeft));
-    await settle(tester);
-    expect(find.text(s.wizardGoalTitle), findsOneWidget);
-    await tester.tap(find.text(s.continueLabel));
-    await wait(tester);
-    expect(find.text(s.wizardAboutYouTitle), findsOneWidget);
-
-    // La X guarda el borrador.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(ElsaModal),
-        matching: find.byIcon(ElsaIcons.x),
-      ),
-    );
-    await wait(tester);
-    expect(find.byType(ElsaModal), findsNothing);
-
+    // Cerrar la app y volver: misma página, con la elección guardada.
     await closeApp(tester);
     await launchAndSignIn(tester);
+    expect(find.byType(OnboardingPage), findsOneWidget);
+    expect(find.text(s.wizardAboutYouTitle), findsOneWidget);
+
+    // Saltar → último paso; volver lleva a la página donde estaba.
+    await skipToDevices(tester);
+    await tester.tap(find.byIcon(ElsaIcons.caretLeft));
+    await wait(tester);
+    expect(find.text(s.wizardAboutYouTitle), findsOneWidget);
+    await skipToDevices(tester);
+    await tester.tap(find.text(s.deviceLater));
+    await wait(tester);
     expect(find.byType(HomePage), findsOneWidget);
-    await tester.tap(find.byIcon(ElsaIcons.caretDown));
-    await settle(tester);
+
+    // Desde Primeros pasos el asistente sigue en «Cuéntanos de ti».
     await tester.tap(find.text(s.stepSeasonGoals));
     await wait(tester);
+    expect(find.byType(ElsaModal), findsOneWidget);
     expect(find.text(s.wizardAboutYouTitle), findsOneWidget);
   });
 
-  testWidgets('pantalla de dispositivo: error al guardar y permiso negado', (
-    tester,
-  ) async {
+  testWidgets('último paso: error al guardar y permiso negado', (tester) async {
     world.health.result = HealthPermissionStatus.denied;
     await launchAndSignIn(tester);
+    await skipToDevices(tester);
 
+    await tester.ensureVisible(toggleOf(s.integrationAppleHealth));
+    await settle(tester);
     await tester.tap(toggleOf(s.integrationAppleHealth));
     await settle(tester);
     expect(find.text(s.healthPermissionDenied), findsOneWidget);
@@ -262,7 +257,7 @@ void main() {
     await tester.tap(find.text(s.deviceLater));
     await wait(tester);
     expect(find.text(s.errorSaveProgress), findsOneWidget);
-    expect(find.byType(DeviceConnectPage), findsOneWidget);
+    expect(find.byType(OnboardingPage), findsOneWidget);
 
     world.remote.failSaves = false;
     await tester.tap(find.text(s.deviceLater));

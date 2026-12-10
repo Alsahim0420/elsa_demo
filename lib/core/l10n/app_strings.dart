@@ -126,6 +126,7 @@ abstract class AppStrings {
   String get continueLabel;
   String get close;
   String get previousStep;
+  String get onboardingSkip;
   String get errorSaveProgress;
   String get comingSoon;
 
@@ -464,6 +465,8 @@ class AppStringsEs extends AppStrings {
   String get close => 'Cerrar';
   @override
   String get previousStep => 'Paso anterior'; // propuesto
+  @override
+  String get onboardingSkip => 'Saltar'; // propuesto
   @override
   String get errorSaveProgress =>
       'No pudimos guardar tu avance. Inténtalo de nuevo.';

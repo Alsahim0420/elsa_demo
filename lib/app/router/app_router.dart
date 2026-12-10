@@ -11,6 +11,7 @@ import '../../features/design_system/design_system_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/onboarding/domain/entities/onboarding_progress.dart';
 import '../../features/onboarding/presentation/pages/device_connect_page.dart';
+import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import 'app_redirect.dart';
 import 'app_routes.dart';
 
@@ -52,8 +53,8 @@ class AppRouter {
       args: args is ResetPasswordArgs ? args : const ResetPasswordArgs(),
     ),
     AppRoutes.deactivated => const AccountDeactivatedPage(),
-    AppRoutes.onboardingEntry => const DeviceConnectPage(),
-    AppRoutes.devices => const DeviceConnectPage(fromHome: true),
+    AppRoutes.onboardingEntry => const OnboardingPage(),
+    AppRoutes.devices => const DeviceConnectPage(),
     AppRoutes.home => HomePage(onToggleTheme: onToggleTheme),
     AppRoutes.designSystem => DesignSystemPage(onToggleTheme: onToggleTheme),
     _ => const AuthLoadingView(),

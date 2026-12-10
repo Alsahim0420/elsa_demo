@@ -28,10 +28,20 @@ class BasicDataSheet extends StatefulWidget {
 }
 
 class _BasicDataSheetState extends State<BasicDataSheet> {
-  late final BasicDataState _initial = context.read<BasicDataBloc>().state;
-  late final _birthDate = TextEditingController(text: _initial.birthDate);
-  late final _weight = TextEditingController(text: _initial.weight);
-  late final _height = TextEditingController(text: _initial.height);
+  // Se crean al montar: algunos campos no se muestran y un `late` perezoso
+  // se crearía por primera vez en dispose().
+  late final TextEditingController _birthDate;
+  late final TextEditingController _weight;
+  late final TextEditingController _height;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = context.read<BasicDataBloc>().state;
+    _birthDate = TextEditingController(text: initial.birthDate);
+    _weight = TextEditingController(text: initial.weight);
+    _height = TextEditingController(text: initial.height);
+  }
 
   @override
   void dispose() {

@@ -1,5 +1,7 @@
 import 'package:app_elsa_360/core/di/injection_container.dart';
 import 'package:app_elsa_360/core/usecase/usecase.dart';
+import 'package:app_elsa_360/features/onboarding/data/models/onboarding_progress_model.dart';
+import 'package:app_elsa_360/features/onboarding/data/models/training_plan_summary_model.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/health_permission.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/integration.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/onboarding_progress.dart';
@@ -36,6 +38,66 @@ void main() {
 
     test('una cuenta que ya hizo la entrada va a Inicio', () async {
       expect(await stageFor('u-laura'), OnboardingStage.done);
+    });
+
+    test(
+      'sin pasos pendientes (plan y reloj) no se abre el onboarding',
+      () async {
+        await world.remote.save(
+          'u-completa',
+          const OnboardingProgressModel(
+            integrations: {Integration.garmin: ConnectionStatus.connected},
+            plan: TrainingPlanSummaryModel(
+              goalName: 'Mantener la forma',
+              daysPerWeek: 4,
+              weeklyHours: 6,
+              initialFtpWatts: 200,
+            ),
+          ),
+        );
+        expect(await stageFor('u-completa'), OnboardingStage.done);
+      },
+    );
+
+    test('con el plan pero sin reloj, el onboarding se abre', () async {
+      await world.remote.save(
+        'u-sin-reloj',
+        const OnboardingProgressModel(
+          plan: TrainingPlanSummaryModel(
+            goalName: 'Mantener la forma',
+            daysPerWeek: 4,
+            weeklyHours: 6,
+            initialFtpWatts: 200,
+          ),
+        ),
+      );
+      expect(await stageFor('u-sin-reloj'), OnboardingStage.entryPending);
+    });
+
+    test('abierto, completar sus pasos no lo cierra hasta terminar', () async {
+      await world.remote.save(
+        'u-sin-reloj',
+        const OnboardingProgressModel(
+          plan: TrainingPlanSummaryModel(
+            goalName: 'Mantener la forma',
+            daysPerWeek: 4,
+            weeklyHours: 6,
+            initialFtpWatts: 200,
+          ),
+        ),
+      );
+      expect(await stageFor('u-sin-reloj'), OnboardingStage.entryPending);
+      final gate = sl<OnboardingGateBloc>();
+
+      final bloc = sl<DeviceConnectBloc>();
+      final connected = until(bloc.stream, (s) => s.hasConnected);
+      bloc.add(const DeviceToggled(Integration.garmin, connected: true));
+      await connected;
+      expect(gate.state.stage, OnboardingStage.entryPending);
+
+      final done = until(gate.stream, (s) => s.stage == OnboardingStage.done);
+      bloc.add(const DeviceEntryFinished());
+      expect((await done).stage, OnboardingStage.done);
     });
 
     test('terminar la entrada la marca hecha', () async {

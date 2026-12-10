@@ -19,12 +19,20 @@ class WizardAboutYouStep extends StatefulWidget {
 }
 
 class _WizardAboutYouStepState extends State<WizardAboutYouStep> {
-  late final TrainingWizardState _initial = context
-      .read<TrainingWizardBloc>()
-      .state;
-  late final _weight = TextEditingController(text: _initial.weight);
-  late final _height = TextEditingController(text: _initial.height);
-  late final _birthDate = TextEditingController(text: _initial.birthDate);
+  // Se crean al montar: un `late` perezoso de un campo no mostrado se
+  // crearía por primera vez en dispose().
+  late final TextEditingController _weight;
+  late final TextEditingController _height;
+  late final TextEditingController _birthDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = context.read<TrainingWizardBloc>().state;
+    _weight = TextEditingController(text: initial.weight);
+    _height = TextEditingController(text: initial.height);
+    _birthDate = TextEditingController(text: initial.birthDate);
+  }
 
   @override
   void dispose() {

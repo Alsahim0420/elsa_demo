@@ -42,8 +42,13 @@ class OnboardingProgress {
   /// Plan creado al terminar el asistente.
   final TrainingPlanSummary? plan;
 
-  OnboardingStage get stage =>
-      entryCompleted ? OnboardingStage.done : OnboardingStage.entryPending;
+  /// El onboarding solo se abre si quedan pasos suyos sin completar (plan o
+  /// dispositivo) y no se terminó o saltó ya la entrada.
+  bool get hasPendingEntrySteps => plan == null || !hasConnectedIntegration;
+
+  OnboardingStage get stage => entryCompleted || !hasPendingEntrySteps
+      ? OnboardingStage.done
+      : OnboardingStage.entryPending;
 
   ConnectionStatus statusOf(Integration i) =>
       integrations[i] ?? ConnectionStatus.disconnected;

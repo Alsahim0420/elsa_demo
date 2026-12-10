@@ -55,6 +55,12 @@ class OnboardingGateBloc
   ) {
     final progress = e.progress;
     if (progress == null || state.userId == null) return;
+    // Ya abierto, el onboarding no se cierra porque se completen sus pasos
+    // (p. ej. al conectar el reloj): solo al terminar o saltar la entrada.
+    if (state.stage == OnboardingStage.entryPending &&
+        !progress.entryCompleted) {
+      return;
+    }
     emit(state.copyWith(stage: progress.stage));
   }
 

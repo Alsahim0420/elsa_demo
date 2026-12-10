@@ -8,7 +8,8 @@ import 'auth_redirect.dart';
 ///
 /// - Sin sesión completa → lo decide [authRedirect] (Entrada, Verifica…).
 /// - Con sesión y el progreso cargando → vista de carga.
-/// - Con sesión y la entrada pendiente → pantalla de dispositivo.
+/// - Con sesión y pasos del onboarding sin completar → onboarding en
+///   páginas (objetivo … dispositivo), antes de Inicio.
 /// - Con sesión y la entrada hecha → Inicio (o «Sincroniza tus
 ///   dispositivos»).
 String? appRedirect(
