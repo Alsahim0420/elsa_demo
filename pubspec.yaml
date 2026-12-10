@@ -71,6 +71,7 @@ flutter:
 
   assets:
     - assets/brand/
+    - assets/integrations/
 
   fonts:
     - family: PhosphorRegular

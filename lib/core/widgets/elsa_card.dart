@@ -60,10 +60,14 @@ class ElsaInfoCard extends StatelessWidget {
     this.illustration,
     this.actionLabel,
     this.onAction,
+    this.onTap,
   });
 
   final String title;
   final String body;
+
+  /// Toda la card es el botón (p. ej. «Entrada · Primeros pasos n / 8»).
+  final VoidCallback? onTap;
 
   /// Widget de 40 × 40.
   final Widget? illustration;
@@ -75,6 +79,7 @@ class ElsaInfoCard extends StatelessWidget {
     final c = context.elsaColors;
     final t = context.elsaText;
     return ElsaCard(
+      onTap: onTap,
       padding: const EdgeInsets.symmetric(
         horizontal: ElsaSpace.space3,
         vertical: ElsaSpace.space2,
@@ -241,6 +246,97 @@ class ElsaSelectableCard extends StatelessWidget {
                 Text(body!, style: t.bodySm),
               ],
             ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// `Opción · con miniatura` (Penpot · 02 Onboarding, tarjetas de objetivo
+/// del asistente).
+///
+/// Padding 12, separación 12, radio 10. Miniatura 72 radio 4 (sin imagen:
+/// `bg.surface-third`), título 14/700 y texto opcional 14/400
+/// `text.secondary` (separación 4). Sin seleccionar: fondo
+/// `bg.surface-raised`. Seleccionada: fondo `bg.selected` y borde 1
+/// `border.brand`.
+class ElsaSelectableMediaCard extends StatelessWidget {
+  const ElsaSelectableMediaCard({
+    super.key,
+    required this.title,
+    required this.selected,
+    required this.onTap,
+    this.body,
+    this.image,
+  });
+
+  final String title;
+  final String? body;
+  final ImageProvider? image;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  static const double _thumb = 72;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.elsaColors;
+    final t = context.elsaText;
+    final duration = ElsaMotion.durationOf(context, ElsaMotion.fast);
+
+    return ElsaPressable(
+      onTap: onTap,
+      selected: selected,
+      semanticLabel: body == null ? title : '$title. $body',
+      builder: (context, states) {
+        final hover =
+            states.contains(WidgetState.pressed) ||
+            states.contains(WidgetState.hovered);
+        return AnimatedContainer(
+          duration: duration,
+          width: double.infinity,
+          padding: const EdgeInsets.all(ElsaSpace.space3),
+          decoration: BoxDecoration(
+            color: selected
+                ? c.bgSelected
+                : (hover ? c.bgSurfaceThird : c.bgSurfaceRaised),
+            borderRadius: ElsaRadius.mdAll,
+            border: Border.all(
+              color: selected ? c.borderBrand : const Color(0x00000000),
+              width: ElsaBorderWidth.defaultWidth,
+            ),
+          ),
+          child: ExcludeSemantics(
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: ElsaRadius.xsAll,
+                  child: SizedBox.square(
+                    dimension: _thumb,
+                    child: image == null
+                        ? ColoredBox(color: c.bgSurfaceThird)
+                        : Image(image: image!, fit: BoxFit.cover),
+                  ),
+                ),
+                const SizedBox(width: ElsaSpace.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: t.bodySmBold),
+                      if (body != null) ...[
+                        const SizedBox(height: ElsaSpace.space1),
+                        Text(
+                          body!,
+                          style: t.bodySm.copyWith(color: c.textSecondary),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

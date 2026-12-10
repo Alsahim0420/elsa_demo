@@ -14,9 +14,19 @@ class ElsaChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onSelected,
+    this.fill = false,
+    this.dense = false,
   });
 
   final String label;
+
+  /// Ocupa todo el ancho disponible con el texto a la izquierda (opciones
+  /// en fila, p. ej. «Calentamiento · opciones»).
+  final bool fill;
+
+  /// Padding lateral de 8 y texto centrado: para filas de chips cortos que
+  /// reparten el ancho (días L a D).
+  final bool dense;
   final bool selected;
   final ValueChanged<bool>? onSelected;
 
@@ -37,8 +47,11 @@ class ElsaChip extends StatelessWidget {
             states.contains(WidgetState.pressed);
         return AnimatedContainer(
           duration: duration,
+          width: fill ? double.infinity : null,
           height: ElsaSize.controlSm,
-          padding: const EdgeInsets.symmetric(horizontal: ElsaSpace.space4),
+          padding: EdgeInsets.symmetric(
+            horizontal: dense ? ElsaSpace.space2 : ElsaSpace.space4,
+          ),
           decoration: BoxDecoration(
             color: selected
                 ? c.bgSelected
@@ -51,8 +64,11 @@ class ElsaChip extends StatelessWidget {
                   : ElsaBorderWidth.chip,
             ),
           ),
-          child: Center(
-            widthFactor: 1,
+          child: Align(
+            alignment: fill && !dense
+                ? AlignmentDirectional.centerStart
+                : AlignmentDirectional.center,
+            widthFactor: fill ? null : 1,
             child: Text(
               label,
               style: t.labelSemibold.copyWith(

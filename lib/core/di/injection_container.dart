@@ -32,6 +32,30 @@ import '../../features/auth/presentation/bloc/password_reset/password_reset_bloc
 import '../../features/auth/presentation/bloc/register/register_bloc.dart';
 import '../../features/auth/presentation/bloc/terms/terms_bloc.dart';
 import '../../features/auth/presentation/bloc/verify_account/verify_account_bloc.dart';
+import '../../features/onboarding/data/datasources/fake_health_permission_service.dart';
+import '../../features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
+import '../../features/onboarding/data/datasources/onboarding_local_data_source.dart';
+import '../../features/onboarding/data/datasources/onboarding_remote_data_source.dart';
+import '../../features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import '../../features/onboarding/domain/repositories/onboarding_repository.dart';
+import '../../features/onboarding/domain/services/health_permission_service.dart';
+import '../../features/onboarding/domain/usecases/clear_onboarding.dart';
+import '../../features/onboarding/domain/usecases/complete_entry.dart';
+import '../../features/onboarding/domain/usecases/create_training_plan.dart';
+import '../../features/onboarding/domain/usecases/get_available_integrations.dart';
+import '../../features/onboarding/domain/usecases/list_training_goals.dart';
+import '../../features/onboarding/domain/usecases/load_onboarding.dart';
+import '../../features/onboarding/domain/usecases/open_permission_settings.dart';
+import '../../features/onboarding/domain/usecases/save_basic_profile.dart';
+import '../../features/onboarding/domain/usecases/save_training_draft.dart';
+import '../../features/onboarding/domain/usecases/set_integration.dart';
+import '../../features/onboarding/domain/usecases/update_getting_started.dart';
+import '../../features/onboarding/domain/usecases/watch_onboarding.dart';
+import '../../features/onboarding/presentation/bloc/basic_data/basic_data_bloc.dart';
+import '../../features/onboarding/presentation/bloc/device_connect/device_connect_bloc.dart';
+import '../../features/onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
+import '../../features/onboarding/presentation/bloc/onboarding_gate/onboarding_gate_bloc.dart';
+import '../../features/onboarding/presentation/bloc/training_wizard/training_wizard_bloc.dart';
 
 /// Localizador de servicios de la app.
 final sl = GetIt.instance;
@@ -41,10 +65,15 @@ final sl = GetIt.instance;
 ///
 /// - Google y Apple: Cognito en `qa` y `prod`; simulados en `local`.
 /// - Correo, registro, verificación y recuperación: simulados por ahora.
+/// - Onboarding: servidor y permiso de Apple Health simulados; el progreso
+///   se guarda en el equipo con `flutter_secure_storage`.
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
   SocialAuthDataSource? socialAuth,
+  OnboardingRemoteDataSource? onboardingRemote,
+  OnboardingLocalDataSource? onboardingLocal,
+  HealthPermissionService? healthPermissions,
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -129,4 +158,67 @@ Future<void> initDependencies({
       ),
     )
     ..registerFactory(() => TermsBloc(acceptTerms: sl()));
+
+  // ── Onboarding · datos ────────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<OnboardingRemoteDataSource>(
+      () => onboardingRemote ?? FakeOnboardingRemoteDataSource(),
+    )
+    ..registerLazySingleton<OnboardingLocalDataSource>(
+      () => onboardingLocal ?? SecureOnboardingLocalDataSource(),
+    )
+    ..registerLazySingleton<HealthPermissionService>(
+      () => healthPermissions ?? FakeHealthPermissionService(),
+    )
+    ..registerLazySingleton<OnboardingRepository>(
+      () => OnboardingRepositoryImpl(remote: sl(), local: sl(), health: sl()),
+    )
+    // ── Onboarding · dominio ────────────────────────────────────────────
+    ..registerLazySingleton(() => LoadOnboarding(sl()))
+    ..registerLazySingleton(() => WatchOnboarding(sl()))
+    ..registerLazySingleton(() => ClearOnboarding(sl()))
+    ..registerLazySingleton(() => CompleteEntry(sl()))
+    ..registerLazySingleton(() => GetAvailableIntegrations(sl()))
+    ..registerLazySingleton(() => SetIntegration(sl()))
+    ..registerLazySingleton(() => OpenPermissionSettings(sl()))
+    ..registerLazySingleton(() => SaveBasicProfile(sl()))
+    ..registerLazySingleton(() => ListTrainingGoals(sl()))
+    ..registerLazySingleton(() => SaveTrainingDraft(sl()))
+    ..registerLazySingleton(() => CreateTrainingPlan(sl()))
+    ..registerLazySingleton(() => UpdateGettingStarted(sl()))
+    // ── Onboarding · presentación ───────────────────────────────────────
+    // La puerta es global (decide la redirección); el resto, por pantalla.
+    ..registerLazySingleton(
+      () => OnboardingGateBloc(
+        loadOnboarding: sl(),
+        clearOnboarding: sl(),
+        watchOnboarding: sl(),
+      ),
+      dispose: (bloc) => bloc.close(),
+    )
+    ..registerFactory(
+      () => DeviceConnectBloc(
+        setIntegration: sl(),
+        completeEntry: sl(),
+        openPermissionSettings: sl(),
+        getAvailableIntegrations: sl(),
+        watchOnboarding: sl(),
+      ),
+    )
+    ..registerFactory(
+      () =>
+          GettingStartedBloc(updateGettingStarted: sl(), watchOnboarding: sl()),
+    )
+    ..registerFactory(
+      () => BasicDataBloc(saveBasicProfile: sl(), watchOnboarding: sl()),
+    )
+    ..registerFactory(
+      () => TrainingWizardBloc(
+        listTrainingGoals: sl(),
+        saveTrainingDraft: sl(),
+        saveBasicProfile: sl(),
+        createTrainingPlan: sl(),
+        watchOnboarding: sl(),
+      ),
+    );
 }

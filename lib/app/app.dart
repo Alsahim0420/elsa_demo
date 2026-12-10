@@ -7,9 +7,10 @@ import '../core/theme/theme.dart';
 import '../features/auth/domain/entities/auth_session.dart';
 import '../features/auth/presentation/bloc/auth/auth_bloc.dart';
 import '../features/auth/presentation/widgets/terms_sheet.dart';
+import '../features/onboarding/presentation/bloc/onboarding_gate/onboarding_gate_bloc.dart';
+import 'router/app_redirect.dart';
 import 'router/app_router.dart';
 import 'router/app_routes.dart';
-import 'router/auth_redirect.dart';
 
 /// Oscuro por defecto: la app no sigue el tema del sistema; el claro solo
 /// aparece si la persona lo elige con el botón de tema.
@@ -35,8 +36,10 @@ class _ElsaAppState extends State<ElsaApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _observer = CurrentRouteObserver();
   late final AuthBloc _auth = sl<AuthBloc>()..add(const AuthStarted());
+  late final OnboardingGateBloc _onboarding = sl<OnboardingGateBloc>();
   late final _router = AppRouter(
     status: () => _auth.state.status,
+    onboarding: () => _onboarding.state.stage,
     onToggleTheme: _toggleTheme,
   );
   bool _termsSheetOpen = false;
@@ -45,19 +48,39 @@ class _ElsaAppState extends State<ElsaApp> {
     _mode = _mode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
   });
 
-  /// Redirige cuando cambia la sesión y abre o cierra la hoja de términos.
+  /// Persona cuyo onboarding se carga: con sesión (o solo faltando aceptar
+  /// términos, porque ya ve Inicio).
+  static String? _onboardingUser(AuthState state) => switch (state.status) {
+    AuthStatus.authenticated || AuthStatus.termsPending => state.user?.id,
+    _ => null,
+  };
+
+  /// Lleva a la ruta que corresponde a la sesión y al onboarding.
+  void _redirect() {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    final location = _observer.current ?? AppRoutes.splash;
+    final target = appRedirect(
+      _auth.state.status,
+      _onboarding.state.stage,
+      location,
+    );
+    if (target != null) {
+      navigator.pushNamedAndRemoveUntil(target, (_) => false);
+    }
+  }
+
+  /// Cuando cambia la sesión: carga el onboarding de la persona, redirige y
+  /// abre o cierra la hoja de términos.
   void _onAuthChanged(BuildContext context, AuthState state) {
     final navigator = _navigatorKey.currentState;
     if (navigator == null) return;
 
+    _onboarding.add(OnboardingUserChanged(_onboardingUser(state)));
     if (_termsSheetOpen && state.status != AuthStatus.termsPending) {
       navigator.pop();
     }
-    final location = _observer.current ?? AppRoutes.splash;
-    final target = authRedirect(state.status, location);
-    if (target != null) {
-      navigator.pushNamedAndRemoveUntil(target, (_) => false);
-    }
+    _redirect();
     if (state.status == AuthStatus.termsPending && !_termsSheetOpen) {
       _termsSheetOpen = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -71,8 +94,11 @@ class _ElsaAppState extends State<ElsaApp> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _auth,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _auth),
+        BlocProvider.value(value: _onboarding),
+      ],
       child: MaterialApp(
         title: const AppStringsEs().appTitle,
         debugShowCheckedModeBanner: false,
@@ -83,9 +109,18 @@ class _ElsaAppState extends State<ElsaApp> {
         navigatorObservers: [_observer],
         initialRoute: widget.initialRoute,
         onGenerateRoute: _router.onGenerateRoute,
-        builder: (context, child) => BlocListener<AuthBloc, AuthState>(
-          listenWhen: (a, b) => a.status != b.status,
-          listener: _onAuthChanged,
+        builder: (context, child) => MultiBlocListener(
+          listeners: [
+            BlocListener<AuthBloc, AuthState>(
+              listenWhen: (a, b) =>
+                  a.status != b.status || a.user?.id != b.user?.id,
+              listener: _onAuthChanged,
+            ),
+            BlocListener<OnboardingGateBloc, OnboardingGateState>(
+              listenWhen: (a, b) => a.stage != b.stage,
+              listener: (_, _) => _redirect(),
+            ),
+          ],
           child: child!,
         ),
       ),

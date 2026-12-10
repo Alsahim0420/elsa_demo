@@ -182,23 +182,37 @@ class _ElsaTextFieldState extends State<ElsaTextField> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.label != null) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ElsaSpace.space1,
-                ),
-                child: ExcludeSemantics(
-                  child: Text(
-                    widget.label!.toUpperCase(),
-                    style: t.labelCaps.copyWith(
-                      color: hasError ? c.statusDangerFg : c.textPrimary,
-                    ),
-                  ),
-                ),
+              ExcludeSemantics(
+                child: ElsaFieldLabel(widget.label!, error: hasError),
               ),
               const SizedBox(height: ElsaSpace.space2),
             ],
             field,
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Label de campo: `label.caps` (mayúsculas) con 4 px de margen lateral;
+/// `status.danger.fg` con [error]. Va 8 sobre el control (p. ej. «SEXO» o
+/// «NIVEL DEPORTIVO» sobre un grupo de opciones).
+class ElsaFieldLabel extends StatelessWidget {
+  const ElsaFieldLabel(this.text, {super.key, this.error = false});
+
+  final String text;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.elsaColors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: ElsaSpace.space1),
+      child: Text(
+        text.toUpperCase(),
+        style: context.elsaText.labelCaps.copyWith(
+          color: error ? c.statusDangerFg : c.textPrimary,
         ),
       ),
     );

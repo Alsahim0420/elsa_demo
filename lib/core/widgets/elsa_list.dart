@@ -218,6 +218,7 @@ class ElsaDeviceRow extends StatelessWidget {
     required this.connected,
     required this.onChanged,
     this.logo,
+    this.logoImage,
   });
 
   final String name;
@@ -226,6 +227,10 @@ class ElsaDeviceRow extends StatelessWidget {
 
   /// Logo de 24 × 24 de la integración.
   final Widget? logo;
+
+  /// Logo redondo de 40 que llena el círculo (Garmin, Strava, Polar,
+  /// Wahoo en «02 · Onboarding»). Tiene prioridad sobre [logo].
+  final ImageProvider? logoImage;
 
   @override
   Widget build(BuildContext context) {
@@ -242,17 +247,27 @@ class ElsaDeviceRow extends StatelessWidget {
               color: c.bgCanvas,
               shape: BoxShape.circle,
             ),
-            child: SizedBox.square(
-              dimension: ElsaSize.iconLg,
-              child:
-                  logo ??
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.textSecondary,
-                      borderRadius: ElsaRadius.xsAll,
+            child: logoImage != null
+                ? ClipOval(
+                    child: Image(
+                      image: logoImage!,
+                      width: ElsaSize.iconXl,
+                      height: ElsaSize.iconXl,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
                     ),
+                  )
+                : SizedBox.square(
+                    dimension: ElsaSize.iconLg,
+                    child:
+                        logo ??
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: c.textSecondary,
+                            borderRadius: ElsaRadius.xsAll,
+                          ),
+                        ),
                   ),
-            ),
           ),
           const SizedBox(width: ElsaSpace.space2),
           Expanded(child: Text(name, style: context.elsaText.bodyMd)),

@@ -6,6 +6,7 @@ import 'package:app_elsa_360/features/auth/presentation/pages/login_page.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/register_page.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/verify_account_page.dart';
 import 'package:app_elsa_360/features/home/presentation/pages/home_page.dart';
+import 'package:app_elsa_360/features/onboarding/presentation/pages/device_connect_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'auth_test_helpers.dart';
@@ -101,7 +102,7 @@ void main() {
     );
   });
 
-  testWidgets('flujo completo: Regístrate → verificar → Inicio', (
+  testWidgets('flujo completo: Regístrate → verificar → dispositivo → Inicio', (
     tester,
   ) async {
     useTallScreen(tester);
@@ -132,6 +133,13 @@ void main() {
 
     await tester.enterText(textField(0), '123456');
     await tester.tap(find.text(s.verifyButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
+
+    // Cuenta nueva: «Último paso · Conecta tu reloj o app», que se salta.
+    expect(find.byType(DeviceConnectPage), findsOneWidget);
+    await tester.tap(find.text(s.deviceLater));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     await settle(tester);

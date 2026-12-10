@@ -9,21 +9,30 @@ import '../../features/auth/presentation/pages/verify_account_page.dart';
 import '../../features/auth/presentation/widgets/auth_loading_view.dart';
 import '../../features/design_system/design_system_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/onboarding/domain/entities/onboarding_progress.dart';
+import '../../features/onboarding/presentation/pages/device_connect_page.dart';
+import 'app_redirect.dart';
 import 'app_routes.dart';
-import 'auth_redirect.dart';
 
-/// Construye las rutas aplicando [authRedirect] también a la navegación
+/// Construye las rutas aplicando [appRedirect] también a la navegación
 /// directa (p. ej. `pushNamed('/inicio')` sin sesión lleva a Entrada).
 class AppRouter {
-  AppRouter({required this.status, required this.onToggleTheme});
+  AppRouter({
+    required this.status,
+    required this.onboarding,
+    required this.onToggleTheme,
+  });
 
   /// Estado actual de la sesión.
   final AuthStatus Function() status;
+
+  /// Estado actual del onboarding.
+  final OnboardingStage Function() onboarding;
   final VoidCallback onToggleTheme;
 
   Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final requested = settings.name ?? AppRoutes.splash;
-    final target = authRedirect(status(), requested) ?? requested;
+    final target = appRedirect(status(), onboarding(), requested) ?? requested;
     final args = target == requested ? settings.arguments : null;
     return MaterialPageRoute<void>(
       settings: RouteSettings(name: target, arguments: args),
@@ -43,6 +52,8 @@ class AppRouter {
       args: args is ResetPasswordArgs ? args : const ResetPasswordArgs(),
     ),
     AppRoutes.deactivated => const AccountDeactivatedPage(),
+    AppRoutes.onboardingEntry => const DeviceConnectPage(),
+    AppRoutes.devices => const DeviceConnectPage(fromHome: true),
     AppRoutes.home => HomePage(onToggleTheme: onToggleTheme),
     AppRoutes.designSystem => DesignSystemPage(onToggleTheme: onToggleTheme),
     _ => const AuthLoadingView(),

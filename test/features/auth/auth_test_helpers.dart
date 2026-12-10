@@ -4,19 +4,32 @@ import 'package:app_elsa_360/features/auth/data/datasources/fake_auth_remote_dat
 import 'package:app_elsa_360/features/auth/data/datasources/fake_social_auth_data_source.dart';
 import 'package:app_elsa_360/features/auth/domain/entities/social_provider.dart';
 import 'package:app_elsa_360/features/auth/presentation/bloc/auth/auth_bloc.dart';
+import 'package:app_elsa_360/features/onboarding/data/datasources/fake_health_permission_service.dart';
+import 'package:app_elsa_360/features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
+import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Dependencias simuladas sin latencia.
+/// Dependencias simuladas sin latencia (el progreso del onboarding se
+/// guarda en memoria).
 Future<void> initTestDependencies({
   List<SocialProvider> providers = SocialProvider.values,
+  FakeOnboardingRemoteDataSource? onboardingRemote,
+  OnboardingLocalDataSource? onboardingLocal,
+  FakeHealthPermissionService? healthPermissions,
 }) => initDependencies(
   authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
   socialAuth: FakeSocialAuthDataSource(
     availableProviders: providers,
     latency: Duration.zero,
   ),
+  onboardingRemote:
+      onboardingRemote ??
+      FakeOnboardingRemoteDataSource(latency: Duration.zero),
+  onboardingLocal: onboardingLocal ?? InMemoryOnboardingLocalDataSource(),
+  healthPermissions:
+      healthPermissions ?? FakeHealthPermissionService(available: true),
 );
 
 /// Pantalla alta para que el formulario entero quepa sin desplazar.
