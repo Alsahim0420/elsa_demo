@@ -1,0 +1,48 @@
+# ELSA 360 · app móvil (Flutter)
+
+Contexto para trabajar en este repo. La arquitectura completa está en
+[docs/arquitectura.md](docs/arquitectura.md): léela antes de cambiar código.
+
+## Reglas de trabajo (acordadas con Pablo)
+
+- **Idioma**: conversación, textos de la app, comentarios y docs en español.
+- **Paquetes**: no añadir ninguna dependencia nueva sin preguntar antes.
+- **UI**: usar solo el tema (`lib/core/theme/`) y los componentes
+  (`lib/core/widgets/`). Nada de colores, tamaños ni estilos escritos a
+  mano. Si falta un componente, se crea en `core/widgets` y se avisa.
+- **Diseño**: la fuente es Penpot. Lo que no venga de Penpot (textos,
+  interacciones) se marca como propuesto (`// propuesto` en los textos).
+- **Arquitectura**: capas dominio / datos / presentación; repositorios que
+  devuelven `Result`; get_it (`sl`); bloc con evento y estado en `part`,
+  **un solo estado** por bloc con `copyWith`, sin freezed; modelos con
+  json_serializable (`.g.dart` versionados).
+- **Textos**: todos en `lib/core/l10n/app_strings.dart`.
+- **Commits**: solo cuando Pablo lo pida.
+- Antes de dar algo por terminado: `dart format`, `flutter analyze` sin
+  avisos y `flutter test` en verde.
+
+## Comandos
+
+```bash
+flutter test                          # suite completa
+flutter analyze
+dart run build_runner build           # tras cambiar modelos
+python3 tool/generate_app_icons.py    # icono y arranque nativos desde assets/logos/
+flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
+```
+
+## Pendiente o por confirmar
+
+- ¿Quitar el texto «ELSA360» bajo el logo en la cabecera de acceso?
+- Nombre bajo el icono: se puso «ELSA 360» (Android e iOS); confirmar.
+- Onboarding a pantalla completa antes de Inicio (`OnboardingPage`):
+  orden objetivo → cuéntanos de ti → disponibilidad → resumen → «Último
+  paso» (dispositivos); «Saltar» y la flecha atrás son propuestas.
+- Apple en Cognito QA: falta habilitarlo en el App Client (AWS).
+- Hammerhead y Apple Health no tienen logo en Penpot (cuadro gris).
+
+## Entorno
+
+- No tener el proyecto en Escritorio/Documentos con iCloud: la firma de
+  iOS falla con «resource fork, Finder information, or similar detritus
+  not allowed» (status 255). Ubicación recomendada: `~/Development/`.
