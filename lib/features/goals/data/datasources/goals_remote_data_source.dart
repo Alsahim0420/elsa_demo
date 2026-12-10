@@ -2,6 +2,7 @@ import '../../domain/entities/goal.dart';
 import '../../domain/entities/ranking.dart';
 import '../../domain/entities/session.dart';
 import '../../domain/entities/subscription.dart';
+import '../models/active_goal_model.dart';
 import '../models/goal_model.dart';
 import '../models/goal_ranking_model.dart';
 import '../models/planned_session_model.dart';
@@ -20,6 +21,10 @@ abstract interface class GoalsRemoteDataSource {
 
   /// Objetivo al que la persona se unió; `null` si ninguno.
   Future<GoalModel?> fetchJoinedGoal();
+
+  /// Objetivo al que la persona se unió, con el inicio de su plan; `null`
+  /// si ninguno.
+  Future<ActiveGoalModel?> fetchActiveGoal();
 
   Future<GoalModel> joinGoal(String id);
 

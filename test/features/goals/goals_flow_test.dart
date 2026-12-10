@@ -9,7 +9,7 @@ import 'package:app_elsa_360/features/goals/presentation/pages/race_plan_entry_p
 import 'package:app_elsa_360/features/goals/presentation/pages/race_plan_page.dart';
 import 'package:app_elsa_360/features/goals/presentation/pages/race_plan_setup_page.dart';
 import 'package:app_elsa_360/features/goals/presentation/pages/session_detail_page.dart';
-import 'package:app_elsa_360/features/home/presentation/pages/home_page.dart';
+import 'package:app_elsa_360/features/home/presentation/pages/home_shell_page.dart';
 import 'package:app_elsa_360/features/onboarding/data/models/basic_profile_model.dart';
 import 'package:app_elsa_360/features/onboarding/data/models/onboarding_progress_model.dart';
 import 'package:app_elsa_360/features/onboarding/data/models/training_plan_summary_model.dart';
@@ -79,7 +79,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text(s.continueWithGoogle));
     await wait(tester);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
     await tester.tap(find.text(s.navTraining));
     await wait(tester);
     expect(find.text(s.trainingCardTitle), findsOneWidget);
@@ -176,7 +176,7 @@ void main() {
 
     Navigator.of(tester.element(find.byType(SessionDetailPage))).pop();
     await wait(tester);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
 
     await tapText(tester, s.sessionSkipped);
     expect(find.text(s.skippedTitle), findsOneWidget);

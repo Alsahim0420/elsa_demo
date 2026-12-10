@@ -2,7 +2,7 @@ import 'package:app_elsa_360/app/app.dart';
 import 'package:app_elsa_360/core/l10n/app_strings.dart';
 import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/login_page.dart';
-import 'package:app_elsa_360/features/home/presentation/pages/home_page.dart';
+import 'package:app_elsa_360/features/home/presentation/pages/home_shell_page.dart';
 import 'package:app_elsa_360/features/onboarding/data/models/basic_profile_model.dart';
 import 'package:app_elsa_360/features/onboarding/data/models/onboarding_progress_model.dart';
 import 'package:app_elsa_360/features/onboarding/data/models/training_plan_summary_model.dart';
@@ -110,7 +110,7 @@ void main() {
 
     // 1 · Página «objetivo»: valida antes de avanzar.
     expect(find.byType(OnboardingPage), findsOneWidget);
-    expect(find.byType(HomePage), findsNothing);
+    expect(find.byType(HomeShellPage), findsNothing);
     expect(find.text(s.wizardGoalTitle), findsOneWidget);
     expect(find.byIcon(ElsaIcons.caretLeft), findsNothing);
     await tester.tap(find.text(s.continueLabel));
@@ -213,7 +213,7 @@ void main() {
     // 7 · Inicio con la tarjeta desplegada la primera vez: objetivos, datos
     // y dispositivo hechos.
     expect(find.byType(OnboardingPage), findsNothing);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
     expect(find.text(s.gettingStartedTitle), findsOneWidget);
     expect(counter('3/8'), findsOneWidget);
 
@@ -247,12 +247,12 @@ void main() {
     await closeApp(tester);
     await launchAndSignIn(tester);
     expect(find.byType(OnboardingPage), findsOneWidget);
-    expect(find.byType(HomePage), findsNothing);
+    expect(find.byType(HomeShellPage), findsNothing);
 
     await skipToDevices(tester);
     await tester.tap(find.text(s.deviceLater));
     await wait(tester);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
 
     // Saltado en la apertura anterior, pero sigue pendiente.
     await closeApp(tester);
@@ -276,7 +276,7 @@ void main() {
       ),
     );
     await launchAndSignIn(tester);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
     expect(find.byType(OnboardingPage), findsNothing);
     // La tarjeta ya se vio: ahora aparece plegada.
     expect(find.text(s.gettingStartedTitle), findsOneWidget);
@@ -307,7 +307,7 @@ void main() {
     await tester.tap(find.text(s.sexFemale));
     await tester.tap(find.text(s.basicDataSave));
     await wait(tester);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
   });
 
   testWidgets('el onboarding se retoma en la página donde quedó; «Saltar» '
@@ -336,7 +336,7 @@ void main() {
     await skipToDevices(tester);
     await tester.tap(find.text(s.deviceLater));
     await wait(tester);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
 
     // Desde Primeros pasos el asistente sigue en «Cuéntanos de ti».
     await tester.tap(find.text(s.stepSeasonGoals));
@@ -369,6 +369,6 @@ void main() {
     world.remote.failSaves = false;
     await tester.tap(find.text(s.deviceLater));
     await wait(tester);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
   });
 }

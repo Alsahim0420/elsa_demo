@@ -93,3 +93,27 @@ class CurrentPlan {
   const CurrentPlan(this.name);
   final String name;
 }
+
+/// Objetivo al que la persona está unida, con el día en que empezó su plan
+/// (para la cuenta regresiva y el avance de Inicio).
+class ActiveGoal {
+  const ActiveGoal({required this.goal, required this.planStartedOn});
+
+  final Goal goal;
+  final DateTime planStartedOn;
+
+  /// Semanas completas que faltan desde [today] (0 si ya pasó).
+  int weeksLeft(DateTime today) {
+    final days = goal.daysUntil(today);
+    return days <= 0 ? 0 : days ~/ 7;
+  }
+
+  /// Parte del plan ya recorrida, de 0 a 1.
+  double progress(DateTime today) {
+    DateTime d(DateTime x) => DateTime.utc(x.year, x.month, x.day);
+    final total = d(goal.date).difference(d(planStartedOn)).inDays;
+    if (total <= 0) return 1;
+    final done = d(today).difference(d(planStartedOn)).inDays;
+    return (done / total).clamp(0.0, 1.0);
+  }
+}

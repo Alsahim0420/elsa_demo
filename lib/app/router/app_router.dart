@@ -14,7 +14,7 @@ import '../../features/goals/presentation/pages/race_plan_entry_page.dart';
 import '../../features/goals/presentation/pages/race_plan_page.dart';
 import '../../features/goals/presentation/pages/race_plan_setup_page.dart';
 import '../../features/goals/presentation/pages/session_detail_page.dart';
-import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/home/presentation/pages/home_shell_page.dart';
 import '../../features/onboarding/domain/entities/onboarding_progress.dart';
 import '../../features/onboarding/presentation/pages/device_connect_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
@@ -61,7 +61,10 @@ class AppRouter {
     AppRoutes.deactivated => const AccountDeactivatedPage(),
     AppRoutes.onboardingEntry => const OnboardingPage(),
     AppRoutes.devices => const DeviceConnectPage(),
-    AppRoutes.home => HomePage(onToggleTheme: onToggleTheme),
+    AppRoutes.home => HomeShellPage(
+      args: args is HomeArgs ? args : const HomeArgs(),
+      onToggleTheme: onToggleTheme,
+    ),
     AppRoutes.designSystem => DesignSystemPage(onToggleTheme: onToggleTheme),
     AppRoutes.goal when args is GoalArgs => GoalDetailPage(
       args: args,
@@ -85,7 +88,7 @@ class AppRouter {
     AppRoutes.goal ||
     AppRoutes.racePlanSetup ||
     AppRoutes.racePlan ||
-    AppRoutes.session => HomePage(onToggleTheme: onToggleTheme),
+    AppRoutes.session => HomeShellPage(onToggleTheme: onToggleTheme),
     _ => const AuthLoadingView(),
   };
 }

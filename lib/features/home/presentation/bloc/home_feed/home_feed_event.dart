@@ -1,0 +1,26 @@
+part of 'home_feed_bloc.dart';
+
+sealed class HomeFeedEvent {
+  const HomeFeedEvent();
+}
+
+/// Carga las dos pestañas.
+final class HomeFeedStarted extends HomeFeedEvent {
+  const HomeFeedStarted();
+}
+
+/// Cambia entre «FEED SOCIAL» y «MI FEED».
+final class HomeFeedTabChanged extends HomeFeedEvent {
+  const HomeFeedTabChanged(this.tab);
+  final HomeFeedTab tab;
+}
+
+/// «Reintentar» en la pestaña abierta.
+final class HomeFeedRetried extends HomeFeedEvent {
+  const HomeFeedRetried();
+}
+
+/// Deslizar para refrescar.
+final class HomeFeedRefreshed extends HomeFeedEvent {
+  const HomeFeedRefreshed();
+}

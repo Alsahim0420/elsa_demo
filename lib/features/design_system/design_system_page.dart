@@ -307,6 +307,70 @@ class _Gallery extends StatelessWidget {
           ],
         ),
         _Section(
+          title: 'Inicio (SD 11.7, INI-004 y propuestos)',
+          padded: false,
+          children: [
+            const ElsaAppTopBar(
+              actions: [
+                Flexible(child: ElsaPlanChip(label: '5 días Premium')),
+                SizedBox(width: ElsaSpace.space1_5),
+                ElsaNotificationBell(
+                  count: 3,
+                  semanticLabel: 'Notificaciones, 3 sin leer',
+                ),
+                ElsaNotificationBell(
+                  count: 12,
+                  semanticLabel: 'Notificaciones, 12 sin leer',
+                ),
+                ElsaAvatar(name: 'Laura'),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: ElsaSpace.space4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ElsaContextMenu<int>(
+                    items: const [
+                      ElsaContextMenuItem(value: 0, label: 'Mi Perfil'),
+                      ElsaContextMenuItem(value: 1, label: 'Configuración'),
+                      ElsaContextMenuItem(value: 2, label: 'Cerrar sesión'),
+                    ],
+                    onSelected: (_) {},
+                  ),
+                  const SizedBox(height: ElsaSpace.space3),
+                  ElsaMediaRow(
+                    title: 'Gran Fondo Medellín',
+                    body: 'Próximo evento con tu comunidad · en 12 días',
+                    onTap: () {},
+                  ),
+                  const SizedBox(height: ElsaSpace.space3),
+                  ElsaMediaRow(
+                    title: 'Z2 suave 45 min',
+                    body: 'vie 4 dic',
+                    thumbnail: false,
+                    onTap: () {},
+                  ),
+                  const SizedBox(height: ElsaSpace.space3),
+                  SizedBox(
+                    height: 120,
+                    child: ElsaRefresh(
+                      onRefresh: () =>
+                          Future<void>.delayed(const Duration(seconds: 1)),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: const [
+                          ElsaCard(child: Text('Desliza hacia abajo')),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        _Section(
           title: 'Checkbox · Switch · Chip · Badge · Segmented',
           children: [
             ElsaCheckbox(

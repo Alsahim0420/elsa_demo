@@ -58,6 +58,11 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   «Reprogramar» (pasados deshabilitados) y el aviso «No encontramos esta
   carrera…». Escritorio pendiente.
 
+- Inicio (`features/home/`, solo móvil): el feed social se ve con
+  esqueletos; Coach y Comunidad dicen «Muy pronto»; «Ver mi plan» y el
+  calendario llevan a Entreno (propuesto); deslizar para refrescar
+  (`ElsaRefresh`) es propuesto. Escritorio y tableta no se hacen.
+
 ## Entorno
 
 - No tener el proyecto en Escritorio/Documentos con iCloud: la firma de

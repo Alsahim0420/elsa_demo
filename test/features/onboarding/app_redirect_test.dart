@@ -1,5 +1,6 @@
 import 'package:app_elsa_360/app/router/app_redirect.dart';
 import 'package:app_elsa_360/app/router/app_routes.dart';
+import 'package:app_elsa_360/app/router/auth_redirect.dart';
 import 'package:app_elsa_360/features/auth/domain/entities/auth_session.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/onboarding_progress.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +69,33 @@ void main() {
         AppRoutes.login,
       );
     }
+  });
+
+  test('Inicio: con sesión y entrada hecha se queda en Inicio (tenga o no '
+      'objetivo: «sin objetivo» se resuelve dentro de Inicio); al salir, '
+      'a Entrada', () {
+    expect(appRedirect(auth, OnboardingStage.done, AppRoutes.home), isNull);
+    expect(
+      appRedirect(auth, OnboardingStage.done, AppRoutes.login),
+      AppRoutes.home,
+    );
+    expect(
+      appRedirect(auth, OnboardingStage.done, AppRoutes.splash),
+      AppRoutes.home,
+    );
+    expect(
+      appRedirect(
+        AuthStatus.unauthenticated,
+        OnboardingStage.done,
+        AppRoutes.home,
+      ),
+      AppRoutes.login,
+    );
+    expect(
+      authRedirect(AuthStatus.unauthenticated, AppRoutes.home),
+      AppRoutes.login,
+    );
+    expect(authRedirect(auth, AppRoutes.home), isNull);
   });
 
   test('los estados intermedios de la sesión siguen como antes', () {

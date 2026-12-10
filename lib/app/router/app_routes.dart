@@ -64,6 +64,15 @@ class ResetPasswordArgs {
   final String email;
 }
 
+/// Pestañas de Inicio (navegación inferior), en orden.
+enum HomeTab { home, training, coach, community, profile }
+
+/// Argumentos de [AppRoutes.home]: la pestaña que se abre.
+class HomeArgs {
+  const HomeArgs({this.tab = HomeTab.home});
+  final HomeTab tab;
+}
+
 /// Argumentos de [AppRoutes.goal].
 class GoalArgs {
   const GoalArgs(this.goalId);

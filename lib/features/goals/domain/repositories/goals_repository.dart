@@ -20,6 +20,9 @@ abstract interface class GoalsRepository {
   /// Plan con que entrena hoy la persona; `null` si no tiene.
   Future<Result<CurrentPlan?>> getCurrentPlan();
 
+  /// Objetivo al que la persona está unida; `null` si ninguno.
+  Future<Result<ActiveGoal?>> getActiveGoal();
+
   /// Se une al objetivo: reemplaza el plan actual.
   Future<Result<Goal>> joinGoal(String goalId);
 

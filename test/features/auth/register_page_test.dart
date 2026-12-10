@@ -5,7 +5,7 @@ import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/login_page.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/register_page.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/verify_account_page.dart';
-import 'package:app_elsa_360/features/home/presentation/pages/home_page.dart';
+import 'package:app_elsa_360/features/home/presentation/pages/home_shell_page.dart';
 import 'package:app_elsa_360/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -151,7 +151,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     await settle(tester);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
     expect(find.textContaining('Carlos'), findsOneWidget);
   });
 }

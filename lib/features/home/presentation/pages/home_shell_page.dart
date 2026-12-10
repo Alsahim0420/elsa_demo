@@ -1,0 +1,96 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../app/router/app_routes.dart';
+import '../../../../core/di/injection_container.dart';
+import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
+import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
+import '../bloc/home/home_bloc.dart';
+import '../bloc/home_feed/home_feed_bloc.dart';
+import '../widgets/home_top_bar.dart';
+import 'home_view.dart';
+import 'placeholder_tabs.dart';
+
+/// Contenedor de la app con sesión (`/inicio`): barra superior, las cinco
+/// pestañas de la navegación inferior (SD 11.9) y su contenido. Cada
+/// pestaña conserva su estado al cambiar; las pantallas de detalle se abren
+/// encima con el `Navigator` principal.
+class HomeShellPage extends StatelessWidget {
+  const HomeShellPage({
+    super.key,
+    this.args = const HomeArgs(),
+    this.onToggleTheme,
+  });
+
+  final HomeArgs args;
+  final VoidCallback? onToggleTheme;
+
+  @override
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => sl<HomeBloc>()..add(const HomeStarted())),
+      BlocProvider(
+        create: (_) => sl<HomeFeedBloc>()..add(const HomeFeedStarted()),
+      ),
+      BlocProvider(
+        create: (_) =>
+            sl<GettingStartedBloc>()..add(const GettingStartedStarted()),
+      ),
+    ],
+    child: _HomeShell(initialTab: args.tab, onToggleTheme: onToggleTheme),
+  );
+}
+
+class _HomeShell extends StatefulWidget {
+  const _HomeShell({required this.initialTab, this.onToggleTheme});
+
+  final HomeTab initialTab;
+  final VoidCallback? onToggleTheme;
+
+  @override
+  State<_HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<_HomeShell> {
+  late HomeTab _tab = widget.initialTab;
+
+  void _open(HomeTab tab) => setState(() => _tab = tab);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final name = context.select((AuthBloc b) => b.state.user?.name ?? '');
+
+    return Scaffold(
+      backgroundColor: context.elsaColors.bgCanvas,
+      appBar: HomeTopBar(onOpenTab: _open, onToggleTheme: widget.onToggleTheme),
+      body: IndexedStack(
+        index: _tab.index,
+        children: [
+          HomeView(onOpenTab: _open),
+          const TrainingPlaceholderTab(),
+          const ComingSoonTab(),
+          const ComingSoonTab(),
+          ProfilePlaceholderTab(onReopened: () => _open(HomeTab.home)),
+        ],
+      ),
+      bottomNavigationBar: ElsaBottomNav(
+        destinations: [
+          ElsaNavDestination(label: s.navHome, icon: ElsaIcons.house),
+          ElsaNavDestination(label: s.navTraining, icon: ElsaIcons.bicycle),
+          ElsaNavDestination(label: s.navCoach, icon: ElsaIcons.chatCircleDots),
+          ElsaNavDestination(label: s.navCommunity, icon: ElsaIcons.usersThree),
+          ElsaNavDestination(
+            label: s.navProfile,
+            iconBuilder: (_, _) => ElsaAvatar(name: name),
+          ),
+        ],
+        selectedIndex: _tab.index,
+        onSelected: (i) => _open(HomeTab.values[i]),
+      ),
+    );
+  }
+}

@@ -86,6 +86,10 @@ class GoalsRepositoryImpl implements GoalsRepository {
   });
 
   @override
+  Future<Result<ActiveGoal?>> getActiveGoal() =>
+      _run(() async => (await _remote.fetchActiveGoal())?.toEntity());
+
+  @override
   Future<Result<Goal>> joinGoal(String goalId) =>
       _save(() async => (await _remote.joinGoal(goalId)).toEntity());
 

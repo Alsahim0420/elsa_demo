@@ -22,14 +22,15 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 8. [Autenticación](#autenticación)
 9. [Onboarding y primeros pasos](#onboarding-y-primeros-pasos)
 10. [Objetivos y plan](#objetivos-y-plan)
-11. [Errores](#errores)
-12. [Tema y componentes](#tema-y-componentes)
-13. [Textos y localización](#textos-y-localización)
-14. [Generación de código](#generación-de-código)
-15. [Pruebas](#pruebas)
-16. [Cómo agregar un feature](#cómo-agregar-un-feature)
-17. [Comandos](#comandos)
-18. [Simulado y pendiente](#simulado-y-pendiente)
+11. [Inicio](#inicio)
+12. [Errores](#errores)
+13. [Tema y componentes](#tema-y-componentes)
+14. [Textos y localización](#textos-y-localización)
+15. [Generación de código](#generación-de-código)
+16. [Pruebas](#pruebas)
+17. [Cómo agregar un feature](#cómo-agregar-un-feature)
+18. [Comandos](#comandos)
+19. [Simulado y pendiente](#simulado-y-pendiente)
 
 ---
 
@@ -71,7 +72,7 @@ lib/
     auth/                   Acceso (completo, ver abajo)
     onboarding/             Onboarding y primeros pasos
     goals/                  Objetivos, plan de carrera y sesiones (Penpot · 03)
-    home/                   Inicio provisional
+    home/                   Inicio y contenedor de pestañas (Penpot · 04, solo móvil)
     design_system/          Galería de componentes (ruta /sistema-de-diseno)
 test/
   features/<feature>/       Pruebas unitarias y de widget por feature
@@ -194,7 +195,8 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 ## Rutas y redirección
 
 - Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion` (todas en `AppRoutes.signedIn`).
-- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`). Una ruta de objetivos sin sus argumentos abre Inicio.
+- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`). Una ruta de objetivos sin sus argumentos abre Inicio.
+- `/inicio` es el contenedor de la app con sesión (`HomeShellPage`): barra superior, navegación inferior y un `IndexedStack` con las cinco pestañas (`HomeTab`: Inicio, Entreno, Coach, Comunidad, Perfil). `HomeArgs(tab:)` abre una pestaña concreta. Las pestañas no son rutas: cada una conserva su estado al cambiar, y las pantallas de detalle (`/sesion`, `/objetivo`…) se abren encima con el `Navigator` principal. No hay `Navigator` por pestaña ni go_router.
 - [`authRedirect(status, location)`](../lib/app/router/auth_redirect.dart) es **pura y probada**. Devuelve la ruta destino o `null` si se permite:
 
 | Estado de sesión | Destino |
@@ -214,7 +216,7 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 | sin sesión | — | `/login` |
 | `authenticated` / `termsPending` | `unknown` | `/` (cargando progreso) |
 | `authenticated` / `termsPending` | `entryPending` (quedan pasos con pantalla y no se cerraron en esta apertura) | `/bienvenida` (primeros pasos en páginas) |
-| `authenticated` / `termsPending` | `done` | `/inicio` (y `/dispositivos`) |
+| `authenticated` / `termsPending` | `done` | `/inicio` (y `/dispositivos` y las rutas de objetivos), tenga o no objetivo: «sin objetivo» se resuelve dentro de Inicio con la tarjeta «Define tu meta» |
 
 - Se aplica en dos sitios: en `AppRouter.onGenerateRoute` (navegación directa) y en `ElsaApp` cuando cambia la sesión (`pushNamedAndRemoveUntil`). `CurrentRouteObserver` recuerda la ruta actual (ignora hojas y diálogos).
 
@@ -281,6 +283,29 @@ Feature `features/goals/` (Penpot · «03 · Objetivos y plan»), mismas capas.
 - Fallos: `GoalFailure` + `GoalFailureType`; la capa de datos lanza `GoalsException`. Textos en `goals_texts.dart` (`goalFailure`, `goalError`).
 - Datos simulados documentados en `fake_goals_remote_data_source.dart`.
 
+## Inicio
+
+Feature `features/home/` (Penpot · «04 · Inicio», solo móvil: INI-002 e INI-004). Sustituye al Inicio provisional.
+
+| Parte (Penpot) | Qué es | Datos |
+|---|---|---|
+| Barra superior (SD 11.7): chip del plan, tema, campana, calendario, avatar | `HomeTopBar` (en el contenedor) | `HomeBloc.header` |
+| INI-004 Menú del avatar (Mi Perfil, Configuración, Cerrar sesión) | menú (`showElsaContextMenu`) | — |
+| Fecha y saludo | sección | `AuthBloc` (sesión global) |
+| Primeros pasos | sección | `GettingStartedBloc` (onboarding) |
+| Cuenta regresiva, Hoy · entreno, Día de descanso, Define tu meta | sección | `HomeBloc.training` |
+| Próximo evento (fila o «Quiero mi plan de carrera» si está en la ventana), Tu coach dice | sección | `HomeBloc.highlights` |
+| FEED SOCIAL · n / MI FEED | sección | `HomeFeedBloc` |
+| Cargando, Demora, Error en MI FEED, Cuenta nueva, Con carrera en la ventana | variantes de estado | — |
+
+- **Dominio**: `HomeHeader` (`PlanBadge` + notificaciones), `TrainingSnapshot` (`ActiveGoal`, sesión de hoy, avance de la semana), `HomeHighlights` (`CommunityEvent`, mensaje del coach), `SocialPost`, `MyFeed`; `HomeFailure`.
+- **Sin duplicar objetivos**: el entreno y MI FEED salen de los casos de uso de objetivos (`GetActiveGoal`, `GetWeekSessions`); el chip, de `GetSubscriptionTier` (Free → «Quiero ser Premium») más el periodo de Premium que da Inicio. «Quiero ser Premium» usa `StartPremium`. Inicio nunca importa `data/` de otro feature.
+- **Casos de uso propios**: `GetHomeHeader`, `GetTrainingSnapshot`, `GetHomeHighlights`, `GetSocialFeed`, `GetMyFeed`.
+- **`HomeBloc`** (`HomeStarted`, `HomeRefreshed`, `HomePremiumRequested`, `HomeSlowLoadDetected`): carga barra, entreno y destacados a la vez, cada uno con su `HomeSectionStatus`. Si una parte falla, las demás se ven y sale «¿Problemas al cargar? Desliza para refrescar.». Si la carga pasa de `homeSlowAfter` (6 s; cero en pruebas) marca la demora. Al refrescar, lo que falla conserva lo que ya se veía.
+- **`HomeFeedBloc`** (`HomeFeedStarted`, `HomeFeedTabChanged`, `HomeFeedRetried`, `HomeFeedRefreshed`): carga aparte; su error muestra «No se pudieron cargar las actividades» y «Reintentar» sin tumbar Inicio.
+- **Salir**: menú del avatar → diálogo → `AuthSignOutRequested` (caso de uso `SignOut`); la redirección lleva a `/login`.
+- Al volver de una sesión, del plan de carrera o de la puerta del objetivo, Inicio se recarga.
+
 ## Errores
 
 - `Failure` (base) → cada feature define el suyo (p. ej. `AuthFailure` con `AuthFailureType`).
@@ -295,6 +320,7 @@ Feature `features/goals/` (Penpot · «03 · Objetivos y plan»), mismas capas.
 - Componentes con prefijo `Elsa` desde `core/widgets/widgets.dart` (botones, campos, checkbox, chips, avisos, hojas, navegación, tarjetas, progreso, estados…). `ElsaPressable` da hover, presionado, foco y deshabilitado comunes.
 - Componentes de objetivos: `ElsaToast` admite acción (`actionLabel`/`onAction`, SD 11.30 «acción en el aviso»: botón `text` debajo); `ElsaSessionProfile` (SD 11.18, hueco del gráfico de un bloque de sesión). Propuestos: `ElsaElevationProfile` (altimetría de una ruta dibujada a partir del GPX) y `ElsaTimeField` (HH:MM con máscara). `ElsaListRow` recorta etiqueta y valor con «…» (el valor, hasta el 60 % del ancho).
 - Componentes propuestos (no están en Penpot, pendientes de diseño): `ElsaRulerPicker`, selector numérico con regla deslizable, «−» y «+», vibración en cada paso y semántica de control deslizante; lo usan peso y estatura (`WeightHeightFields`). `ElsaWheelDatePicker`, fecha con tres ruedas (día · mes · año) que ajusta los días al mes y respeta los límites; lo usa la fecha de nacimiento (`BirthDatePicker`, con la edad debajo).
+- Componentes de Inicio: `ElsaAppTopBar` (barra superior compuesta, SD 11.7), `ElsaPlanChip` («Chip del plan»), `ElsaNotificationBell` («Campana» con «Contador»; más de 9 → «9+»), `ElsaContextMenu` + `showElsaContextMenu` («Menú contextual», INI-004) y `ElsaMediaRow` (fila con miniatura de 72 y flecha; sin miniatura, la fila de «Actividades planeadas»). Propuesto: `ElsaRefresh` (deslizar para refrescar con los colores del tema).
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
 - Marca: el logo oficial está en `assets/logos/` (SVG y PNG en blanco, negro y verde); `ElsaLogo` usa el SVG verde teñido con `color.logo`. Los originales de Illustrator (`assets/vectores-ai/`) son fuente de diseño y **no** se empaquetan en la app.
@@ -358,8 +384,9 @@ flutter build apk --dart-define-from-file=.env.prod
 
 ## Simulado y pendiente
 
-- **Simulado**: correo/contraseña, registro, verificación, recuperación, términos y reactivar cuenta (`FakeAuthRemoteDataSource`); backend de onboarding, conexión de dispositivos y permiso de salud (`FakeOnboardingRemoteDataSource`, `FakeHealthPermissionService`). Inicio es provisional.
+- **Simulado**: correo/contraseña, registro, verificación, recuperación, términos y reactivar cuenta (`FakeAuthRemoteDataSource`); backend de onboarding, conexión de dispositivos y permiso de salud (`FakeOnboardingRemoteDataSource`, `FakeHealthPermissionService`). Inicio: periodo de Premium, notificaciones, próximo evento, mensaje del coach y feed social (`FakeHomeRemoteDataSource`, con banderas para hacer fallar cada parte). En la app la persona ya está unida a «Maratón de Medellín» con el 40 % del plan (`FakeGoalsRemoteDataSource(activeGoalId:)`).
 - **Simulado en objetivos y plan** (`FakeGoalsRemoteDataSource`): catálogo (5 objetivos), búsqueda, sugerencias y 409; ranking (lleno, vacío y con estadísticas apagadas); unirse y plan actual; rutas propuestas por nombre; generación del plan (fórmula de ritmo, tramos, hitos, hidratación y nutrición por hora) con 1,5 s de espera; regeneraciones (3); cambio de fecha; sesiones de la semana relativas a hoy (hecha, saltada, hoy, mañana), marcar como hecha, deshacer en 72 h, mover y enviar al dispositivo; suscripción Free y «Quiero ser Premium» sin pagos. Lo único real es elegir y leer el GPX.
 - **Pendiente en objetivos y plan**: backend real; pagos de Premium; «Ver todo lo que incluye Premium», «Hablar con coach» (muestran «Muy pronto»); diseño de escritorio (se ve la versión móvil centrada); el gráfico de cada bloque de la sesión (hoy el hueco de SD 11.18); puente de mantenimiento si el objetivo está a más de 24 semanas; desde dónde se entra a objetivos (hoy, la tarjeta provisional de Entreno). En macOS se añadió `com.apple.security.files.user-selected.read-only` para el selector de archivos.
+- **Pendiente en Inicio**: escritorio y tableta (INI-001, se acordó solo móvil); el contenido del feed social (esqueletos hasta «09 · Feed social»); las pestañas Coach y Comunidad («Muy pronto»), Entreno (tarjeta provisional de objetivos) y Perfil (esqueletos con «Primeros pasos»); campana, Configuración, fila del evento y chip de Premium activo («Muy pronto»); pagos reales.
 - **Cognito QA**: Google funciona con `elsa360://elsa360.com/grant`; **Apple** falta habilitarlo en el App Client.
 - **Pendiente**: abrir Términos y Privacidad (faltan URL y paquete), `/logout` de la Hosted UI, configuración de macOS (Keychain) y web (página de callback), backend para términos y perfil tras el acceso social.

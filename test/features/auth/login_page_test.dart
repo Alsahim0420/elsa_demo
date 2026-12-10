@@ -4,7 +4,7 @@ import 'package:app_elsa_360/core/l10n/app_strings.dart';
 import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/auth/domain/entities/social_provider.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/login_page.dart';
-import 'package:app_elsa_360/features/home/presentation/pages/home_page.dart';
+import 'package:app_elsa_360/features/home/presentation/pages/home_shell_page.dart';
 import 'package:app_elsa_360/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -131,7 +131,7 @@ void main() {
 
     // Laura no tiene plan ni dispositivo: ve primero sus pasos pendientes.
     expect(find.byType(OnboardingPage), findsOneWidget);
-    expect(find.byType(HomePage), findsNothing);
+    expect(find.byType(HomeShellPage), findsNothing);
     expect(find.byType(LoginPage), findsNothing);
   });
 
@@ -166,7 +166,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await settle(tester);
     expect(find.text(s.termsSheetTitle), findsNothing);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HomeShellPage), findsOneWidget);
   });
 
   testWidgets('una ruta protegida sin sesión redirige a Entrada', (
@@ -177,7 +177,7 @@ void main() {
       const ElsaApp(useGoogleFonts: false, initialRoute: AppRoutes.home),
     );
     await settle(tester);
-    expect(find.byType(HomePage), findsNothing);
+    expect(find.byType(HomeShellPage), findsNothing);
     expect(find.byType(LoginPage), findsOneWidget);
   });
 }

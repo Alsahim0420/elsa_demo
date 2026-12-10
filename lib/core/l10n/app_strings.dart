@@ -122,6 +122,52 @@ abstract class AppStrings {
   String get signOutConfirm;
   String get cancel;
 
+  // ── Inicio · barra superior ───────────────────────────────────────────
+  String get homePlanFree;
+  String homePlanTrial(int days);
+  String get homePlanPremium;
+  String homePlanRenewing(int days);
+  String homeNotifications(int unread);
+  String get homeCalendar;
+  String get homeAccountMenu;
+  String get menuMyProfile;
+  String get menuSettings;
+  String get menuSignOut;
+
+  // ── Inicio · tarjetas ─────────────────────────────────────────────────
+  String get homeCountdownOverline;
+  String homeCountdown(int weeks, DateTime date);
+  String get homeProgress;
+  String get homeTodayOverline;
+  String homeWeekProgress(double progress);
+  String get homeStartSession;
+  String get homeRestTitle;
+  String get homeRestBody;
+  String get homeSeePlan;
+  String get homeGoalOverline;
+  String get homeGoalTitle;
+  String get homeGoalBody;
+  String get homeDefineGoal;
+  String get homeEventOverline;
+  String homeEventIn(int days);
+  String homeEventBody(int days);
+  String get homeWantRacePlan;
+  String get homeCoachOverline;
+  String get homeTalkToCoach;
+  String get homeTrouble;
+
+  // ── Inicio · feed ─────────────────────────────────────────────────────
+  String get homeFeedLabel;
+  String get homeFeedSocial;
+  String homeFeedSocialCount(int count);
+  String get homeFeedMine;
+  String get homePlannedActivities;
+  String get homeDoneActivities;
+  String get homeFeedEmpty;
+  String get homeFeedError;
+  String homeSessionDate(DateTime date);
+  String get homeSoonTitle;
+
   // ── Onboarding · comunes ──────────────────────────────────────────────
   String get continueLabel;
   String get close;
@@ -672,6 +718,113 @@ class AppStringsEs extends AppStrings {
   String get signOutConfirm => 'Cerrar sesión'; // propuesto
   @override
   String get cancel => 'Cancelar';
+
+  // ── Inicio · barra superior ───────────────────────────────────────────
+  @override
+  String get homePlanFree => 'Quiero ser Premium';
+  @override
+  String homePlanTrial(int days) =>
+      days == 1 ? '1 día Premium' : '$days días Premium';
+  @override
+  String get homePlanPremium => 'PREMIUM';
+  @override
+  String homePlanRenewing(int days) => days == 1
+      ? 'Renueva en 1 día' // propuesto
+      : 'Renueva en $days días';
+  @override
+  String homeNotifications(int unread) =>
+      unread ==
+          0 // propuesto
+      ? 'Notificaciones'
+      : unread == 1
+      ? 'Notificaciones, 1 sin leer'
+      : 'Notificaciones, $unread sin leer';
+  @override
+  String get homeCalendar => 'Calendario'; // propuesto
+  @override
+  String get homeAccountMenu => 'Menú de tu cuenta'; // propuesto
+  @override
+  String get menuMyProfile => 'Mi Perfil';
+  @override
+  String get menuSettings => 'Configuración';
+  @override
+  String get menuSignOut => 'Cerrar sesión';
+
+  // ── Inicio · tarjetas ─────────────────────────────────────────────────
+  @override
+  String get homeCountdownOverline => 'Cuenta regresiva';
+  @override
+  String homeCountdown(int weeks, DateTime date) =>
+      '$weeks sem · ${date.day} ${_monthsShort[date.month - 1]} ${date.year}';
+  @override
+  String get homeProgress => 'Avance';
+  @override
+  String get homeTodayOverline => 'Hoy · entreno';
+  @override
+  String homeWeekProgress(double progress) =>
+      '${(progress * 100).round()}% de la semana';
+  @override
+  String get homeStartSession => 'Empezar sesión';
+  @override
+  String get homeRestTitle => 'Día de descanso';
+  @override
+  String get homeRestBody => 'Recupera o muévete suave';
+  @override
+  String get homeSeePlan => 'Ver mi plan';
+  @override
+  String get homeGoalOverline => 'Tu objetivo';
+  @override
+  String get homeGoalTitle => 'Define tu meta de la temporada';
+  @override
+  String get homeGoalBody =>
+      'Tu plan de entreno se arma en torno a tu meta. Elígela y ELSA te '
+      'programa las sesiones.';
+  @override
+  String get homeDefineGoal => 'Definir objetivo';
+  @override
+  String get homeEventOverline => 'Próximo evento con tu comunidad';
+  @override
+  String homeEventIn(int days) => switch (days) {
+    <= 0 => 'hoy', // propuesto
+    1 => 'mañana', // propuesto
+    _ => 'en $days días',
+  };
+  @override
+  String homeEventBody(int days) =>
+      'Próximo evento con tu comunidad · ${homeEventIn(days)}';
+  @override
+  String get homeWantRacePlan => 'Quiero mi plan de carrera';
+  @override
+  String get homeCoachOverline => 'Tu coach dice';
+  @override
+  String get homeTalkToCoach => 'Hablar con coach';
+  @override
+  String get homeTrouble => '¿Problemas al cargar? Desliza para refrescar.';
+
+  // ── Inicio · feed ─────────────────────────────────────────────────────
+  @override
+  String get homeFeedLabel => 'Feed'; // propuesto
+  @override
+  String get homeFeedSocial => 'FEED SOCIAL';
+  @override
+  String homeFeedSocialCount(int count) =>
+      count == 0 ? homeFeedSocial : 'FEED SOCIAL · $count';
+  @override
+  String get homeFeedMine => 'MI FEED';
+  @override
+  String get homePlannedActivities => 'Actividades planeadas';
+  @override
+  String get homeDoneActivities => 'Actividades realizadas';
+  @override
+  String get homeFeedEmpty => 'Aún no hay actividad';
+  @override
+  String get homeFeedError => 'No se pudieron cargar las actividades';
+  @override
+  String homeSessionDate(DateTime date) =>
+      '${_weekdaysShort[date.weekday - 1]} ${date.day} '
+      '${_monthsShort[date.month - 1]}';
+  @override
+  String get homeSoonTitle => 'Muy pronto'; // propuesto
 
   // ── Onboarding · comunes ──────────────────────────────────────────────
   @override

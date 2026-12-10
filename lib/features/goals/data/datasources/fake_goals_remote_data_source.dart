@@ -6,6 +6,7 @@ import '../../domain/entities/ranking.dart';
 import '../../domain/entities/session.dart';
 import '../../domain/entities/subscription.dart';
 import '../../domain/validators/goal_validators.dart';
+import '../models/active_goal_model.dart';
 import '../models/goal_model.dart';
 import '../models/goal_ranking_model.dart';
 import '../models/planned_session_model.dart';
@@ -31,6 +32,9 @@ import 'goals_remote_data_source.dart';
 ///   ayer (sin motivo), la de hoy planeada (ciclismo, 60 min, TSS 210) y
 ///   una mañana.
 /// - Empieza en [tier] Free; «Quiero ser Premium» la cambia al instante.
+/// - Con [activeGoalId] la persona ya está unida a ese objetivo y lleva el
+///   40 % de su plan (como en Inicio de Penpot); sin él, no tiene objetivo.
+/// - Con [restToday] hoy no hay sesión (día de descanso).
 /// - [failLoads] y [failSaves] hacen fallar cargas y guardados.
 class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
   FakeGoalsRemoteDataSource({
@@ -38,9 +42,27 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
     this.failLoads = false,
     this.failSaves = false,
     this.tier = SubscriptionTier.free,
+    String? activeGoalId,
+    bool restToday = false,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now {
-    _sessions = {for (final s in _seedSessions(_now())) s.id: s};
+    _sessions = {
+      for (final s in _seedSessions(_now()))
+        if (!restToday || s.id != 'sesion-hoy') s.id: s,
+    };
+    if (activeGoalId != null) {
+      final goal = _goal(activeGoalId);
+      _goals[activeGoalId] = goal.copyWith(joined: true);
+      _joinedGoalId = activeGoalId;
+      // Lleva 2/3 de lo que falta: el 40 % del plan.
+      final today = _today();
+      final left = goal.date.difference(today).inDays;
+      _planStartedOn = DateTime(
+        today.year,
+        today.month,
+        today.day - (left * 2 / 3).round(),
+      );
+    }
   }
 
   final Duration latency;
@@ -53,6 +75,7 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
   final Map<String, RacePlanModel> _plans = {};
   late final Map<String, PlannedSessionModel> _sessions;
   String? _joinedGoalId;
+  DateTime? _planStartedOn;
   var _created = 0;
 
   // ── Catálogo ──────────────────────────────────────────────────────────
@@ -271,6 +294,20 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
     if (failSaves) throw const GoalsException(GoalsException.network);
   }
 
+  DateTime _today() {
+    final now = _now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  void _join(String id) {
+    final previous = _joinedGoalId;
+    if (previous != null && _goals.containsKey(previous)) {
+      _goals[previous] = _goals[previous]!.copyWith(joined: false);
+    }
+    _joinedGoalId = id;
+    _planStartedOn = _today();
+  }
+
   GoalModel _goal(String id) =>
       _goals[id] ?? (throw const GoalsException(GoalsException.notFound));
 
@@ -328,15 +365,20 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
   }
 
   @override
+  Future<ActiveGoalModel?> fetchActiveGoal() async {
+    await _load();
+    final id = _joinedGoalId;
+    final goal = id == null ? null : _goals[id];
+    if (goal == null) return null;
+    return ActiveGoalModel(goal: goal, planStartedOn: _planStartedOn!);
+  }
+
+  @override
   Future<GoalModel> joinGoal(String id) async {
     await _save();
-    final previous = _joinedGoalId;
-    if (previous != null) {
-      _goals[previous] = _goals[previous]!.copyWith(joined: false);
-    }
     final joined = _goal(id).copyWith(joined: true);
+    _join(id);
     _goals[id] = joined;
-    _joinedGoalId = id;
     return joined;
   }
 
@@ -431,12 +473,8 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
       route: route,
       joined: true,
     );
-    final previous = _joinedGoalId;
-    if (previous != null) {
-      _goals[previous] = _goals[previous]!.copyWith(joined: false);
-    }
+    _join(goal.id);
     _goals[goal.id] = goal;
-    _joinedGoalId = goal.id;
     return SavedRaceModel(
       goal: goal,
       startHour: startHour,

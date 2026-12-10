@@ -42,6 +42,7 @@ import '../../features/goals/domain/usecases/change_race_date.dart';
 import '../../features/goals/domain/usecases/create_goal.dart';
 import '../../features/goals/domain/usecases/find_similar_goals.dart';
 import '../../features/goals/domain/usecases/generate_race_plan.dart';
+import '../../features/goals/domain/usecases/get_active_goal.dart';
 import '../../features/goals/domain/usecases/get_athlete_weight.dart';
 import '../../features/goals/domain/usecases/get_current_plan.dart';
 import '../../features/goals/domain/usecases/get_goal.dart';
@@ -68,6 +69,17 @@ import '../../features/goals/presentation/bloc/race_plan/race_plan_bloc.dart';
 import '../../features/goals/presentation/bloc/race_plan_setup/race_plan_setup_bloc.dart';
 import '../../features/goals/presentation/bloc/session_detail/session_detail_bloc.dart';
 import '../../features/goals/presentation/bloc/week_sessions/week_sessions_bloc.dart';
+import '../../features/home/data/datasources/fake_home_remote_data_source.dart';
+import '../../features/home/data/datasources/home_remote_data_source.dart';
+import '../../features/home/data/repositories/home_repository_impl.dart';
+import '../../features/home/domain/repositories/home_repository.dart';
+import '../../features/home/domain/usecases/get_home_header.dart';
+import '../../features/home/domain/usecases/get_home_highlights.dart';
+import '../../features/home/domain/usecases/get_my_feed.dart';
+import '../../features/home/domain/usecases/get_social_feed.dart';
+import '../../features/home/domain/usecases/get_training_snapshot.dart';
+import '../../features/home/presentation/bloc/home/home_bloc.dart';
+import '../../features/home/presentation/bloc/home_feed/home_feed_bloc.dart';
 import '../../features/onboarding/data/datasources/fake_health_permission_service.dart';
 import '../../features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import '../../features/onboarding/data/datasources/onboarding_local_data_source.dart';
@@ -106,7 +118,10 @@ final sl = GetIt.instance;
 ///   se guarda en el equipo con `flutter_secure_storage`.
 /// - Objetivos y plan: servidor simulado; el GPX se elige con el selector
 ///   del sistema (`file_picker`). [racePlanLatency] simula lo que tarda
-///   generar el plan de carrera (cero en pruebas).
+///   generar el plan de carrera (cero en pruebas). En la app la persona ya
+///   está unida a «Maratón de Medellín» (como en Inicio de Penpot).
+/// - Inicio: servidor simulado; usa objetivos para el entreno. Si la carga
+///   pasa de [homeSlowAfter] muestra la demora (cero la desactiva).
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
@@ -117,6 +132,8 @@ Future<void> initDependencies({
   GoalsRemoteDataSource? goalsRemote,
   GpxFileSource? gpxFiles,
   Duration racePlanLatency = const Duration(milliseconds: 1500),
+  HomeRemoteDataSource? homeRemote,
+  Duration homeSlowAfter = const Duration(seconds: 6),
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -270,7 +287,8 @@ Future<void> initDependencies({
   // ── Objetivos y plan · datos ──────────────────────────────────────────
   sl
     ..registerLazySingleton<GoalsRemoteDataSource>(
-      () => goalsRemote ?? FakeGoalsRemoteDataSource(),
+      () =>
+          goalsRemote ?? FakeGoalsRemoteDataSource(activeGoalId: 'g-medellin'),
     )
     ..registerLazySingleton<GpxFileSource>(
       () => gpxFiles ?? const FilePickerGpxFileSource(),
@@ -286,6 +304,7 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => GetGoal(sl()))
     ..registerLazySingleton(() => GetGoalRanking(sl()))
     ..registerLazySingleton(() => GetCurrentPlan(sl()))
+    ..registerLazySingleton(() => GetActiveGoal(sl()))
     ..registerLazySingleton(() => JoinGoal(sl()))
     ..registerLazySingleton(() => FindSimilarGoals(sl()))
     ..registerLazySingleton(() => CreateGoal(sl()))
@@ -362,4 +381,31 @@ Future<void> initDependencies({
       ),
     )
     ..registerFactory(() => WeekSessionsBloc(getWeekSessions: sl()));
+
+  // ── Inicio · datos ────────────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<HomeRemoteDataSource>(
+      () => homeRemote ?? FakeHomeRemoteDataSource(),
+    )
+    ..registerLazySingleton<HomeRepository>(
+      () => HomeRepositoryImpl(remote: sl()),
+    )
+    // ── Inicio · dominio ────────────────────────────────────────────────
+    // El entreno sale de los casos de uso de objetivos.
+    ..registerLazySingleton(() => GetHomeHeader(sl(), sl()))
+    ..registerLazySingleton(() => GetTrainingSnapshot(sl(), sl()))
+    ..registerLazySingleton(() => GetHomeHighlights(sl()))
+    ..registerLazySingleton(() => GetSocialFeed(sl()))
+    ..registerLazySingleton(() => GetMyFeed(sl()))
+    // ── Inicio · presentación ───────────────────────────────────────────
+    ..registerFactory(
+      () => HomeBloc(
+        getHomeHeader: sl(),
+        getTrainingSnapshot: sl(),
+        getHomeHighlights: sl(),
+        startPremium: sl(),
+        slowAfter: homeSlowAfter,
+      ),
+    )
+    ..registerFactory(() => HomeFeedBloc(getSocialFeed: sl(), getMyFeed: sl()));
 }

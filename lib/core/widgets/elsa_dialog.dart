@@ -52,6 +52,7 @@ class ElsaDialog extends StatelessWidget {
             borderRadius: ElsaRadius.mdAll,
             child: Semantics(
               scopesRoute: true,
+              explicitChildNodes: true,
               namesRoute: true,
               label: title,
               child: Padding(

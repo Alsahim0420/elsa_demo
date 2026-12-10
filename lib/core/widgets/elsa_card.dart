@@ -534,3 +534,79 @@ class _GettingStartedRow extends StatelessWidget {
     );
   }
 }
+
+/// Fila con imagen (INI-002, «Próximo evento con tu comunidad»): card
+/// `bg.surface` con padding 12, miniatura de 72 (radio 4, sin imagen
+/// `bg.surface-third`), título `title.md` y texto `body.sm`
+/// `text.secondary` (separación 4) y CaretRight de 18 al final. Sin
+/// [thumbnail] es la fila de «Actividades planeadas» (padding 16).
+class ElsaMediaRow extends StatelessWidget {
+  const ElsaMediaRow({
+    super.key,
+    required this.title,
+    this.body,
+    this.image,
+    this.thumbnail = true,
+    this.onTap,
+  });
+
+  final String title;
+  final String? body;
+  final ImageProvider? image;
+
+  /// Muestra la miniatura de 72.
+  final bool thumbnail;
+  final VoidCallback? onTap;
+
+  static const double _thumb = 72;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.elsaColors;
+    final t = context.elsaText;
+    return ElsaCard(
+      onTap: onTap,
+      padding: EdgeInsets.all(thumbnail ? ElsaSpace.space3 : ElsaSpace.space4),
+      semanticLabel: body == null ? title : '$title. $body',
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            if (thumbnail) ...[
+              ClipRRect(
+                borderRadius: ElsaRadius.xsAll,
+                child: SizedBox.square(
+                  dimension: _thumb,
+                  child: image == null
+                      ? ColoredBox(color: c.bgSurfaceThird)
+                      : Image(image: image!, fit: BoxFit.cover),
+                ),
+              ),
+              const SizedBox(width: ElsaSpace.space4),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: t.titleMd),
+                  if (body != null) ...[
+                    const SizedBox(height: ElsaSpace.space1),
+                    Text(
+                      body!,
+                      style: t.bodySm.copyWith(color: c.textSecondary),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: ElsaSpace.space2),
+            Icon(
+              ElsaIcons.caretRight,
+              size: ElsaSize.iconMd,
+              color: c.textPrimary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
