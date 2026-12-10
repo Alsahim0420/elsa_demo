@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/error/result.dart';
 import '../../../../../core/usecase/usecase.dart';
+import '../../../../goals/domain/entities/session.dart';
+import '../../../../goals/domain/usecases/watch_session_changes.dart';
 import '../../../domain/entities/feed.dart';
 import '../../../domain/usecases/get_my_feed.dart';
 import '../../../domain/usecases/get_social_feed.dart';
@@ -15,6 +19,7 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
   HomeFeedBloc({
     required this._getSocialFeed,
     required this._getMyFeed,
+    required WatchSessionChanges watchSessionChanges,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
        super(const HomeFeedState()) {
@@ -22,11 +27,16 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
     on<HomeFeedTabChanged>(_onTabChanged);
     on<HomeFeedRetried>(_onRetried);
     on<HomeFeedRefreshed>(_onRefreshed);
+    on<_FeedSessionsChanged>((e, emit) => _loadMine(emit, keep: true));
+    _changes = watchSessionChanges().listen(
+      (s) => add(_FeedSessionsChanged(s)),
+    );
   }
 
   final GetSocialFeed _getSocialFeed;
   final GetMyFeed _getMyFeed;
   final DateTime Function() _now;
+  late final StreamSubscription<PlannedSession> _changes;
 
   Future<void> _onStarted(HomeFeedStarted e, Emitter<HomeFeedState> emit) =>
       Future.wait([_loadSocial(emit), _loadMine(emit)]);
@@ -95,5 +105,11 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
             : HomeFeedStatus.failure,
       ),
     });
+  }
+
+  @override
+  Future<void> close() async {
+    await _changes.cancel();
+    return super.close();
   }
 }

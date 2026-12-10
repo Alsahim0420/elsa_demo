@@ -451,6 +451,8 @@ abstract class AppStrings {
   String get sessionMarkedDone;
   String get undo72h;
   String get sessionUndone;
+  String get sessionSkippedNotice;
+  String get skipSession;
   String get sessionMoved;
   String get sessionSent;
   String get skippedTitle;
@@ -482,6 +484,120 @@ abstract class AppStrings {
   String get validationDayRequired;
   String get validationRacePast;
   String get gpxInvalid;
+
+  // ── Entreno · cabecera y secciones ────────────────────────────────────
+  String get trainingOverline;
+  String get trainingTitle;
+  String get trainingSections;
+  String get trainingTabToday;
+  String get trainingTabWeek;
+  String get trainingTabHistory;
+  String get trainingTabNutrition;
+  String get trainingTabWellness;
+  String get trainingErrorTitle;
+  String get trainingLoadFailed;
+
+  // ── Entreno · Hoy ─────────────────────────────────────────────────────
+  String get trainingCarousel;
+  String get performanceOverline;
+  String get performanceTitle;
+  String get readinessLabel;
+  String get readinessRecovering;
+  String get readinessOptimal;
+  String get readinessProductive;
+  String get readinessStrained;
+  String acwrRampUp(double acwr, int rampUp);
+  String get fitnessLabel;
+  String get formLabel;
+  String get fatigueLabel;
+  String metricTrend(int value, int previous);
+  String get trendArrowsHint;
+  String get recoveryOverline;
+  String get recoveryHrv;
+  String get recoveryRestingHr;
+  String get recoverySleep;
+  String get recoveryManual;
+  String recoverySource(String metric, String source);
+  String get unitMs;
+  String get unitPpm;
+  String sleepDuration(double hours);
+  String rangeAbove(String range);
+  String rangeBelow(String range);
+  String get recoveryCoachTitle;
+  String get recoveryCoachBody;
+  String get connectDevice;
+  String get recoveryFormTitle;
+  String get recoverySleepLabel;
+  String get recoveryRestingHrLabel;
+  String get recoveryHrvLabel;
+  String get recoveryUnknown;
+  String get recoverySaved;
+  String get recoverySaveFailed;
+  String get validationSleepRange;
+  String get validationRestingHrRange;
+  String get validationHrvRange;
+  String get todayPlanTitle;
+  String todaySessionDetail(int minutes, int? zone);
+  String get seeDetails;
+  String get restDayBody;
+  String get noPlanTitle;
+  String get noPlanBody;
+  String get wantTrainingPlan;
+  String get loadCalendarTitle;
+  String weekRange(DateTime from, DateTime to);
+  String openWeek(String range);
+  String durationShort(int minutes);
+  String loadDone(int minutes, int tss);
+  String loadPlanned(int minutes);
+  String loadProgress(int doneMinutes, int plannedMinutes);
+  String dayShort(DateTime date);
+  String get allWeek;
+  String get noSessions;
+  String sessionLine(String name, int minutes);
+
+  // ── Entreno · Semana ──────────────────────────────────────────────────
+  String get volumeTitle;
+  String get metricDuration;
+  String get metricLoad;
+  String get previousWeek;
+  String get nextWeek;
+  String get volumeDone;
+  String get volumePlanned;
+  String get volumeCompliance;
+  String percent(double fraction);
+  String compliance(double fraction);
+  String loadTss(int tss);
+  String get legendMissed;
+  String volumeSummary(String done, String planned, double fraction);
+  String get generatePlan;
+  String get noDataTitle;
+  String get noWeekData;
+  String get balanceTitle;
+  String get balanceSubtitle;
+  String get howItWorks;
+  String get balanceHelp;
+  String get understood;
+  String get acwrLow;
+  String get acwrOptimal;
+  String get acwrHigh;
+  String get acwrVeryHigh;
+  String acwrWithBand(double acwr, String band);
+  String rampUpLine(int rampUp);
+  String get zonesTitle;
+  String get zonesHeartRate;
+  String get zonesPower;
+  String zonesSubtitle(int maxHr);
+  String zoneName(int zone);
+  String zoneRange(int from, int to);
+  String get zonesPowerSoon;
+  String get zonesNoticeTitle;
+  String get zonesNoticeBody;
+  String get zonesNoticeHint;
+  String get trendTitle;
+  String trendRange(int days);
+  String get acwrLabel;
+  String chartSummary(String title, int points);
+  String chartDay(DateTime date);
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -1483,6 +1599,10 @@ class AppStringsEs extends AppStrings {
   @override
   String get sessionUndone => 'La sesión volvió a su estado anterior'; // propuesto
   @override
+  String get sessionSkippedNotice => 'Sesión omitida'; // propuesto
+  @override
+  String get skipSession => 'Omitir sesión'; // propuesto
+  @override
   String get sessionMoved => 'Sesión movida'; // propuesto
   @override
   String get sessionSent => 'Sesión enviada a tu dispositivo'; // propuesto
@@ -1550,6 +1670,281 @@ class AppStringsEs extends AppStrings {
   String get validationRacePast => 'Esta carrera ya pasó.';
   @override
   String get gpxInvalid => 'El archivo GPX no es válido o pesa más de 10 MB.';
+
+  // ── Entreno · cabecera y secciones ────────────────────────────────────
+  @override
+  String get trainingOverline => 'Análisis';
+  @override
+  String get trainingTitle => 'ENTRENO';
+  @override
+  String get trainingSections => 'Secciones de Entreno'; // propuesto
+  @override
+  String get trainingTabToday => 'Hoy';
+  @override
+  String get trainingTabWeek => 'Semana';
+  @override
+  String get trainingTabHistory => 'Histórico';
+  @override
+  String get trainingTabNutrition => 'Nutrición';
+  @override
+  String get trainingTabWellness => 'Bienestar';
+  @override
+  String get trainingErrorTitle => 'Algo salió mal'; // propuesto
+  @override
+  String get trainingLoadFailed => // propuesto
+      'No pudimos cargar tu entreno. Inténtalo de nuevo.';
+
+  // ── Entreno · Hoy ─────────────────────────────────────────────────────
+  @override
+  String get trainingCarousel => 'Tu estado de hoy'; // propuesto
+  @override
+  String get performanceOverline => 'Rendimiento';
+  @override
+  String get performanceTitle => 'Estado del día · según tu Forma';
+  @override
+  String get readinessLabel => 'Estado'; // propuesto (lectores de pantalla)
+  @override
+  String get readinessRecovering => 'Recuperando';
+  @override
+  String get readinessOptimal => 'Óptimo';
+  @override
+  String get readinessProductive => 'Productivo'; // propuesto
+  @override
+  String get readinessStrained => 'Entrenando fuerte';
+  @override
+  String acwrRampUp(double acwr, int rampUp) =>
+      'ACWR ${acwr.toStringAsFixed(2)} · ${_signed(rampUp)} TSS/sem';
+  @override
+  String get fitnessLabel => 'Fitness';
+  @override
+  String get formLabel => 'Forma';
+  @override
+  String get fatigueLabel => 'Fatiga';
+  @override
+  String metricTrend(int value, int previous) =>
+      '$value ${value > previous
+          ? '↑'
+          : value < previous
+          ? '↓'
+          : '→'}';
+  @override
+  String get trendArrowsHint => 'Flechas: cambio contra el día anterior';
+  @override
+  String get recoveryOverline => 'Recuperación';
+  @override
+  String get recoveryHrv => 'HRV';
+  @override
+  String get recoveryRestingHr => 'FC en reposo';
+  @override
+  String get recoverySleep => 'Sueño';
+  @override
+  String get recoveryManual => 'Ingresado por ti'; // propuesto
+  @override
+  String recoverySource(String metric, String source) => '$metric · $source';
+  @override
+  String get unitMs => 'ms';
+  @override
+  String get unitPpm => 'ppm';
+  @override
+  String sleepDuration(double hours) {
+    final m = (hours * 60).round();
+    return m % 60 == 0 ? '${m ~/ 60} h' : '${m ~/ 60} h ${m % 60} min';
+  }
+
+  @override
+  String rangeAbove(String range) => 'Sobre $range';
+  @override
+  String rangeBelow(String range) => 'Bajo $range'; // propuesto
+  @override
+  String get recoveryCoachTitle => 'Recomendación del coach de bienestar';
+  @override
+  String get recoveryCoachBody => // propuesto
+      'Conecta tu reloj o anota cómo dormiste y tu pulso en reposo: así '
+      'sabremos si hoy te conviene apretar o recuperar.';
+  @override
+  String get connectDevice => 'Conectar dispositivo';
+  @override
+  String get recoveryFormTitle => 'Completa tus métricas';
+  @override
+  String get recoverySleepLabel => 'SUEÑO (HORAS)';
+  @override
+  String get recoveryRestingHrLabel => 'FC EN REPOSO (PPM)';
+  @override
+  String get recoveryHrvLabel => 'HRV (MS)';
+  @override
+  String get recoveryUnknown => 'No las conozco';
+  @override
+  String get recoverySaved => 'Métricas guardadas'; // propuesto
+  @override
+  String get recoverySaveFailed => // propuesto
+      'No pudimos guardar tus métricas. Inténtalo de nuevo.';
+  @override
+  String get validationSleepRange => // propuesto
+      'Escribe horas entre 0 y 24, por ejemplo 7,5.';
+  @override
+  String get validationRestingHrRange => // propuesto
+      'Escribe un pulso entre 25 y 120 ppm.';
+  @override
+  String get validationHrvRange => 'Escribe un HRV entre 5 y 250 ms.'; // propuesto
+  @override
+  String get todayPlanTitle => 'Plan de hoy';
+  @override
+  String todaySessionDetail(int minutes, int? zone) =>
+      zone == null ? '$minutes min' : '$minutes min · FC zona $zone';
+  @override
+  String get seeDetails => 'Ver detalles';
+  @override
+  String get restDayBody => 'No hay sesiones programadas para hoy.';
+  @override
+  String get noPlanTitle => 'Aún no tienes un plan de entrenamiento activo';
+  @override
+  String get noPlanBody =>
+      'Pasa a Premium para recibir tu plan y ver tu estado de entrenamiento.';
+  @override
+  String get wantTrainingPlan => 'Quiero mi plan de entrenamiento';
+  @override
+  String get loadCalendarTitle => 'Calendario de carga';
+  @override
+  String weekRange(DateTime from, DateTime to) =>
+      '${from.day} ${_monthsShort[from.month - 1]} a '
+      '${to.day} ${_monthsShort[to.month - 1]}';
+  @override
+  String openWeek(String range) => '$range · abierta';
+  @override
+  String durationShort(int minutes) {
+    final h = minutes ~/ 60, m = minutes % 60;
+    if (h == 0) return '${m}m';
+    return m == 0 ? '${h}h' : '${h}h ${m}m';
+  }
+
+  @override
+  String loadDone(int minutes, int tss) =>
+      '${durationShort(minutes)} · $tss TSS';
+  @override
+  String loadPlanned(int minutes) => '${durationShort(minutes)} planificadas';
+  @override
+  String loadProgress(int doneMinutes, int plannedMinutes) =>
+      '${durationShort(doneMinutes)} / ${durationShort(plannedMinutes)}';
+  @override
+  String dayShort(DateTime date) {
+    final w = _weekdaysShort[date.weekday - 1];
+    return '${w[0].toUpperCase()}${w.substring(1)} ${date.day}';
+  }
+
+  @override
+  String get allWeek => 'Lun a Dom';
+  @override
+  String get noSessions => 'Sin sesiones';
+  @override
+  String sessionLine(String name, int minutes) =>
+      '$name · ${durationShort(minutes)}';
+
+  // ── Entreno · Semana ──────────────────────────────────────────────────
+  @override
+  String get volumeTitle => 'Volumen';
+  @override
+  String get metricDuration => 'Duración';
+  @override
+  String get metricLoad => 'Carga';
+  @override
+  String get previousWeek => 'Semana anterior'; // propuesto (lectores)
+  @override
+  String get nextWeek => 'Semana siguiente'; // propuesto (lectores)
+  @override
+  String get volumeDone => 'Realizado';
+  @override
+  String get volumePlanned => 'Planificado';
+  @override
+  String get volumeCompliance => 'Cumplimiento';
+  @override
+  String percent(double fraction) => '${(fraction * 100).round()} %';
+  @override
+  String compliance(double fraction) => '${percent(fraction)} de cumplimiento';
+  @override
+  String loadTss(int tss) => '$tss TSS';
+  @override
+  String get legendMissed => 'No realizado';
+  @override
+  String volumeSummary(String done, String planned, double fraction) =>
+      'Realizado $done de $planned planificado, ${percent(fraction)}.';
+  @override
+  String get generatePlan => 'Generar mi plan';
+  @override
+  String get noDataTitle => 'Sin datos';
+  @override
+  String get noWeekData => 'Aún no hay datos de esta semana.';
+  @override
+  String get balanceTitle => 'Balance de cargas';
+  @override
+  String get balanceSubtitle => 'Fitness vs. fatiga';
+  @override
+  String get howItWorks => '¿Cómo funciona?';
+  @override
+  String get balanceHelp =>
+      'Tu FORMA (CTL) es la condición que acumulas en las últimas 6 semanas. '
+      'La FATIGA (ATL) es el cansancio de los últimos 7 días. La FRESCURA '
+      '(TSB) es forma menos fatiga: en positivo estás descansado y listo; en '
+      'negativo vas cargado, prioriza recuperar.';
+  @override
+  String get understood => 'Entendido';
+  @override
+  String get acwrLow => 'Bajo carga';
+  @override
+  String get acwrOptimal => 'En rango'; // propuesto
+  @override
+  String get acwrHigh => 'Carga alta'; // propuesto
+  @override
+  String get acwrVeryHigh => 'Riesgo de sobrecarga'; // propuesto
+  @override
+  String acwrWithBand(double acwr, String band) =>
+      'ACWR ${acwr.toStringAsFixed(2)} · $band';
+  @override
+  String rampUpLine(int rampUp) => 'Ramp-up: ${_signed(rampUp)} TSS/sem';
+  @override
+  String get zonesTitle => 'Zonas de esfuerzo';
+  @override
+  String get zonesHeartRate => 'Frecuencia cardíaca';
+  @override
+  String get zonesPower => 'Potencia';
+  @override
+  String zonesSubtitle(int maxHr) =>
+      'Tiempo por zona en la semana · FC máx $maxHr ppm = 100 %';
+  @override
+  String zoneName(int zone) =>
+      'Z$zone ${switch (zone) {
+        1 => 'recuperación activa',
+        2 => 'resistencia aeróbica',
+        3 => 'tempo',
+        4 => 'umbral',
+        5 => 'VO2 máx',
+        _ => 'capacidad anaeróbica',
+      }}';
+  @override
+  String zoneRange(int from, int to) => '$from a $to';
+  @override
+  String get zonesPowerSoon =>
+      'Las zonas de potencia se mostrarán igual que las de frecuencia '
+      'cardíaca cuando estén listas.';
+  @override
+  String get zonesNoticeTitle => 'Zonas Coggan 7';
+  @override
+  String get zonesNoticeBody => 'Sin datos suficientes para este periodo';
+  @override
+  String get zonesNoticeHint => 'Ver aviso de las zonas'; // propuesto (lectores)
+  @override
+  String get trendTitle => 'Gestión del rendimiento';
+  @override
+  String trendRange(int days) => '${days}d';
+  @override
+  String get acwrLabel => 'ACWR';
+  @override
+  String chartSummary(String title, int points) => // propuesto (lectores)
+      '$title: gráfica de $points días.';
+  @override
+  String chartDay(DateTime date) =>
+      '${date.day} ${_monthsShort[date.month - 1]}';
+
+  static String _signed(int v) => v >= 0 ? '+$v' : '$v';
 }
 
 /// Entrega un [AppStrings] distinto al de por defecto (otro idioma).

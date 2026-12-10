@@ -25,6 +25,7 @@ import 'package:app_elsa_360/features/goals/domain/usecases/save_own_race.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/search_goals.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/search_race_routes.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/send_session_to_device.dart';
+import 'package:app_elsa_360/features/goals/domain/usecases/skip_session.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/start_premium.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/undo_session_done.dart';
 import 'package:app_elsa_360/features/goals/domain/validators/goal_validators.dart';
@@ -411,6 +412,7 @@ void main() {
       getSubscriptionTier: GetSubscriptionTier(w.repository),
       markSessionDone: MarkSessionDone(w.repository),
       undoSessionDone: UndoSessionDone(w.repository),
+      skipSession: SkipSession(w.repository),
       rescheduleSession: RescheduleSession(w.repository),
       sendSessionToDevice: SendSessionToDevice(w.repository),
       startPremium: StartPremium(w.repository),

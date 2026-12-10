@@ -16,9 +16,17 @@ enum _AccountAction { profile, settings, signOut }
 /// Barra superior de la app (SD 11.7) en Inicio: chip del plan, tema,
 /// campana, calendario y avatar con su menú (INI-004).
 class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
-  const HomeTopBar({super.key, required this.onOpenTab, this.onToggleTheme});
+  const HomeTopBar({
+    super.key,
+    required this.onOpenTab,
+    required this.onOpenCalendar,
+    this.onToggleTheme,
+  });
 
   final ValueChanged<HomeTab> onOpenTab;
+
+  /// Abre Entreno · Semana.
+  final VoidCallback onOpenCalendar;
   final VoidCallback? onToggleTheme;
 
   @override
@@ -118,7 +126,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
         ElsaIconButton(
           icon: ElsaIcons.calendarDots,
           semanticLabel: s.homeCalendar,
-          onPressed: () => onOpenTab(HomeTab.training),
+          onPressed: onOpenCalendar,
         ),
         Builder(
           builder: (anchor) => ElsaPressable(

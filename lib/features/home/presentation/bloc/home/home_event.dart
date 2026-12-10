@@ -19,6 +19,12 @@ final class HomeSlowLoadDetected extends HomeEvent {
   const HomeSlowLoadDetected();
 }
 
+/// Cambió una sesión del plan (lo lanza el propio bloc).
+final class _HomeSessionsChanged extends HomeEvent {
+  const _HomeSessionsChanged(this.session);
+  final PlannedSession session;
+}
+
 /// «Quiero ser Premium» en el chip del plan.
 final class HomePremiumRequested extends HomeEvent {
   const HomePremiumRequested();

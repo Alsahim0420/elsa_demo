@@ -6,6 +6,7 @@ import 'package:app_elsa_360/features/goals/domain/usecases/get_active_goal.dart
 import 'package:app_elsa_360/features/goals/domain/usecases/get_subscription_tier.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/get_week_sessions.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/start_premium.dart';
+import 'package:app_elsa_360/features/goals/domain/usecases/watch_session_changes.dart';
 import 'package:app_elsa_360/features/home/data/datasources/fake_home_remote_data_source.dart';
 import 'package:app_elsa_360/features/home/data/repositories/home_repository_impl.dart';
 import 'package:app_elsa_360/features/home/domain/usecases/get_home_header.dart';
@@ -66,6 +67,7 @@ class HomeWorld {
     getTrainingSnapshot: getTrainingSnapshot,
     getHomeHighlights: getHomeHighlights,
     startPremium: StartPremium(goalsRepository),
+    watchSessionChanges: WatchSessionChanges(goalsRepository),
     slowAfter: slowAfter,
     now: () => testNow,
   );
@@ -73,6 +75,7 @@ class HomeWorld {
   HomeFeedBloc feedBloc() => HomeFeedBloc(
     getSocialFeed: GetSocialFeed(homeRepository),
     getMyFeed: GetMyFeed(getWeekSessions),
+    watchSessionChanges: WatchSessionChanges(goalsRepository),
     now: () => testNow,
   );
 }

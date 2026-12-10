@@ -65,7 +65,17 @@ abstract interface class GoalsRemoteDataSource {
 
   Future<RacePlanModel> changeRaceDate(String goalId, DateTime date);
 
+  /// Sesiones de esta semana (de lunes a domingo).
   Future<List<PlannedSessionModel>> fetchWeekSessions();
+
+  /// Sesiones con fecha en [[from], [to]), en orden.
+  Future<List<PlannedSessionModel>> fetchSessionsBetween(
+    DateTime from,
+    DateTime to,
+  );
+
+  /// Omite la sesión (queda saltada).
+  Future<PlannedSessionModel> skip(String id);
 
   Future<PlannedSessionModel> fetchSession(String id);
 

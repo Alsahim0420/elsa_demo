@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../../core/error/result.dart';
 import '../../domain/entities/goal.dart';
 import '../../domain/entities/goal_failure.dart';
@@ -13,6 +15,7 @@ import '../datasources/goals_exception.dart';
 import '../datasources/goals_remote_data_source.dart';
 import '../datasources/gpx_file_source.dart';
 import '../datasources/gpx_parser.dart';
+import '../models/planned_session_model.dart';
 import '../models/race_route_model.dart';
 
 class GoalsRepositoryImpl implements GoalsRepository {
@@ -25,6 +28,19 @@ class GoalsRepositoryImpl implements GoalsRepository {
   final GoalsRemoteDataSource _remote;
   final GpxFileSource _gpxFiles;
   final GoalsAthleteDataSource _athlete;
+  final _changes = StreamController<PlannedSession>.broadcast();
+
+  @override
+  Stream<PlannedSession> get sessionChanges => _changes.stream;
+
+  /// Guarda un cambio de sesión y lo publica en [sessionChanges].
+  Future<Result<PlannedSession>> _changeSession(
+    Future<PlannedSessionModel> Function() action,
+  ) async {
+    final r = await _save(() async => (await action()).toEntity());
+    if (r case Ok(:final value)) _changes.add(value);
+    return r;
+  }
 
   /// Traduce la excepción; [fallback] es el fallo genérico de la operación
   /// (cargar o guardar).
@@ -175,20 +191,35 @@ class GoalsRepositoryImpl implements GoalsRepository {
   );
 
   @override
+  Future<Result<List<PlannedSession>>> getSessionsBetween(
+    DateTime from,
+    DateTime to,
+  ) => _run(
+    () async => [
+      for (final s in await _remote.fetchSessionsBetween(from, to))
+        s.toEntity(),
+    ],
+  );
+
+  @override
+  Future<Result<PlannedSession>> skipSession(String id) =>
+      _changeSession(() => _remote.skip(id));
+
+  @override
   Future<Result<PlannedSession>> getSession(String id) =>
       _run(() async => (await _remote.fetchSession(id)).toEntity());
 
   @override
   Future<Result<PlannedSession>> markSessionDone(String id) =>
-      _save(() async => (await _remote.markDone(id)).toEntity());
+      _changeSession(() => _remote.markDone(id));
 
   @override
   Future<Result<PlannedSession>> undoSessionDone(String id) =>
-      _save(() async => (await _remote.undoDone(id)).toEntity());
+      _changeSession(() => _remote.undoDone(id));
 
   @override
   Future<Result<PlannedSession>> rescheduleSession(String id, DateTime date) =>
-      _save(() async => (await _remote.reschedule(id, date)).toEntity());
+      _changeSession(() => _remote.reschedule(id, date));
 
   @override
   Future<Result<void>> sendSessionToDevice(String id, SessionMode mode) =>

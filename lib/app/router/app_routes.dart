@@ -67,10 +67,18 @@ class ResetPasswordArgs {
 /// Pestañas de Inicio (navegación inferior), en orden.
 enum HomeTab { home, training, coach, community, profile }
 
-/// Argumentos de [AppRoutes.home]: la pestaña que se abre.
+/// Secciones de Entreno (chips bajo el título).
+enum TrainingSection { today, week, history, nutrition, wellness }
+
+/// Argumentos de [AppRoutes.home]: la pestaña que se abre (y la sección de
+/// Entreno).
 class HomeArgs {
-  const HomeArgs({this.tab = HomeTab.home});
+  const HomeArgs({
+    this.tab = HomeTab.home,
+    this.trainingSection = TrainingSection.today,
+  });
   final HomeTab tab;
+  final TrainingSection trainingSection;
 }
 
 /// Argumentos de [AppRoutes.goal].

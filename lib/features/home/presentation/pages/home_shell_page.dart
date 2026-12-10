@@ -8,6 +8,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
+import '../../../training/presentation/pages/training_tab.dart';
 import '../bloc/home/home_bloc.dart';
 import '../bloc/home_feed/home_feed_bloc.dart';
 import '../widgets/home_top_bar.dart';
@@ -40,14 +41,23 @@ class HomeShellPage extends StatelessWidget {
             sl<GettingStartedBloc>()..add(const GettingStartedStarted()),
       ),
     ],
-    child: _HomeShell(initialTab: args.tab, onToggleTheme: onToggleTheme),
+    child: _HomeShell(
+      initialTab: args.tab,
+      initialSection: args.trainingSection,
+      onToggleTheme: onToggleTheme,
+    ),
   );
 }
 
 class _HomeShell extends StatefulWidget {
-  const _HomeShell({required this.initialTab, this.onToggleTheme});
+  const _HomeShell({
+    required this.initialTab,
+    required this.initialSection,
+    this.onToggleTheme,
+  });
 
   final HomeTab initialTab;
+  final TrainingSection initialSection;
   final VoidCallback? onToggleTheme;
 
   @override
@@ -56,8 +66,15 @@ class _HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<_HomeShell> {
   late HomeTab _tab = widget.initialTab;
+  late TrainingSection _section = widget.initialSection;
 
   void _open(HomeTab tab) => setState(() => _tab = tab);
+
+  /// Calendario de la barra superior: Entreno · Semana.
+  void _openCalendar() => setState(() {
+    _tab = HomeTab.training;
+    _section = TrainingSection.week;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +83,20 @@ class _HomeShellState extends State<_HomeShell> {
 
     return Scaffold(
       backgroundColor: context.elsaColors.bgCanvas,
-      appBar: HomeTopBar(onOpenTab: _open, onToggleTheme: widget.onToggleTheme),
+      appBar: HomeTopBar(
+        onOpenTab: _open,
+        onOpenCalendar: _openCalendar,
+        onToggleTheme: widget.onToggleTheme,
+      ),
       body: IndexedStack(
         index: _tab.index,
         children: [
           HomeView(onOpenTab: _open),
-          const TrainingPlaceholderTab(),
+          TrainingTab(
+            section: _section,
+            onSectionChanged: (x) => setState(() => _section = x),
+            onOpenTab: _open,
+          ),
           const ComingSoonTab(),
           const ComingSoonTab(),
           ProfilePlaceholderTab(onReopened: () => _open(HomeTab.home)),

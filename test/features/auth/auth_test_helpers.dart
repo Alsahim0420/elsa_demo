@@ -10,6 +10,7 @@ import 'package:app_elsa_360/features/home/data/datasources/fake_home_remote_dat
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_health_permission_service.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:app_elsa_360/features/training/data/datasources/fake_training_remote_data_source.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,7 @@ Future<void> initTestDependencies({
   FakeGoalsRemoteDataSource? goalsRemote,
   FakeGpxFileSource? gpxFiles,
   FakeHomeRemoteDataSource? homeRemote,
+  FakeTrainingRemoteDataSource? trainingRemote,
 }) => initDependencies(
   authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
   socialAuth: FakeSocialAuthDataSource(
@@ -41,6 +43,8 @@ Future<void> initTestDependencies({
   racePlanLatency: Duration.zero,
   homeRemote: homeRemote ?? FakeHomeRemoteDataSource(latency: Duration.zero),
   homeSlowAfter: Duration.zero,
+  trainingRemote:
+      trainingRemote ?? FakeTrainingRemoteDataSource(latency: Duration.zero),
 );
 
 /// Pantalla alta para que el formulario entero quepa sin desplazar.

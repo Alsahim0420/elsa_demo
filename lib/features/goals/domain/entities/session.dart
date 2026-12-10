@@ -32,6 +32,8 @@ class PlannedSession {
     this.status = SessionStatus.planned,
     this.doneAt,
     this.skipReason,
+    this.name,
+    this.distanceKm,
   });
 
   /// Tiempo para deshacer «hecha» («Deshacer · 72h»).
@@ -53,6 +55,20 @@ class PlannedSession {
 
   /// Motivo con el que se saltó (lo escribe la persona); `null` si no dio.
   final String? skipReason;
+
+  /// Nombre del entreno («Rodaje Z2»); `null` si el plan no lo trae.
+  final String? name;
+
+  /// Distancia prevista o hecha, en km.
+  final double? distanceKm;
+
+  /// Zona del bloque principal (la del primero si no hay principal).
+  int? get mainZone {
+    for (final b in blocks) {
+      if (b.kind == SessionBlockKind.main) return b.zone;
+    }
+    return blocks.isEmpty ? null : blocks.first.zone;
+  }
 
   /// Se puede deshacer «hecha» hasta 72 h después de marcarla.
   bool canUndo(DateTime now) =>

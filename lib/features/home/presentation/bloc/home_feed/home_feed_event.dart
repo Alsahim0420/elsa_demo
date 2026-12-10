@@ -20,6 +20,12 @@ final class HomeFeedRetried extends HomeFeedEvent {
   const HomeFeedRetried();
 }
 
+/// Cambió una sesión del plan: «MI FEED» se actualiza (lo lanza el bloc).
+final class _FeedSessionsChanged extends HomeFeedEvent {
+  const _FeedSessionsChanged(this.session);
+  final PlannedSession session;
+}
+
 /// Deslizar para refrescar.
 final class HomeFeedRefreshed extends HomeFeedEvent {
   const HomeFeedRefreshed();

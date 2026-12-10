@@ -63,6 +63,16 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   calendario llevan a Entreno (propuesto); deslizar para refrescar
   (`ElsaRefresh`) es propuesto. Escritorio y tableta no se hacen.
 
+- Entreno (`features/training/`, solo móvil, Hoy y Semana): falta que
+  diseño valide lo propuesto sin Penpot: gráficas de líneas
+  (`ElsaLineChart`), carrusel (`ElsaCarousel`), escala del estado
+  (`ElsaReadinessScale`, tramo «Productivo»), selector de semana, chips de
+  sección, «Marcar como hecha» y «Omitir sesión» en `/sesion`, esqueletos y
+  error con «Reintentar». «Quiero mi plan de entrenamiento» activa Premium
+  (simulado) y abre la puerta del objetivo. Histórico, Nutrición y
+  Bienestar dicen «Muy pronto». Sin límite de semanas hacia adelante (solo
+  está en escritorio).
+
 ## Entorno
 
 - No tener el proyecto en Escritorio/Documentos con iCloud: la firma de

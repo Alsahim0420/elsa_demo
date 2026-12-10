@@ -86,39 +86,59 @@ class ElsaProgressBar extends StatelessWidget {
 /// `Componentes / Progreso / PageIndicator`.
 ///
 /// Activo 31 × 6 verde; inactivo 10 × 6 `text.primary`; separación 6.
-/// El dot activo crece de 10 a 31 en 250 ms.
+/// El dot activo crece de 10 a 31 en 250 ms. Con [onSelected] cada dot se
+/// puede tocar (área de 44 de alto) para ir a esa página.
 class ElsaPageIndicator extends StatelessWidget {
   const ElsaPageIndicator({
     super.key,
     required this.count,
     required this.index,
+    this.onSelected,
   });
 
   final int count;
   final int index;
+  final ValueChanged<int>? onSelected;
 
   @override
   Widget build(BuildContext context) {
     final c = context.elsaColors;
     final duration = ElsaMotion.durationOf(context, ElsaMotion.normal);
+    Widget dot(int i) => AnimatedContainer(
+      duration: duration,
+      curve: ElsaMotion.standard,
+      width: i == index ? 31 : 10,
+      height: 6,
+      decoration: BoxDecoration(
+        color: i == index ? c.bgBrand : c.textPrimary,
+        borderRadius: ElsaRadius.fullAll,
+      ),
+    );
+    final select = onSelected;
     return Semantics(
       label: 'Página ${index + 1} de $count',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (var i = 0; i < count; i++) ...[
-            if (i > 0) const SizedBox(width: ElsaSpace.space1_5),
-            AnimatedContainer(
-              duration: duration,
-              curve: ElsaMotion.standard,
-              width: i == index ? 31 : 10,
-              height: 6,
-              decoration: BoxDecoration(
-                color: i == index ? c.bgBrand : c.textPrimary,
-                borderRadius: ElsaRadius.fullAll,
+          for (var i = 0; i < count; i++)
+            if (select == null) ...[
+              if (i > 0) const SizedBox(width: ElsaSpace.space1_5),
+              dot(i),
+            ] else
+              ExcludeSemantics(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => select(i),
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: i > 0 ? ElsaSpace.space1_5 : 0,
+                      top: (ElsaSize.touch - 6) / 2,
+                      bottom: (ElsaSize.touch - 6) / 2,
+                    ),
+                    child: dot(i),
+                  ),
+                ),
               ),
-            ),
-          ],
         ],
       ),
     );

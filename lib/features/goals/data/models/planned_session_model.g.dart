@@ -52,6 +52,8 @@ PlannedSessionModel _$PlannedSessionModelFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['done_at'] as String),
       skipReason: json['skip_reason'] as String?,
+      name: json['name'] as String?,
+      distanceKm: (json['distance_km'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$PlannedSessionModelToJson(
@@ -68,6 +70,8 @@ Map<String, dynamic> _$PlannedSessionModelToJson(
   'previous_status': _$SessionStatusEnumMap[instance.previousStatus],
   'done_at': instance.doneAt?.toIso8601String(),
   'skip_reason': instance.skipReason,
+  'name': instance.name,
+  'distance_km': instance.distanceKm,
 };
 
 const _$GoalSportEnumMap = {

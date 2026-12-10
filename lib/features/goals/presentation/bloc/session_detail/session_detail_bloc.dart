@@ -10,6 +10,7 @@ import '../../../domain/usecases/get_subscription_tier.dart';
 import '../../../domain/usecases/mark_session_done.dart';
 import '../../../domain/usecases/reschedule_session.dart';
 import '../../../domain/usecases/send_session_to_device.dart';
+import '../../../domain/usecases/skip_session.dart';
 import '../../../domain/usecases/start_premium.dart';
 import '../../../domain/usecases/undo_session_done.dart';
 import '../../../domain/validators/goal_validators.dart';
@@ -25,6 +26,7 @@ class SessionDetailBloc extends Bloc<SessionDetailEvent, SessionDetailState> {
     required this._getSubscriptionTier,
     required this._markSessionDone,
     required this._undoSessionDone,
+    required this._skipSession,
     required this._rescheduleSession,
     required this._sendSessionToDevice,
     required this._startPremium,
@@ -39,6 +41,14 @@ class SessionDetailBloc extends Bloc<SessionDetailEvent, SessionDetailState> {
         SessionAction.marking,
         SessionNotice.markedDone,
         () => _markSessionDone(state.sessionId),
+      ),
+    );
+    on<SessionSkipPressed>(
+      (e, emit) => _update(
+        emit,
+        SessionAction.skipping,
+        SessionNotice.skipped,
+        () => _skipSession(state.sessionId),
       ),
     );
     on<SessionUndoPressed>(
@@ -58,6 +68,7 @@ class SessionDetailBloc extends Bloc<SessionDetailEvent, SessionDetailState> {
   final GetSubscriptionTier _getSubscriptionTier;
   final MarkSessionDone _markSessionDone;
   final UndoSessionDone _undoSessionDone;
+  final SkipSession _skipSession;
   final RescheduleSession _rescheduleSession;
   final SendSessionToDevice _sendSessionToDevice;
   final StartPremium _startPremium;

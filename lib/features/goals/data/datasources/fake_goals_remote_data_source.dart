@@ -28,9 +28,12 @@ import 'goals_remote_data_source.dart';
 /// - «Buscar ruta»: «oriente» o «gran fondo» → dos rutas propuestas;
 ///   «medellín» o «letras» → una; «etapas», «multideporte», «triatlón» o
 ///   «duatlón» → no disponible; cualquier otro nombre → no encontrada.
-/// - Sesiones de la semana relativas a hoy: hecha hace 3 días, saltada
-///   ayer (sin motivo), la de hoy planeada (ciclismo, 60 min, TSS 210) y
-///   una mañana.
+/// - Sesiones de esta semana relativas a hoy (siempre dentro de la semana
+///   de lunes a domingo): hecha hace 3 días, saltada ayer (sin motivo), la
+///   de hoy planeada (ciclismo, 60 min, TSS 210) y una mañana. Además, 4
+///   semanas pasadas (casi todo hecho; la sesión del miércoles saltada en
+///   semanas alternas) y la próxima planificada, con la semana tipo
+///   [_template].
 /// - Empieza en [tier] Free; «Quiero ser Premium» la cambia al instante.
 /// - Con [activeGoalId] la persona ya está unida a ese objetivo y lleva el
 ///   40 % de su plan (como en Inicio de Penpot); sin él, no tiene objetivo.
@@ -192,10 +195,23 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
     );
   }
 
+  /// Lunes de la semana de [day].
+  static DateTime weekStartOf(DateTime day) =>
+      DateTime(day.year, day.month, day.day - (day.weekday - 1));
+
+  /// Sesiones de ejemplo: las cuatro de esta semana (relativas a hoy, pero
+  /// siempre dentro de la semana de lunes a domingo) y el historial.
   static List<PlannedSessionModel> _seedSessions(DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
-    DateTime day(int offset) =>
-        DateTime(today.year, today.month, today.day + offset);
+    final monday = weekStartOf(today);
+    final sunday = DateTime(monday.year, monday.month, monday.day + 6);
+    DateTime day(int offset) {
+      final d = DateTime(today.year, today.month, today.day + offset);
+      if (d.isBefore(monday)) return monday;
+      if (d.isAfter(sunday)) return sunday;
+      return d;
+    }
+
     const blocks = [
       SessionBlockModel(kind: SessionBlockKind.warmUp, minutes: 10, zone: 1),
       SessionBlockModel(kind: SessionBlockKind.main, minutes: 40, zone: 3),
@@ -204,10 +220,12 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
     return [
       PlannedSessionModel(
         id: 'sesion-hecha',
+        name: 'Rodaje Z2',
         sport: GoalSport.running,
         date: day(-3),
         minutes: 45,
         tss: 60,
+        distanceKm: 7.5,
         blocks: const [
           SessionBlockModel(
             kind: SessionBlockKind.warmUp,
@@ -227,10 +245,12 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
       ),
       PlannedSessionModel(
         id: 'sesion-saltada',
+        name: 'Fondo en bici',
         sport: GoalSport.cycling,
         date: day(-1),
         minutes: 90,
         tss: 120,
+        distanceKm: 40,
         blocks: const [
           SessionBlockModel(
             kind: SessionBlockKind.warmUp,
@@ -248,18 +268,22 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
       ),
       PlannedSessionModel(
         id: 'sesion-hoy',
+        name: 'Tempo en bici',
         sport: GoalSport.cycling,
         date: today,
         minutes: 60,
         tss: 210,
+        distanceKm: 27,
         blocks: blocks,
       ),
       PlannedSessionModel(
         id: 'sesion-manana',
+        name: 'Rodaje suave',
         sport: GoalSport.running,
         date: day(1),
         minutes: 40,
         tss: 45,
+        distanceKm: 6.5,
         blocks: const [
           SessionBlockModel(
             kind: SessionBlockKind.warmUp,
@@ -275,8 +299,70 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
         ],
         modes: const [SessionMode.outdoor],
       ),
+      ..._history(monday),
     ];
   }
+
+  /// Semana tipo del plan: (día desde el lunes, nombre, deporte, minutos,
+  /// TSS, km, zona principal).
+  static const _template = [
+    (0, 'Rodaje Z2', GoalSport.running, 90, 75, 15.0, 2),
+    (2, 'Series VO2 máx', GoalSport.running, 70, 95, 11.0, 5),
+    (3, 'Tempo en bici', GoalSport.cycling, 60, 70, 27.0, 3),
+    (5, 'Fondo largo', GoalSport.cycling, 150, 120, 70.0, 2),
+  ];
+
+  /// Cuatro semanas pasadas (casi todo hecho, alguna saltada) y la próxima
+  /// planificada.
+  static List<PlannedSessionModel> _history(DateTime monday) => [
+    for (var w = -4; w <= 1; w++)
+      if (w != 0)
+        for (final (i, t) in _template.indexed)
+          PlannedSessionModel(
+            id: 'sesion-s${w + 4}-$i',
+            name: t.$2,
+            sport: t.$3,
+            date: DateTime(
+              monday.year,
+              monday.month,
+              monday.day + w * 7 + t.$1,
+            ),
+            // Cada semana varía un poco.
+            minutes: t.$4 + (w.abs() % 3) * 10,
+            tss: t.$5 + (w.abs() % 3) * 8,
+            distanceKm: t.$6,
+            blocks: [
+              const SessionBlockModel(
+                kind: SessionBlockKind.warmUp,
+                minutes: 10,
+                zone: 1,
+              ),
+              SessionBlockModel(
+                kind: SessionBlockKind.main,
+                minutes: t.$4 + (w.abs() % 3) * 10 - 20,
+                zone: t.$7,
+              ),
+              const SessionBlockModel(
+                kind: SessionBlockKind.coolDown,
+                minutes: 10,
+                zone: 1,
+              ),
+            ],
+            status: w > 0
+                ? SessionStatus.planned
+                : (i == 2 && w.isEven)
+                ? SessionStatus.skipped
+                : SessionStatus.done,
+            doneAt: w < 0 && !(i == 2 && w.isEven)
+                ? DateTime(
+                    monday.year,
+                    monday.month,
+                    monday.day + w * 7 + t.$1,
+                    7,
+                  )
+                : null,
+          ),
+  ];
 
   // ── Utilidades ────────────────────────────────────────────────────────
 
@@ -605,9 +691,36 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
   // ── Sesiones ──────────────────────────────────────────────────────────
 
   @override
-  Future<List<PlannedSessionModel>> fetchWeekSessions() async {
+  Future<List<PlannedSessionModel>> fetchWeekSessions() {
+    final monday = weekStartOf(_today());
+    return fetchSessionsBetween(
+      monday,
+      DateTime(monday.year, monday.month, monday.day + 7),
+    );
+  }
+
+  @override
+  Future<List<PlannedSessionModel>> fetchSessionsBetween(
+    DateTime from,
+    DateTime to,
+  ) async {
     await _load();
-    return _sessions.values.toList()..sort((a, b) => a.date.compareTo(b.date));
+    return [
+      for (final s in _sessions.values)
+        if (!s.date.isBefore(from) && s.date.isBefore(to)) s,
+    ]..sort((a, b) => a.date.compareTo(b.date));
+  }
+
+  @override
+  Future<PlannedSessionModel> skip(String id) async {
+    await _save();
+    final skipped = _session(id).copyWith(
+      status: SessionStatus.skipped,
+      previousStatus: () => null,
+      doneAt: () => null,
+    );
+    _sessions[id] = skipped;
+    return skipped;
   }
 
   @override

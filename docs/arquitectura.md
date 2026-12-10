@@ -7,6 +7,7 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 > 2. En pantalla solo se usa `core/theme` y `core/widgets`: nada de colores, tamaños ni estilos escritos a mano. Si falta un componente, se crea en `core/widgets`.
 > 3. Ningún texto visible en el código: todo va en `AppStrings`.
 > 4. No se agregan paquetes sin acordarlo antes.
+> 5. **Por ahora la app implementa solo la vista móvil** de Penpot: los tableros de escritorio y tableta se descartan (en pantallas anchas se ve la versión móvil). No hay layouts adaptativos ni breakpoints en las pantallas de los features.
 
 ---
 
@@ -23,14 +24,15 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 9. [Onboarding y primeros pasos](#onboarding-y-primeros-pasos)
 10. [Objetivos y plan](#objetivos-y-plan)
 11. [Inicio](#inicio)
-12. [Errores](#errores)
-13. [Tema y componentes](#tema-y-componentes)
-14. [Textos y localización](#textos-y-localización)
-15. [Generación de código](#generación-de-código)
-16. [Pruebas](#pruebas)
-17. [Cómo agregar un feature](#cómo-agregar-un-feature)
-18. [Comandos](#comandos)
-19. [Simulado y pendiente](#simulado-y-pendiente)
+12. [Entrenamiento](#entrenamiento)
+13. [Errores](#errores)
+14. [Tema y componentes](#tema-y-componentes)
+15. [Textos y localización](#textos-y-localización)
+16. [Generación de código](#generación-de-código)
+17. [Pruebas](#pruebas)
+18. [Cómo agregar un feature](#cómo-agregar-un-feature)
+19. [Comandos](#comandos)
+20. [Simulado y pendiente](#simulado-y-pendiente)
 
 ---
 
@@ -73,6 +75,7 @@ lib/
     onboarding/             Onboarding y primeros pasos
     goals/                  Objetivos, plan de carrera y sesiones (Penpot · 03)
     home/                   Inicio y contenedor de pestañas (Penpot · 04, solo móvil)
+    training/               Entreno · Hoy y Semana (Penpot · 05, solo móvil)
     design_system/          Galería de componentes (ruta /sistema-de-diseno)
 test/
   features/<feature>/       Pruebas unitarias y de widget por feature
@@ -197,6 +200,7 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 - Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion` (todas en `AppRoutes.signedIn`).
 - Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`). Una ruta de objetivos sin sus argumentos abre Inicio.
 - `/inicio` es el contenedor de la app con sesión (`HomeShellPage`): barra superior, navegación inferior y un `IndexedStack` con las cinco pestañas (`HomeTab`: Inicio, Entreno, Coach, Comunidad, Perfil). `HomeArgs(tab:)` abre una pestaña concreta. Las pestañas no son rutas: cada una conserva su estado al cambiar, y las pantallas de detalle (`/sesion`, `/objetivo`…) se abren encima con el `Navigator` principal. No hay `Navigator` por pestaña ni go_router.
+- Entreno tiene secciones con chips (`TrainingSection`: Hoy, Semana, Histórico, Nutrición, Bienestar) que tampoco son rutas: las guarda el contenedor. `HomeArgs(tab: HomeTab.training, trainingSection: TrainingSection.week)` abre Entreno en Semana; el calendario de la barra superior hace lo mismo.
 - [`authRedirect(status, location)`](../lib/app/router/auth_redirect.dart) es **pura y probada**. Devuelve la ruta destino o `null` si se permite:
 
 | Estado de sesión | Destino |
@@ -304,7 +308,31 @@ Feature `features/home/` (Penpot · «04 · Inicio», solo móvil: INI-002 e INI
 - **`HomeBloc`** (`HomeStarted`, `HomeRefreshed`, `HomePremiumRequested`, `HomeSlowLoadDetected`): carga barra, entreno y destacados a la vez, cada uno con su `HomeSectionStatus`. Si una parte falla, las demás se ven y sale «¿Problemas al cargar? Desliza para refrescar.». Si la carga pasa de `homeSlowAfter` (6 s; cero en pruebas) marca la demora. Al refrescar, lo que falla conserva lo que ya se veía.
 - **`HomeFeedBloc`** (`HomeFeedStarted`, `HomeFeedTabChanged`, `HomeFeedRetried`, `HomeFeedRefreshed`): carga aparte; su error muestra «No se pudieron cargar las actividades» y «Reintentar» sin tumbar Inicio.
 - **Salir**: menú del avatar → diálogo → `AuthSignOutRequested` (caso de uso `SignOut`); la redirección lleva a `/login`.
-- Al volver de una sesión, del plan de carrera o de la puerta del objetivo, Inicio se recarga.
+- Al volver de una sesión, del plan de carrera o de la puerta del objetivo, Inicio se recarga. Además `HomeBloc` y `HomeFeedBloc` escuchan `WatchSessionChanges`: si una sesión cambia desde Entreno, la tarjeta de hoy, el avance de la semana y MI FEED se actualizan sin recargar.
+
+## Entrenamiento
+
+Feature `features/training/` (Penpot · «05 · Entrenamiento», solo móvil: ENT-006 a ENT-016). Es la pestaña Entreno del contenedor (`TrainingTab`); los tableros de escritorio ENT-001 a ENT-005 se descartaron.
+
+| Parte (Penpot) | Qué es | Datos |
+|---|---|---|
+| «Análisis · ENTRENO» y chips Hoy · Semana · Histórico · Nutrición · Bienestar | cabecera de `TrainingTab` (`ElsaChipTabs`) | sección en el contenedor |
+| Carrusel: Rendimiento, Tu coach dice, Recuperación (con o sin dispositivo, «Completa tus métricas») | `ElsaCarousel` en Hoy | `TrainingTodayBloc.overview` |
+| Plan de hoy / Día de descanso | tarjeta en Hoy → `/sesion` | `TodayOverview.todaySession` |
+| Sin plan: «Aún no tienes un plan de entrenamiento activo» | `ElsaCtaCard` → hoja Premium y puerta del objetivo | `TodayOverview.hasPlan` |
+| Calendario de carga (SD 11.18), con la semana abierta por días | `ElsaLoadCalendar` | `TrainingTodayBloc.loadWeeks` |
+| Volumen: Duración/Distancia/Carga, ‹ semana ›, «Esta semana», columnas con pista L a D | tarjeta en Semana | `TrainingWeekBloc.analysis.volume` |
+| Balance de cargas con «¿Cómo funciona?» (hoja inferior SD 11.20) | tarjeta en Semana | `analysis.balance`, `balanceSeries` |
+| Zonas de esfuerzo (FC / Potencia) con «Aviso de la gráfica» | tarjeta en Semana (`showElsaChartNotice`) | `analysis.zones` |
+| Gestión del rendimiento 15d/30d/90d | tarjeta en Semana (`ElsaLineChart`) | `TrainingWeekBloc.trend` |
+| Sin datos / sin plan en Semana | `ElsaScreenState` con «Generar mi plan» | `analysis.hasPlan` |
+
+- **Dominio**: `PerformanceSnapshot` (`Readiness`, Fitness, Fatiga, Forma, ACWR con `AcwrBand`, ramp-up), `PerformancePoint`/`TrendRange`, `RecoveryStatus`/`RecoveryMetric`/`RecoveryEntry`, `WeekZones`, `WeekVolume` (columnas por día: hecho, planificado y no realizado; una sesión planeada de un día pasado cuenta como no realizada), `LoadWeek`, `TodayOverview`, `WeekAnalysis`; `TrainingFailure`. `RecoveryValidators`: sueño de 0 a 24 h (con coma o punto), FC en reposo de 25 a 120 ppm, HRV de 5 a 250 ms.
+- **Sin duplicar objetivos**: el plan y las sesiones salen de los casos de uso de objetivos (`GetActiveGoal`, `GetSessionsBetween`, `WatchSessionChanges`); Entreno solo pide a su API rendimiento, coach, recuperación y zonas. Nunca importa `data/` de otro feature.
+- **Casos de uso**: `GetTodayOverview`, `GetLoadCalendar` (4 semanas atrás, la actual y la siguiente; sin plan, solo la actual), `GetWeekAnalysis` (una semana futura no trae balance ni zonas), `GetPerformanceTrend`, `SaveRecoveryMetrics`.
+- **Objetivos para Entreno**: `PlannedSession` tiene `name`, `distanceKm` y `mainZone`; el repositorio de objetivos da `getSessionsBetween`, `skipSession` y el flujo `sessionChanges` (cada vez que una sesión se marca, se deshace, se mueve o se omite). La semana de objetivos es de lunes a domingo. En `/sesion` una sesión planeada tiene «Marcar como hecha» y «Omitir sesión» (propuestos).
+- **`TrainingTodayBloc`** (`TrainingTodayStarted`, `TrainingTodayRetried`, `TrainingCarouselPageChanged`, `TrainingLoadWeekToggled`, `TrainingRecoveryFieldChanged`, `TrainingRecoverySubmitted`, `TrainingRecoveryDismissed`) y **`TrainingWeekBloc`** (`TrainingWeekStarted`, `TrainingWeekRetried`, `TrainingWeekShifted`, `TrainingCurrentWeekRequested`, `TrainingVolumeMetricChanged`, `TrainingZonesSourceChanged`, `TrainingTrendRangeChanged`). Los dos se suscriben a `WatchSessionChanges` con un evento privado y cancelan la suscripción en `close()`: completar u omitir una sesión cambia Hoy, Semana e Inicio sin recargar (si esa recarga falla, se conserva lo que se veía). Semana permite ir hasta 4 semanas atrás.
+- Carga con esqueletos; error con `ElsaScreenState` y «Reintentar». No usa temporizadores ni paquetes (no hay pantalla de sesión en curso, ni audio, ni vibración).
 
 ## Errores
 
@@ -321,6 +349,7 @@ Feature `features/home/` (Penpot · «04 · Inicio», solo móvil: INI-002 e INI
 - Componentes de objetivos: `ElsaToast` admite acción (`actionLabel`/`onAction`, SD 11.30 «acción en el aviso»: botón `text` debajo); `ElsaSessionProfile` (SD 11.18, hueco del gráfico de un bloque de sesión). Propuestos: `ElsaElevationProfile` (altimetría de una ruta dibujada a partir del GPX) y `ElsaTimeField` (HH:MM con máscara). `ElsaListRow` recorta etiqueta y valor con «…» (el valor, hasta el 60 % del ancho).
 - Componentes propuestos (no están en Penpot, pendientes de diseño): `ElsaRulerPicker`, selector numérico con regla deslizable, «−» y «+», vibración en cada paso y semántica de control deslizante; lo usan peso y estatura (`WeightHeightFields`). `ElsaWheelDatePicker`, fecha con tres ruedas (día · mes · año) que ajusta los días al mes y respeta los límites; lo usa la fecha de nacimiento (`BirthDatePicker`, con la edad debajo).
 - Componentes de Inicio: `ElsaAppTopBar` (barra superior compuesta, SD 11.7), `ElsaPlanChip` («Chip del plan»), `ElsaNotificationBell` («Campana» con «Contador»; más de 9 → «9+»), `ElsaContextMenu` + `showElsaContextMenu` («Menú contextual», INI-004) y `ElsaMediaRow` (fila con miniatura de 72 y flecha; sin miniatura, la fila de «Actividades planeadas»). Propuesto: `ElsaRefresh` (deslizar para refrescar con los colores del tema).
+- Componentes de Entreno: `ElsaLoadCalendar` («Calendario de carga», SD 11.18), `ElsaTrackColumns` («Columnas con pista · Lun a Dom», SD 11.18, apiladas: realizado, planificado y no realizado, con leyenda), `ElsaChartNotice` + `showElsaChartNotice` («Aviso de la gráfica», SD 11.18) y `ElsaPageIndicator` con `onSelected` (dots que se tocan). Propuestos: `ElsaLineChart` (gráfica de líneas con las reglas de `ChartCard`, eje secundario para ACWR), `ElsaCarousel` (tarjetas que se deslizan con el alto de la visible), `ElsaReadinessScale` (escala de 4 tramos del estado del día), `ElsaWeekSwitcher` (‹ semana ›) y `ElsaChipTabs` (fila de chips que cambia de sección).
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
 - Marca: el logo oficial está en `assets/logos/` (SVG y PNG en blanco, negro y verde); `ElsaLogo` usa el SVG verde teñido con `color.logo`. Los originales de Illustrator (`assets/vectores-ai/`) son fuente de diseño y **no** se empaquetan en la app.
@@ -359,6 +388,7 @@ Pautas:
 - No usar `pumpAndSettle` con la vista de carga (animación infinita): usar `settle(tester)` / `pump` con duración.
 - `OnboardingWorld` (en `onboarding_test_helpers.dart`) conserva las fuentes simuladas entre reinicios para probar «cerrar y volver a abrir la app». Dentro de `testWidgets`, reiniciar con `tester.runAsync(world.restart)`: `sl.reset` cierra blocs y se cuelga bajo el tiempo simulado.
 - En tests de bloc, crear la espera (`stream.firstWhere`) **antes** de despachar el evento.
+- Entreno: `TrainingWorld` (en `training_test_helpers.dart`) arma los repositorios reales de objetivos y Entreno con fuentes sin latencia y hoy = `testNow` (jueves 10 de diciembre de 2026). El flujo de widget (`training_flow_test.dart`) usa teléfono de 390 × 844 y de 360 × 640, y prueba el tema claro.
 
 ## Cómo agregar un feature
 
@@ -387,6 +417,8 @@ flutter build apk --dart-define-from-file=.env.prod
 - **Simulado**: correo/contraseña, registro, verificación, recuperación, términos y reactivar cuenta (`FakeAuthRemoteDataSource`); backend de onboarding, conexión de dispositivos y permiso de salud (`FakeOnboardingRemoteDataSource`, `FakeHealthPermissionService`). Inicio: periodo de Premium, notificaciones, próximo evento, mensaje del coach y feed social (`FakeHomeRemoteDataSource`, con banderas para hacer fallar cada parte). En la app la persona ya está unida a «Maratón de Medellín» con el 40 % del plan (`FakeGoalsRemoteDataSource(activeGoalId:)`).
 - **Simulado en objetivos y plan** (`FakeGoalsRemoteDataSource`): catálogo (5 objetivos), búsqueda, sugerencias y 409; ranking (lleno, vacío y con estadísticas apagadas); unirse y plan actual; rutas propuestas por nombre; generación del plan (fórmula de ritmo, tramos, hitos, hidratación y nutrición por hora) con 1,5 s de espera; regeneraciones (3); cambio de fecha; sesiones de la semana relativas a hoy (hecha, saltada, hoy, mañana), marcar como hecha, deshacer en 72 h, mover y enviar al dispositivo; suscripción Free y «Quiero ser Premium» sin pagos. Lo único real es elegir y leer el GPX.
 - **Pendiente en objetivos y plan**: backend real; pagos de Premium; «Ver todo lo que incluye Premium», «Hablar con coach» (muestran «Muy pronto»); diseño de escritorio (se ve la versión móvil centrada); el gráfico de cada bloque de la sesión (hoy el hueco de SD 11.18); puente de mantenimiento si el objetivo está a más de 24 semanas; desde dónde se entra a objetivos (hoy, la tarjeta provisional de Entreno). En macOS se añadió `com.apple.security.files.user-selected.read-only` para el selector de archivos.
-- **Pendiente en Inicio**: escritorio y tableta (INI-001, se acordó solo móvil); el contenido del feed social (esqueletos hasta «09 · Feed social»); las pestañas Coach y Comunidad («Muy pronto»), Entreno (tarjeta provisional de objetivos) y Perfil (esqueletos con «Primeros pasos»); campana, Configuración, fila del evento y chip de Premium activo («Muy pronto»); pagos reales.
+- **Simulado en Entreno** (`FakeTrainingRemoteDataSource`): rendimiento de hoy como en Penpot (Fitness 56, Fatiga 57, Forma -1, ACWR 0,59, ramp-up +0, «Óptimo») y una curva suave para los demás días; mensaje del coach; recuperación con Garmin Health (HRV 62 ms, FC en reposo 58 ppm, sueño 7 h 20 min) o sin dispositivo hasta guardarla a mano; zonas de FC con FC máx 192; banderas para hacer fallar cada parte. Las sesiones vienen del simulado de objetivos: la semana actual (hecha, saltada, hoy, mañana), 4 semanas atrás y la siguiente.
+- **Pendiente en Entreno**: escritorio y tableta (ENT-001 a ENT-005, incluido el límite de 4 semanas hacia adelante, que solo aparece en escritorio); Histórico, Nutrición y Bienestar («Muy pronto»); zonas de potencia; las gráficas de líneas son propuestas (Penpot solo tiene columnas); «Hablar con coach» lleva a la pestaña Coach («Muy pronto»); pagos reales de Premium.
+- **Pendiente en Inicio**: escritorio y tableta (INI-001, se acordó solo móvil); el contenido del feed social (esqueletos hasta «09 · Feed social»); las pestañas Coach y Comunidad («Muy pronto») y Perfil (esqueletos con «Primeros pasos»); campana, Configuración, fila del evento y chip de Premium activo («Muy pronto»); pagos reales.
 - **Cognito QA**: Google funciona con `elsa360://elsa360.com/grant`; **Apple** falta habilitarlo en el App Client.
 - **Pendiente**: abrir Términos y Privacidad (faltan URL y paquete), `/logout` de la Hosted UI, configuración de macOS (Keychain) y web (página de callback), backend para términos y perfil tras el acceso social.

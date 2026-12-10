@@ -2,10 +2,18 @@ part of 'session_detail_bloc.dart';
 
 enum SessionDetailStatus { loading, ready, failure }
 
-enum SessionAction { none, marking, undoing, moving, sending, upgrading }
+enum SessionAction {
+  none,
+  marking,
+  skipping,
+  undoing,
+  moving,
+  sending,
+  upgrading,
+}
 
 /// Aviso emergente tras una acción.
-enum SessionNotice { none, markedDone, undone, moved, sent, premium }
+enum SessionNotice { none, markedDone, skipped, undone, moved, sent, premium }
 
 final class SessionDetailState {
   const SessionDetailState({

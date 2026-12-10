@@ -62,6 +62,9 @@ import '../../features/goals/domain/usecases/search_race_routes.dart';
 import '../../features/goals/domain/usecases/send_session_to_device.dart';
 import '../../features/goals/domain/usecases/start_premium.dart';
 import '../../features/goals/domain/usecases/undo_session_done.dart';
+import '../../features/goals/domain/usecases/get_sessions_between.dart';
+import '../../features/goals/domain/usecases/skip_session.dart';
+import '../../features/goals/domain/usecases/watch_session_changes.dart';
 import '../../features/goals/presentation/bloc/goal_detail/goal_detail_bloc.dart';
 import '../../features/goals/presentation/bloc/goal_gate/goal_gate_bloc.dart';
 import '../../features/goals/presentation/bloc/own_race/own_race_bloc.dart';
@@ -80,6 +83,17 @@ import '../../features/home/domain/usecases/get_social_feed.dart';
 import '../../features/home/domain/usecases/get_training_snapshot.dart';
 import '../../features/home/presentation/bloc/home/home_bloc.dart';
 import '../../features/home/presentation/bloc/home_feed/home_feed_bloc.dart';
+import '../../features/training/data/datasources/fake_training_remote_data_source.dart';
+import '../../features/training/data/datasources/training_remote_data_source.dart';
+import '../../features/training/data/repositories/training_repository_impl.dart';
+import '../../features/training/domain/repositories/training_repository.dart';
+import '../../features/training/domain/usecases/get_load_calendar.dart';
+import '../../features/training/domain/usecases/get_performance_trend.dart';
+import '../../features/training/domain/usecases/get_today_overview.dart';
+import '../../features/training/domain/usecases/get_week_analysis.dart';
+import '../../features/training/domain/usecases/save_recovery_metrics.dart';
+import '../../features/training/presentation/bloc/training_today/training_today_bloc.dart';
+import '../../features/training/presentation/bloc/training_week/training_week_bloc.dart';
 import '../../features/onboarding/data/datasources/fake_health_permission_service.dart';
 import '../../features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import '../../features/onboarding/data/datasources/onboarding_local_data_source.dart';
@@ -122,6 +136,8 @@ final sl = GetIt.instance;
 ///   está unida a «Maratón de Medellín» (como en Inicio de Penpot).
 /// - Inicio: servidor simulado; usa objetivos para el entreno. Si la carga
 ///   pasa de [homeSlowAfter] muestra la demora (cero la desactiva).
+/// - Entreno: servidor simulado para rendimiento, recuperación y zonas; el
+///   plan y las sesiones vienen de objetivos.
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
@@ -134,6 +150,7 @@ Future<void> initDependencies({
   Duration racePlanLatency = const Duration(milliseconds: 1500),
   HomeRemoteDataSource? homeRemote,
   Duration homeSlowAfter = const Duration(seconds: 6),
+  TrainingRemoteDataSource? trainingRemote,
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -321,6 +338,9 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => GetSession(sl()))
     ..registerLazySingleton(() => MarkSessionDone(sl()))
     ..registerLazySingleton(() => UndoSessionDone(sl()))
+    ..registerLazySingleton(() => SkipSession(sl()))
+    ..registerLazySingleton(() => GetSessionsBetween(sl()))
+    ..registerLazySingleton(() => WatchSessionChanges(sl()))
     ..registerLazySingleton(() => RescheduleSession(sl()))
     ..registerLazySingleton(() => SendSessionToDevice(sl()))
     ..registerLazySingleton(() => GetSubscriptionTier(sl()))
@@ -375,6 +395,7 @@ Future<void> initDependencies({
         getSubscriptionTier: sl(),
         markSessionDone: sl(),
         undoSessionDone: sl(),
+        skipSession: sl(),
         rescheduleSession: sl(),
         sendSessionToDevice: sl(),
         startPremium: sl(),
@@ -404,8 +425,47 @@ Future<void> initDependencies({
         getTrainingSnapshot: sl(),
         getHomeHighlights: sl(),
         startPremium: sl(),
+        watchSessionChanges: sl(),
         slowAfter: homeSlowAfter,
       ),
     )
-    ..registerFactory(() => HomeFeedBloc(getSocialFeed: sl(), getMyFeed: sl()));
+    ..registerFactory(
+      () => HomeFeedBloc(
+        getSocialFeed: sl(),
+        getMyFeed: sl(),
+        watchSessionChanges: sl(),
+      ),
+    );
+
+  // ── Entreno · datos ───────────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<TrainingRemoteDataSource>(
+      () => trainingRemote ?? FakeTrainingRemoteDataSource(),
+    )
+    ..registerLazySingleton<TrainingRepository>(
+      () => TrainingRepositoryImpl(remote: sl()),
+    )
+    // ── Entreno · dominio ───────────────────────────────────────────────
+    // El plan y las sesiones salen de los casos de uso de objetivos.
+    ..registerLazySingleton(() => GetTodayOverview(sl(), sl(), sl()))
+    ..registerLazySingleton(() => GetLoadCalendar(sl(), sl()))
+    ..registerLazySingleton(() => GetWeekAnalysis(sl(), sl(), sl()))
+    ..registerLazySingleton(() => GetPerformanceTrend(sl()))
+    ..registerLazySingleton(() => SaveRecoveryMetrics(sl()))
+    // ── Entreno · presentación ──────────────────────────────────────────
+    ..registerFactory(
+      () => TrainingTodayBloc(
+        getTodayOverview: sl(),
+        getLoadCalendar: sl(),
+        saveRecoveryMetrics: sl(),
+        watchSessionChanges: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => TrainingWeekBloc(
+        getWeekAnalysis: sl(),
+        getPerformanceTrend: sl(),
+        watchSessionChanges: sl(),
+      ),
+    );
 }

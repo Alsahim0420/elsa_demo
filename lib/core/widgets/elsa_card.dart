@@ -428,7 +428,14 @@ class ElsaGettingStartedCard extends StatelessWidget {
             height: 20,
             child: Row(
               children: [
-                Text(title, style: t.titleMd),
+                Flexible(
+                  child: Text(
+                    title,
+                    style: t.titleMd,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 const SizedBox(width: ElsaSpace.space2),
                 Text(
                   '$done/${steps.length}',

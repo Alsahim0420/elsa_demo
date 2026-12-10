@@ -4,21 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../goals/presentation/widgets/training_entry_card.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
 import '../../../onboarding/presentation/widgets/getting_started_section.dart';
-
-/// Entreno (marcador de posición hasta «05 · Entrenamiento»): la entrada
-/// provisional a objetivos, plan de carrera y sesiones.
-class TrainingPlaceholderTab extends StatelessWidget {
-  const TrainingPlaceholderTab({super.key});
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(ElsaSpace.space4),
-    children: const [TrainingEntryCard()],
-  );
-}
 
 /// Coach o Comunidad: aún no implementadas («Muy pronto», propuesto).
 class ComingSoonTab extends StatelessWidget {

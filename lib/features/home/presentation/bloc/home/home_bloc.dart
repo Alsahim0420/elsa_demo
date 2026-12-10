@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/error/result.dart';
 import '../../../../../core/usecase/usecase.dart';
+import '../../../../goals/domain/entities/session.dart';
 import '../../../../goals/domain/usecases/start_premium.dart';
+import '../../../../goals/domain/usecases/watch_session_changes.dart';
 import '../../../domain/entities/home_header.dart';
 import '../../../domain/entities/home_highlights.dart';
 import '../../../domain/entities/training_snapshot.dart';
@@ -25,6 +27,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     required this._getTrainingSnapshot,
     required this._getHomeHighlights,
     required this._startPremium,
+    required WatchSessionChanges watchSessionChanges,
     this.slowAfter = const Duration(seconds: 6),
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
@@ -33,6 +36,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeRefreshed>(_onRefreshed);
     on<HomeSlowLoadDetected>(_onSlow);
     on<HomePremiumRequested>(_onPremium);
+    on<_HomeSessionsChanged>(_onSessionsChanged);
+    _changes = watchSessionChanges().listen(
+      (s) => add(_HomeSessionsChanged(s)),
+    );
   }
 
   final GetHomeHeader _getHomeHeader;
@@ -44,6 +51,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final Duration slowAfter;
   final DateTime Function() _now;
   Timer? _slowTimer;
+  late final StreamSubscription<PlannedSession> _changes;
 
   Future<void> _onStarted(HomeStarted e, Emitter<HomeState> emit) async {
     _watchSlowLoad();
@@ -85,6 +93,26 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         state.copyWith(
           headerStatus: HomeSectionStatus.ready,
           header: () => value,
+        ),
+      );
+    }
+  }
+
+  /// Una sesión cambió en Entreno o en su detalle: recarga la tarjeta de
+  /// hoy sin esqueletos (si falla, conserva lo que se veía).
+  Future<void> _onSessionsChanged(
+    _HomeSessionsChanged e,
+    Emitter<HomeState> emit,
+  ) async {
+    final now = _now();
+    final r = await _getTrainingSnapshot(
+      DateTime(now.year, now.month, now.day),
+    );
+    if (r case Ok(:final value)) {
+      emit(
+        state.copyWith(
+          trainingStatus: HomeSectionStatus.ready,
+          training: () => value,
         ),
       );
     }
@@ -143,8 +171,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     _slowTimer?.cancel();
+    await _changes.cancel();
     return super.close();
   }
 }

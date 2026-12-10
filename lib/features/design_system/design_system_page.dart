@@ -25,6 +25,10 @@ class _DesignSystemPageState extends State<DesignSystemPage> {
   int _page = 0;
   bool _option = true;
   bool _gettingStarted = true;
+  int _section = 0;
+  int _card = 0;
+  int? _openWeek = 1;
+  int _weekOffset = 0;
   double? _weight;
   DateTime? _birth;
   final _startTime = TextEditingController();
@@ -364,6 +368,172 @@ class _Gallery extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Entreno (SD 11.18 y propuestos)',
+          padded: false,
+          children: [
+            ElsaChipTabs<int>(
+              semanticLabel: 'Secciones de Entreno',
+              selected: s._section,
+              onChanged: (i) => _set(() => s._section = i),
+              options: const {
+                0: 'Hoy',
+                1: 'Semana',
+                2: 'Histórico',
+                3: 'Nutrición',
+                4: 'Bienestar',
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: ElsaSpace.space4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ElsaCarousel(
+                    semanticLabel: 'Tu estado de hoy',
+                    index: s._card,
+                    onChanged: (i) => _set(() => s._card = i),
+                    pages: const [
+                      ElsaCard(
+                        padding: EdgeInsets.all(ElsaSpace.space4),
+                        child: ElsaReadinessScale(
+                          labels: [
+                            'Recuperando',
+                            'Óptimo',
+                            'Productivo',
+                            'Entrenando fuerte',
+                          ],
+                          index: 1,
+                        ),
+                      ),
+                      ElsaCard(
+                        padding: EdgeInsets.all(ElsaSpace.space4),
+                        child: Text(
+                          'Ayer cerraste con buena carga. Hoy toca un rodaje '
+                          'suave en zona 2 para recuperar.',
+                        ),
+                      ),
+                      ElsaCard(
+                        padding: EdgeInsets.all(ElsaSpace.space4),
+                        child: Text('Recuperación'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: ElsaSpace.space4),
+                  ElsaLoadCalendar(
+                    expandedIndex: s._openWeek,
+                    onToggle: (i) =>
+                        _set(() => s._openWeek = s._openWeek == i ? null : i),
+                    weeks: const [
+                      ElsaLoadWeek(
+                        label: '16 nov a 22 nov',
+                        value: '5h 20m · 340 TSS',
+                        days: [
+                          ElsaLoadDay(
+                            label: 'Lun 16',
+                            value: 'Rodaje Z2 · 1h 30m',
+                          ),
+                        ],
+                      ),
+                      ElsaLoadWeek(
+                        label: '23 nov a 29 nov · abierta',
+                        value: '2h 05m / 4h 30m',
+                        current: true,
+                        days: [
+                          ElsaLoadDay(
+                            label: 'Lun 23',
+                            value: 'Rodaje Z2 · 1h 30m',
+                          ),
+                          ElsaLoadDay(label: 'Mar 24', value: 'Sin sesiones'),
+                        ],
+                      ),
+                      ElsaLoadWeek(
+                        label: '30 nov a 6 dic',
+                        value: '6h 30m planificadas',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: ElsaSpace.space4),
+                  ElsaWeekSwitcher(
+                    label: s._weekOffset == 0
+                        ? '23 nov a 29 nov'
+                        : 'Semana ${s._weekOffset}',
+                    previousLabel: 'Semana anterior',
+                    nextLabel: 'Semana siguiente',
+                    onPrevious: s._weekOffset > -4
+                        ? () => _set(() => s._weekOffset--)
+                        : null,
+                    onNext: () => _set(() => s._weekOffset++),
+                  ),
+                  const SizedBox(height: ElsaSpace.space3),
+                  const ElsaTrackColumns(
+                    semanticLabel: 'Realizado 2h 05m de 4h 30m planificado.',
+                    doneLabel: 'Realizado',
+                    plannedLabel: 'Planificado',
+                    missedLabel: 'No realizado',
+                    days: [
+                      ElsaTrackDay(label: 'L', done: 45),
+                      ElsaTrackDay(label: 'M'),
+                      ElsaTrackDay(label: 'X', missed: 90),
+                      ElsaTrackDay(label: 'J', planned: 60, highlighted: true),
+                      ElsaTrackDay(label: 'V', planned: 40),
+                      ElsaTrackDay(label: 'S'),
+                      ElsaTrackDay(label: 'D', planned: 120),
+                    ],
+                  ),
+                  const SizedBox(height: ElsaSpace.space4),
+                  ElsaLineChart(
+                    semanticLabel: 'Gestión del rendimiento: 15 días.',
+                    zeroLine: true,
+                    firstLabel: '26 nov',
+                    lastLabel: '10 dic',
+                    series: [
+                      ElsaLineSeries(
+                        label: 'Fitness',
+                        values: const [52, 53, 53, 54, 55, 55, 56],
+                        color: context.elsaColors.statusInfoFg,
+                      ),
+                      ElsaLineSeries(
+                        label: 'Fatiga',
+                        values: const [48, 55, 60, 52, 58, 62, 57],
+                        color: context.elsaColors.dataHeartRate,
+                      ),
+                      ElsaLineSeries(
+                        label: 'Forma',
+                        values: const [4, -2, -7, 2, -3, -7, -1],
+                        color: context.elsaColors.dataPrimary,
+                      ),
+                      ElsaLineSeries(
+                        label: 'ACWR',
+                        values: const [0.5, 0.6, 0.7, 0.62, 0.66, 0.7, 0.59],
+                        color: context.elsaColors.dataPower,
+                        secondary: true,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: ElsaSpace.space4),
+                  Builder(
+                    builder: (anchor) => ElsaButton(
+                      label: 'Aviso de la gráfica',
+                      variant: ElsaButtonVariant.outlineBrand,
+                      onPressed: () => showElsaChartNotice(
+                        context: context,
+                        anchor: anchor,
+                        title: 'Zonas Coggan 7',
+                        message: 'Sin datos suficientes para este periodo',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: ElsaSpace.space3),
+                  const ElsaChartNotice(
+                    title: 'Zonas Coggan 7',
+                    message: 'Sin datos suficientes para este periodo',
                   ),
                 ],
               ),

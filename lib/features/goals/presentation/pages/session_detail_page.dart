@@ -66,6 +66,8 @@ class _SessionView extends StatelessWidget {
               ? () => bloc.add(const SessionUndoPressed())
               : null,
         );
+      case SessionNotice.skipped:
+        showElsaToast(context, message: s.sessionSkippedNotice);
       case SessionNotice.undone:
         showElsaToast(context, message: s.sessionUndone);
       case SessionNotice.moved:
@@ -129,6 +131,31 @@ class _SessionView extends StatelessWidget {
           expand: true,
           loading: state.action == SessionAction.sending,
           onPressed: busy ? null : () => bloc.add(const SessionSendPressed()),
+        ),
+        // Propuestos: completar u omitir desde aquí (Penpot no lo muestra).
+        Row(
+          children: [
+            Expanded(
+              child: ElsaButton(
+                label: s.markDone,
+                variant: ElsaButtonVariant.text,
+                loading: state.action == SessionAction.marking,
+                onPressed: busy
+                    ? null
+                    : () => bloc.add(const SessionMarkDonePressed()),
+              ),
+            ),
+            Expanded(
+              child: ElsaButton(
+                label: s.skipSession,
+                variant: ElsaButtonVariant.text,
+                loading: state.action == SessionAction.skipping,
+                onPressed: busy
+                    ? null
+                    : () => bloc.add(const SessionSkipPressed()),
+              ),
+            ),
+          ],
         ),
       ],
       SessionStatus.done => [

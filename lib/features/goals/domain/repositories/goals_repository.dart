@@ -51,8 +51,21 @@ abstract interface class GoalsRepository {
   /// Cambia la fecha de la carrera y recalcula el plan.
   Future<Result<RacePlan>> changeRaceDate(String goalId, DateTime date);
 
-  /// Sesiones de esta semana, en orden.
+  /// Sesiones de esta semana (de lunes a domingo), en orden.
   Future<Result<List<PlannedSession>>> getWeekSessions();
+
+  /// Sesiones con fecha en [[from], [to]), en orden.
+  Future<Result<List<PlannedSession>>> getSessionsBetween(
+    DateTime from,
+    DateTime to,
+  );
+
+  /// Omite la sesión (queda saltada). Propuesto: no está en Penpot.
+  Future<Result<PlannedSession>> skipSession(String id);
+
+  /// Cada sesión que cambia (hecha, deshecha, omitida o movida), para que
+  /// Hoy, Semana e Inicio se actualicen sin recargar.
+  Stream<PlannedSession> get sessionChanges;
 
   Future<Result<PlannedSession>> getSession(String id);
 

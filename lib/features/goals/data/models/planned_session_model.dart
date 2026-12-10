@@ -40,6 +40,8 @@ class PlannedSessionModel {
     this.previousStatus,
     this.doneAt,
     this.skipReason,
+    this.name,
+    this.distanceKm,
   });
 
   factory PlannedSessionModel.fromJson(Map<String, dynamic> json) =>
@@ -58,6 +60,8 @@ class PlannedSessionModel {
   final SessionStatus? previousStatus;
   final DateTime? doneAt;
   final String? skipReason;
+  final String? name;
+  final double? distanceKm;
 
   Map<String, dynamic> toJson() => _$PlannedSessionModelToJson(this);
 
@@ -66,6 +70,7 @@ class PlannedSessionModel {
     SessionStatus? status,
     SessionStatus? Function()? previousStatus,
     DateTime? Function()? doneAt,
+    String? Function()? skipReason,
   }) => PlannedSessionModel(
     id: id,
     sport: sport,
@@ -79,7 +84,9 @@ class PlannedSessionModel {
         ? previousStatus()
         : this.previousStatus,
     doneAt: doneAt != null ? doneAt() : this.doneAt,
-    skipReason: skipReason,
+    skipReason: skipReason != null ? skipReason() : this.skipReason,
+    name: name,
+    distanceKm: distanceKm,
   );
 
   PlannedSession toEntity() => PlannedSession(
@@ -93,5 +100,7 @@ class PlannedSessionModel {
     status: status,
     doneAt: doneAt,
     skipReason: skipReason,
+    name: name,
+    distanceKm: distanceKm,
   );
 }

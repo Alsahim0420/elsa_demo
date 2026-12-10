@@ -21,6 +21,11 @@ final class SessionMarkDonePressed extends SessionDetailEvent {
   const SessionMarkDonePressed();
 }
 
+/// «Omitir sesión» (propuesto).
+final class SessionSkipPressed extends SessionDetailEvent {
+  const SessionSkipPressed();
+}
+
 /// «Deshacer · 72h».
 final class SessionUndoPressed extends SessionDetailEvent {
   const SessionUndoPressed();
