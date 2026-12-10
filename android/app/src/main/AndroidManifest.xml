@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Cognito (Hosted UI y tokens) y fuentes: en release hace falta explícito. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="app_elsa_360"
         android:name="${applicationName}"
@@ -30,6 +32,19 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Recibe el callback de la Hosted UI de Cognito: elsa360://elsa360.com/grant
+             (COGNITO_REDIRECT_URI en .env.*). -->
+        <activity
+            android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
+            android:exported="true"
+            android:taskAffinity="">
+            <intent-filter android:label="flutter_web_auth_2">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="elsa360" />
+            </intent-filter>
+        </activity>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

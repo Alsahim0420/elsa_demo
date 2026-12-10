@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Ambientes: los .env reales no se versionan
+.env*
+!.env.example

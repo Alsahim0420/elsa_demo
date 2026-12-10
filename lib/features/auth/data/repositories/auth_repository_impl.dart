@@ -71,7 +71,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<AuthSession>> restoreSession() async {
-    final result = await _session$(_remote.currentSession);
+    final result = await _session$(
+      () async =>
+          await _social.restoreSession() ?? await _remote.currentSession(),
+    );
     // Si no se pudo restaurar, se trata como sin sesión.
     if (result is Err<AuthSession>) {
       _publish(const AuthSession.unauthenticated());
@@ -87,10 +90,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<AuthSession>> signInWithProvider(SocialProvider provider) =>
-      _session$(() async {
-        final credential = await _social.authenticate(provider);
-        return _remote.signInWithSocial(credential);
-      });
+      _session$(() => _social.signIn(provider));
 
   @override
   Future<Result<AuthSession>> signUp({
@@ -146,6 +146,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> signOut() => _guard(() async {
+    await _social.signOut();
     await _remote.signOut();
     _publish(const AuthSession.unauthenticated());
   });

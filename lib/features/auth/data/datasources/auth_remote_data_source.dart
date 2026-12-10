@@ -1,14 +1,12 @@
 import '../models/auth_session_model.dart';
 import '../models/referral_model.dart';
-import '../models/social_credential_model.dart';
 
-/// API de acceso. Lanza `AuthException` cuando algo falla.
+/// API de acceso con correo (Google y Apple van por `SocialAuthDataSource`).
+/// Lanza `AuthException` cuando algo falla.
 abstract interface class AuthRemoteDataSource {
   Future<AuthSessionModel> currentSession();
 
   Future<AuthSessionModel> signInWithEmail(String email, String password);
-
-  Future<AuthSessionModel> signInWithSocial(SocialCredentialModel credential);
 
   Future<AuthSessionModel> signUp({
     required String name,

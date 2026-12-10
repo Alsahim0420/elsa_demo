@@ -2,7 +2,6 @@ import 'auth_exception.dart';
 import 'auth_remote_data_source.dart';
 import '../models/auth_session_model.dart';
 import '../models/referral_model.dart';
-import '../models/social_credential_model.dart';
 
 /// API simulada: responde con el mismo JSON que dará el backend y permite
 /// forzar cada estado del diseño con datos de prueba.
@@ -103,21 +102,6 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
       throw const AuthException(AuthException.invalidCredentials);
     }
     return _set({'status': 'authenticated', 'user': _userJson(e)});
-  }
-
-  @override
-  Future<AuthSessionModel> signInWithSocial(
-    SocialCredentialModel credential,
-  ) async {
-    await _delay();
-    return _set({
-      'status': 'authenticated',
-      'user': {
-        'id': 'u-${credential.provider.name}',
-        'email': 'laura.gomez@ejemplo.co',
-        'name': 'Laura Gómez',
-      },
-    });
   }
 
   @override
