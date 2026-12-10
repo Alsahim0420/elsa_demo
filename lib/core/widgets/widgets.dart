@@ -1,0 +1,25 @@
+/// Componentes base de ELSA 360 (biblioteca «Componentes/…» de Penpot).
+/// En Flutter llevan el prefijo Elsa: ElsaButton, ElsaTextField…
+library;
+
+export 'elsa_avatar.dart';
+export 'elsa_badge.dart';
+export 'elsa_button.dart';
+export 'elsa_card.dart';
+export 'elsa_chart.dart';
+export 'elsa_chat.dart';
+export 'elsa_checkbox.dart';
+export 'elsa_chip.dart';
+export 'elsa_dialog.dart';
+export 'elsa_icons.dart';
+export 'elsa_list.dart';
+export 'elsa_logo.dart';
+export 'elsa_metric.dart';
+export 'elsa_navigation.dart';
+export 'elsa_notice.dart';
+export 'elsa_pressable.dart';
+export 'elsa_progress.dart';
+export 'elsa_segmented.dart';
+export 'elsa_states.dart';
+export 'elsa_switch.dart';
+export 'elsa_text_field.dart';

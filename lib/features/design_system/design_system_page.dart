@@ -1,0 +1,640 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/theme.dart';
+import '../../core/widgets/widgets.dart';
+
+/// Galería del sistema de diseño: todos los componentes de Penpot en
+/// funcionamiento, para revisarlos en ambos temas.
+class DesignSystemPage extends StatefulWidget {
+  const DesignSystemPage({super.key, required this.onToggleTheme});
+
+  final VoidCallback onToggleTheme;
+
+  @override
+  State<DesignSystemPage> createState() => _DesignSystemPageState();
+}
+
+class _DesignSystemPageState extends State<DesignSystemPage> {
+  int _tab = 0;
+  bool _terms = false;
+  bool _garmin = true;
+  bool _wahoo = false;
+  String _chip = 'Ruta';
+  String _period = 'semana';
+  int _plan = 1;
+  int _page = 0;
+  bool _option = true;
+  bool _gettingStarted = true;
+
+  static const _destinations = [
+    ElsaNavDestination(label: 'Inicio', icon: ElsaIcons.house),
+    ElsaNavDestination(label: 'Entreno', icon: ElsaIcons.personSimpleBike),
+    ElsaNavDestination(label: 'Coach', icon: ElsaIcons.chatCircleDots),
+    ElsaNavDestination(label: 'Comunidad', icon: ElsaIcons.usersThree),
+    ElsaNavDestination(label: 'Perfil', iconBuilder: _profileIcon),
+  ];
+
+  void _update(VoidCallback fn) => setState(fn);
+
+  static Widget _profileIcon(BuildContext context, bool selected) =>
+      const ElsaAvatar(name: 'Ana');
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= ElsaBreakpoint.lg;
+    final content = _Gallery(state: this);
+
+    if (wide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            ElsaSideNav(
+              destinations: _destinations,
+              selectedIndex: _tab,
+              onSelected: (i) => setState(() => _tab = i),
+            ),
+            Expanded(
+              child: Column(
+                children: [
+                  ElsaAppBar(
+                    trailing: ElsaThemeToggle(onPressed: widget.onToggleTheme),
+                  ),
+                  Expanded(child: content),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: ElsaAppBar(
+        trailing: ElsaThemeToggle(onPressed: widget.onToggleTheme),
+      ),
+      body: content,
+      bottomNavigationBar: ElsaBottomNav(
+        destinations: _destinations,
+        selectedIndex: _tab,
+        onSelected: (i) => setState(() => _tab = i),
+      ),
+    );
+  }
+}
+
+class _Gallery extends StatelessWidget {
+  const _Gallery({required this.state});
+
+  final _DesignSystemPageState state;
+
+  void _set(VoidCallback fn) => state._update(fn);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.elsaText;
+    final s = state;
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(vertical: ElsaSpace.space6),
+      children: [
+        _Section(
+          title: 'Tipografía',
+          children: [
+            Text('ELSA 360'.toUpperCase(), style: t.displayLg),
+            Text('Título de pantalla'.toUpperCase(), style: t.titleScreen),
+            Text('Título de sección', style: t.titleSection),
+            Text('Título de elemento', style: t.titleMd),
+            Text('Texto pequeño para el cuerpo.', style: t.bodySm),
+            Text('Etiqueta en mayúsculas'.toUpperCase(), style: t.labelCaps),
+          ],
+        ),
+        _Section(
+          title: 'Botón',
+          children: [
+            ElsaButton(label: 'Continuar', onPressed: () {}, expand: true),
+            Wrap(
+              spacing: ElsaSpace.space2,
+              runSpacing: ElsaSpace.space2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ElsaButton(
+                  label: 'Continuar',
+                  onPressed: () {},
+                  variant: ElsaButtonVariant.primaryMd,
+                ),
+                ElsaButton(
+                  label: 'Continuar',
+                  onPressed: () {},
+                  variant: ElsaButtonVariant.primarySm,
+                ),
+                ElsaButton(
+                  label: 'Continuar',
+                  onPressed: () {},
+                  variant: ElsaButtonVariant.secondary,
+                ),
+                ElsaButton(
+                  label: 'Continuar',
+                  onPressed: () {},
+                  variant: ElsaButtonVariant.outlineBrand,
+                ),
+                ElsaButton(
+                  label: 'Continuar',
+                  onPressed: () {},
+                  variant: ElsaButtonVariant.outlineNeutral,
+                ),
+                ElsaButton(
+                  label: 'Continuar',
+                  onPressed: () {},
+                  variant: ElsaButtonVariant.outlineNeutralMd,
+                ),
+                ElsaButton(
+                  label: 'Continuar',
+                  onPressed: () {},
+                  variant: ElsaButtonVariant.text,
+                ),
+                ElsaIconCircleButton(
+                  icon: ElsaIcons.plus,
+                  onPressed: () {},
+                  semanticLabel: 'Añadir',
+                ),
+                ElsaLinkArrow(label: 'Ver plan', onPressed: () {}),
+                ElsaIconButton(
+                  icon: ElsaIcons.bell,
+                  onPressed: () {},
+                  semanticLabel: 'Notificaciones',
+                ),
+              ],
+            ),
+            const ElsaButton(
+              label: 'Deshabilitado',
+              onPressed: null,
+              expand: true,
+            ),
+            ElsaButton(
+              label: 'Guardando',
+              onPressed: () {},
+              loading: true,
+              expand: true,
+            ),
+            ElsaProviderButton(
+              provider: ElsaBrandMark.google,
+              onPressed: () {},
+            ),
+            ElsaProviderButton(provider: ElsaBrandMark.apple, onPressed: () {}),
+          ],
+        ),
+        _Section(
+          title: 'Campo de texto',
+          children: [
+            const ElsaTextField(label: 'Correo', placeholder: 'tu@correo.com'),
+            const ElsaTextField(
+              label: 'Correo',
+              placeholder: 'tu@correo.com',
+              errorText: 'Revisa el correo: falta el dominio.',
+            ),
+            const ElsaTextField.password(),
+            const ElsaTextField.search(placeholder: 'Buscar retos'),
+            const ElsaTextField(
+              label: 'Correo',
+              placeholder: 'tu@correo.com',
+              enabled: false,
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Checkbox · Switch · Chip · Badge · Segmented',
+          children: [
+            ElsaCheckbox(
+              value: s._terms,
+              label: 'Acepto los términos',
+              onChanged: (v) => _set(() => s._terms = v),
+            ),
+            const ElsaCheckbox(
+              value: false,
+              label: 'Acepto los términos',
+              hasError: true,
+              onChanged: null,
+            ),
+            ElsaSwitch(
+              label: 'Garmin',
+              value: s._garmin,
+              onChanged: (v) => _set(() => s._garmin = v),
+            ),
+            Wrap(
+              spacing: ElsaSpace.space2,
+              children: [
+                for (final c in ['Ruta', 'Rodillo', 'MTB'])
+                  ElsaChip(
+                    label: c,
+                    selected: s._chip == c,
+                    onSelected: (_) => _set(() => s._chip = c),
+                  ),
+              ],
+            ),
+            const Wrap(
+              spacing: ElsaSpace.space2,
+              runSpacing: ElsaSpace.space2,
+              children: [
+                ElsaBadge(label: 'Óptimo', status: ElsaStatus.success),
+                ElsaBadge(label: 'Atención', status: ElsaStatus.warning),
+                ElsaBadge(label: 'Exceso', status: ElsaStatus.danger),
+                ElsaBadge(label: 'Info', status: ElsaStatus.info),
+              ],
+            ),
+            ElsaSegmented<String>(
+              semanticLabel: 'Periodo',
+              options: const {'semana': 'Semana', 'mes': 'Mes', 'anio': 'Año'},
+              selected: s._period,
+              onChanged: (v) => _set(() => s._period = v),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Cards',
+          children: [
+            ElsaInfoCard(
+              title: 'Conecta tu Garmin',
+              body: 'Sincroniza tus salidas automáticamente.',
+              actionLabel: 'Conectar',
+              onAction: () {},
+            ),
+            ElsaCtaCard(
+              title: 'Pásate a ELSA Pro',
+              body: 'Planes ilimitados y coach sin límite.',
+              actionLabel: 'Quiero ser Pro',
+              onAction: () {},
+            ),
+            ElsaSelectableCard(
+              title: 'Título de la opción',
+              body: 'Texto de la opción.',
+              selected: s._option,
+              onTap: () => _set(() => s._option = !s._option),
+            ),
+            const ElsaComparisonCard(
+              title: 'Planes de entreno',
+              items: [
+                ElsaBenefit(
+                  title: 'Free',
+                  description: 'Un plan a la vez.',
+                  included: false,
+                ),
+                ElsaBenefit(
+                  title: 'ELSA Pro',
+                  description: 'Planes ilimitados.',
+                ),
+              ],
+            ),
+            ElsaGettingStartedCard(
+              expanded: s._gettingStarted,
+              onToggleExpanded: () =>
+                  _set(() => s._gettingStarted = !s._gettingStarted),
+              onHide: () {},
+              steps: [
+                ElsaGettingStartedStep(
+                  label: 'Completa tus datos',
+                  done: true,
+                  onTap: () {},
+                ),
+                ElsaGettingStartedStep(
+                  label: 'Sincroniza tus dispositivos',
+                  onTap: () {},
+                ),
+                ElsaGettingStartedStep(
+                  label: 'Define tus objetivos de temporada',
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Listas',
+          children: [
+            ElsaListGroup(
+              title: 'Datos del perfil',
+              rows: [
+                ElsaListRow(label: 'Peso', value: '68 kg', onTap: () {}),
+                ElsaListRow(label: 'FTP', value: '245 W', onTap: () {}),
+                ElsaListRow(label: 'Altura', value: '1,74 m', onTap: () {}),
+              ],
+            ),
+            ElsaMediaListItem(
+              title: 'Gran Fondo Bogotá',
+              date: '7 dic 2026',
+              onTap: () {},
+            ),
+            ElsaMediaListItem(
+              title: 'Rodada larga',
+              date: '10 nov 2026',
+              metric: const ElsaMetric(label: 'Distancia', value: '40,5 km'),
+              onTap: () {},
+            ),
+            ElsaDeviceRow(
+              name: 'Garmin',
+              connected: s._garmin,
+              onChanged: (v) => _set(() => s._garmin = v),
+            ),
+            ElsaDeviceRow(
+              name: 'Wahoo',
+              connected: s._wahoo,
+              onChanged: (v) => _set(() => s._wahoo = v),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Avisos y métricas',
+          children: [
+            const ElsaNotice(
+              message: 'Plan sincronizado.',
+              kind: ElsaNoticeKind.success,
+            ),
+            const ElsaNotice(
+              message: 'Tu carga está alta esta semana.',
+              kind: ElsaNoticeKind.warning,
+            ),
+            const ElsaNotice(
+              message: 'No pudimos guardar el entreno.',
+              kind: ElsaNoticeKind.danger,
+            ),
+            const ElsaNotice(
+              message: 'Nueva versión disponible.',
+              kind: ElsaNoticeKind.info,
+            ),
+            const ElsaNotice(
+              message: 'Muy pronto: planes de nutrición.',
+              kind: ElsaNoticeKind.comingSoon,
+            ),
+            ElsaMetricGroup(
+              metrics: [
+                ElsaMetric(
+                  label: 'Distancia',
+                  value: '24,5 km',
+                  tone: ElsaMetricTone.brand,
+                  onInfo: () {},
+                ),
+                ElsaMetric(
+                  label: 'Carga',
+                  value: '80/100',
+                  tone: ElsaMetricTone.warning,
+                  onInfo: () {},
+                ),
+                ElsaMetric(
+                  label: 'FC máx',
+                  value: '188 ppm',
+                  tone: ElsaMetricTone.danger,
+                  onInfo: () {},
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                ElsaButton(
+                  label: 'Ver aviso emergente',
+                  variant: ElsaButtonVariant.outlineNeutralMd,
+                  onPressed: () =>
+                      showElsaToast(context, message: 'Entreno guardado.'),
+                ),
+                const SizedBox(width: ElsaSpace.space2),
+                ElsaButton(
+                  label: 'Ver modal',
+                  variant: ElsaButtonVariant.outlineNeutralMd,
+                  onPressed: () => showElsaDialog<void>(
+                    context: context,
+                    builder: (context) => ElsaDialog(
+                      title: '¿Guardar los cambios?',
+                      message:
+                          'Si sales ahora, perderás los ajustes de tu plan.',
+                      primaryLabel: 'Guardar',
+                      onPrimary: () => Navigator.pop(context),
+                      secondaryLabel: 'Descartar',
+                      onSecondary: () => Navigator.pop(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Datos y gráficas',
+          padded: false,
+          children: [
+            const ElsaWeekTracker(
+              total: '10 h',
+              days: [
+                ElsaWeekDay(label: 'Lun', value: '1h'),
+                ElsaWeekDay(label: 'Mar', value: '2h'),
+                ElsaWeekDay(label: 'Mié', value: '0'),
+                ElsaWeekDay(label: 'Jue', value: '1,5'),
+                ElsaWeekDay(label: 'Vie', value: '2'),
+                ElsaWeekDay(label: 'Sáb', value: '3h'),
+                ElsaWeekDay(label: 'Dom', value: '0'),
+              ],
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: ElsaSpace.space4),
+              child: ElsaChartCard(
+                title: 'Potencia por tramo',
+                values: [220, 300, 120, 340, 260, 80, 240, 310, 280],
+                maxValue: 400,
+                firstLabel: 'T1',
+                lastLabel: 'T9',
+                reference: 240,
+                referenceLabel: 'Prom. 240 W',
+                dropIndexes: {5},
+                unit: 'W',
+              ),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Chat',
+          children: [
+            const ElsaChatThread(
+              children: [
+                ElsaChatBubble(
+                  author: ElsaChatAuthor.coach,
+                  title: '¡Buen trabajo!',
+                  text: 'Hoy completaste 90 min en Z2. Mañana descansa y el jueves vamos por series.',
+                  time: '9:41',
+                ),
+                ElsaChatBubble(
+                  author: ElsaChatAuthor.user,
+                  text: '¿Puedo cambiar las series al viernes?',
+                  time: '9:42',
+                ),
+                ElsaTypingIndicator(),
+              ],
+            ),
+            ElsaTextField(
+              semanticLabel: 'Mensaje para tu coach',
+              placeholder: 'Escribe a tu coach…',
+              trailing: ElsaIconButton(
+                icon: ElsaIcons.paperPlaneTilt,
+                semanticLabel: 'Enviar',
+                onPressed: () {},
+              ),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Planes, pasos y progreso',
+          children: [
+            const ElsaStepper(
+              steps: [
+                ElsaStep(
+                  title: 'Crea tu cuenta',
+                  description: 'Correo y contraseña.',
+                  done: true,
+                ),
+                ElsaStep(
+                  title: 'Conecta tu dispositivo',
+                  description: 'Garmin, Wahoo o Strava.',
+                  done: true,
+                ),
+                ElsaStep(
+                  title: 'Recibe tu plan',
+                  description: 'Tu coach lo arma en minutos.',
+                ),
+              ],
+            ),
+            const ElsaNumberedSteps(
+              steps: ['Paso uno', 'Paso dos', 'Paso tres'],
+            ),
+            ElsaPlanSelector(
+              selectedIndex: s._plan,
+              onSelected: (i) => _set(() => s._plan = i),
+              options: const [
+                ElsaPlanOption(
+                  name: 'Mensual',
+                  price: r'$45.000',
+                  detail: r'$45.000/mes',
+                ),
+                ElsaPlanOption(
+                  name: 'Anual',
+                  price: r'$405.000',
+                  detail: r'$33.750/mes',
+                ),
+                ElsaPlanOption(
+                  name: 'Trimestral',
+                  price: r'$120.000',
+                  detail: r'$40.000/mes',
+                ),
+              ],
+            ),
+            const ElsaProgressBar(label: 'Objetivo semanal', value: 0.78),
+            GestureDetector(
+              onTap: () => _set(() => s._page = (s._page + 1) % 3),
+              child: ElsaPageIndicator(count: 3, index: s._page),
+            ),
+            const ElsaDivider(label: 'O'),
+            const ElsaBenefitList(
+              items: [
+                ElsaBenefit(
+                  title: 'Planes sin límite',
+                  description: 'Ajustados cada semana a tu progreso.',
+                ),
+                ElsaBenefit(
+                  title: 'Coach 24/7',
+                  description: 'Pregunta lo que quieras, cuando quieras.',
+                ),
+              ],
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Avatar y esqueleto',
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                const ElsaAvatar(name: 'Ana'),
+                const SizedBox(width: ElsaSpace.space6),
+                ElsaAvatar(name: 'Ana', size: 84, onEdit: () {}),
+                const SizedBox(width: ElsaSpace.space6),
+                const ElsaAvatarStack(
+                  names: [
+                    'Ana',
+                    'Beto',
+                    'Caro',
+                    'Dani',
+                    'Eva',
+                    'Fer',
+                    'Gabi',
+                    'Hugo',
+                  ],
+                ),
+              ],
+            ),
+            const ElsaSkeletonListItem(),
+          ],
+        ),
+        _Section(
+          title: 'Estados de pantalla',
+          padded: false,
+          children: [
+            const ElsaScreenState(
+              kind: ElsaScreenStateKind.empty,
+              title: 'Aún no hay actividades',
+              message: 'Conecta tu reloj o tu app de entrenamiento para verlas aquí.',
+            ),
+            ElsaScreenState(
+              kind: ElsaScreenStateKind.offline,
+              title: 'Sin conexión',
+              message: 'Revisa tu conexión e inténtalo de nuevo.',
+              actionLabel: 'Reintentar',
+              onAction: () {},
+            ),
+            const Center(child: ElsaLoadingElsa()),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.title,
+    required this.children,
+    this.padded = true,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final bool padded;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.elsaColors;
+    final pad = padded ? ElsaSpace.space4 : 0.0;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ElsaSpace.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ElsaSpace.space4),
+            child: Semantics(
+              header: true,
+              child: Text(
+                title.toUpperCase(),
+                style: context.elsaText.labelCaps.copyWith(
+                  color: c.textSecondary,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: ElsaSpace.space3),
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(height: ElsaSpace.space3),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: pad),
+              child: children[i],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
