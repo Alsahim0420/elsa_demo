@@ -19,7 +19,8 @@ abstract interface class LiveTrackingRemoteDataSource {
 
 /// Servidor simulado (ACT-007/008):
 ///
-/// - Contacto «Marta Gómez · 300 123 4567» y estatura 1,74 m.
+/// - Contacto «Marta Gómez · 300 123 4567» y estatura 1,74 m (solo sin
+///   perfil: en la app salen del perfil, ver `TrackingRepositoryImpl`).
 /// - [activeElsewhere]: hay un seguimiento abierto en otro lado (modal «Ya
 ///   tienes un seguimiento activo»).
 /// - [failingPhones]: números sin WhatsApp (envío fallido).

@@ -20,7 +20,7 @@ abstract interface class OnboardingRepository {
   /// retomar tras cerrar la app), si no, lo del servidor. Cada carga cuenta
   /// como una apertura de la app: las páginas de primeros pasos vuelven a
   /// estar pendientes si queda algún paso.
-  Future<Result<OnboardingProgress>> load(String userId);
+  Future<Result<OnboardingProgress>> load(String userId, {String name = ''});
 
   /// Olvida el progreso en memoria (al salir).
   void clear();
@@ -41,6 +41,7 @@ abstract interface class OnboardingRepository {
   /// Abre los ajustes del sistema para dar el permiso negado.
   Future<void> openPermissionSettings();
 
+  /// Los guarda en el perfil (fuente única) y los refleja en el progreso.
   Future<Result<OnboardingProgress>> saveBasicProfile(BasicProfile profile);
 
   Future<Result<List<TrainingGoal>>> listGoals(

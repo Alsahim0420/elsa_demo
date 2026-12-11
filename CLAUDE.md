@@ -83,7 +83,19 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   actividades, y Health Connect. Las integraciones del onboarding son otra
   fuente de verdad (falta unificar). Paquetes y permisos por decidir con
   Pablo: `health`, ubicación en segundo plano (`geolocator`), abrir Ajustes
-  (`app_settings`); WhatsApp lo envía el backend.
+  (`app_settings`); WhatsApp lo envía el backend. «Dispositivos» está ahora
+  en Editar perfil · Cuenta.
+
+- Perfil (`features/profile/`, solo móvil): es la fuente única de los datos
+  de la persona (onboarding, objetivos, Entreno, Inicio y seguimiento lo
+  leen de ahí). Falta que diseño valide lo propuesto: zonas de FC (Coggan
+  sobre el umbral de FC), editar el final de cada zona, «Restablecer
+  estimadas», el grupo «Cuenta» de Editar perfil, la fila «Nutrición», el
+  campo «Nivel», «Recordatorios de entreno», `ElsaSelectField`, el diálogo
+  «¿Salir sin guardar?» y el color de la zona 6. Cambiar la foto dice «Muy
+  pronto»: falta decidir con Pablo el paquete de cámara o galería.
+  Términos y Privacidad: falta la URL. Mis QRs, Ver todo, Deporte principal
+  y Zona de privacidad del mapa dicen «Muy pronto».
 
 ## Entorno
 

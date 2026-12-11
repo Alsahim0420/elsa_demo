@@ -35,4 +35,15 @@ abstract interface class AuthRemoteDataSource {
   Future<AuthSessionModel> reactivateAccount();
 
   Future<void> signOut();
+
+  /// Desactiva la cuenta de [userId]: queda desactivada y se puede
+  /// reactivar hasta la fecha que devuelve la sesión.
+  Future<AuthSessionModel> deactivateAccount(
+    String userId,
+    String email,
+    String name,
+  );
+
+  /// Elimina la cuenta de [userId] y cierra la sesión.
+  Future<void> deleteAccount(String userId);
 }

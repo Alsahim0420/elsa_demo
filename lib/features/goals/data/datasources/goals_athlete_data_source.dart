@@ -1,7 +1,8 @@
 import '../../../onboarding/domain/usecases/watch_onboarding.dart';
+import '../../../profile/domain/usecases/watch_profile.dart';
 
-/// Lo que objetivos necesita de los datos de la persona: su peso y el plan
-/// con que entrena (los guarda el onboarding).
+/// Lo que objetivos necesita de los datos de la persona: su peso (del
+/// perfil) y el plan con que entrena (del onboarding).
 abstract interface class GoalsAthleteDataSource {
   double? get weightKg;
 
@@ -9,13 +10,14 @@ abstract interface class GoalsAthleteDataSource {
   String? get currentPlanName;
 }
 
-/// Lee el progreso del onboarding.
+/// Lee el perfil y el progreso del onboarding.
 class OnboardingAthleteDataSource implements GoalsAthleteDataSource {
-  const OnboardingAthleteDataSource(this._watchOnboarding);
+  const OnboardingAthleteDataSource(this._watchOnboarding, this._watchProfile);
   final WatchOnboarding _watchOnboarding;
+  final WatchProfile _watchProfile;
 
   @override
-  double? get weightKg => _watchOnboarding.current?.basicProfile.weightKg;
+  double? get weightKg => _watchProfile.current?.body.weightKg;
 
   @override
   String? get currentPlanName {

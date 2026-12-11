@@ -54,6 +54,7 @@ class ElsaColors extends ThemeExtension<ElsaColors> {
     required this.dataZone3,
     required this.dataZone4,
     required this.dataZone5,
+    required this.dataZone6,
     required this.dataAxis,
     required this.dataGrid,
     required this.dataBg,
@@ -188,6 +189,10 @@ class ElsaColors extends ThemeExtension<ElsaColors> {
   /// `color.data.zone.5`
   final Color dataZone5;
 
+  /// Zona 6 de potencia (capacidad anaeróbica). Propuesto: Penpot solo
+  /// define cinco colores de zona; es un tono más intenso de la zona 5.
+  final Color dataZone6;
+
   /// `color.data.axis`
   final Color dataAxis;
 
@@ -250,6 +255,7 @@ class ElsaColors extends ThemeExtension<ElsaColors> {
     dataZone3: Color(0xFFF9E79F),
     dataZone4: Color(0xFFEB984E),
     dataZone5: Color(0xFFEC7063),
+    dataZone6: Color(0xFFC0392B), // propuesto
     dataAxis: Color(0xFF9AA293),
     dataGrid: Color(0xFF292D25),
     dataBg: Color(0xFF030700),
@@ -302,6 +308,7 @@ class ElsaColors extends ThemeExtension<ElsaColors> {
     dataZone3: Color(0xFF9C8B45),
     dataZone4: Color(0xFFC87729),
     dataZone5: Color(0xFFE06559),
+    dataZone6: Color(0xFFB03A2E), // propuesto
     dataAxis: Color(0xFF5F645B),
     dataGrid: Color(0xFFDCDFD9),
     dataBg: Color(0xFFF4F6F2),
@@ -326,13 +333,14 @@ class ElsaColors extends ThemeExtension<ElsaColors> {
     ElsaStatus.info => statusInfoBg,
   };
 
-  /// Zonas de entrenamiento 1–5 (`color.data.zone.*`).
+  /// Zonas de entrenamiento 1–6 (`color.data.zone.*`; la 6 es propuesta).
   List<Color> get dataZones => [
     dataZone1,
     dataZone2,
     dataZone3,
     dataZone4,
     dataZone5,
+    dataZone6,
   ];
 
   @override
@@ -379,6 +387,7 @@ class ElsaColors extends ThemeExtension<ElsaColors> {
     Color? dataZone3,
     Color? dataZone4,
     Color? dataZone5,
+    Color? dataZone6,
     Color? dataAxis,
     Color? dataGrid,
     Color? dataBg,
@@ -429,6 +438,7 @@ class ElsaColors extends ThemeExtension<ElsaColors> {
       dataZone3: dataZone3 ?? this.dataZone3,
       dataZone4: dataZone4 ?? this.dataZone4,
       dataZone5: dataZone5 ?? this.dataZone5,
+      dataZone6: dataZone6 ?? this.dataZone6,
       dataAxis: dataAxis ?? this.dataAxis,
       dataGrid: dataGrid ?? this.dataGrid,
       dataBg: dataBg ?? this.dataBg,
@@ -488,6 +498,7 @@ class ElsaColors extends ThemeExtension<ElsaColors> {
       dataZone3: Color.lerp(dataZone3, other.dataZone3, t)!,
       dataZone4: Color.lerp(dataZone4, other.dataZone4, t)!,
       dataZone5: Color.lerp(dataZone5, other.dataZone5, t)!,
+      dataZone6: Color.lerp(dataZone6, other.dataZone6, t)!,
       dataAxis: Color.lerp(dataAxis, other.dataAxis, t)!,
       dataGrid: Color.lerp(dataGrid, other.dataGrid, t)!,
       dataBg: Color.lerp(dataBg, other.dataBg, t)!,

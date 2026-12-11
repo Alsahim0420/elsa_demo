@@ -31,6 +31,7 @@ class _DesignSystemPageState extends State<DesignSystemPage> {
   int _weekOffset = 0;
   double? _weight;
   DateTime? _birth;
+  String? _document = 'Cédula de ciudadanía';
   final _startTime = TextEditingController();
 
   @override
@@ -978,6 +979,58 @@ class _Gallery extends StatelessWidget {
               onAction: () {},
               secondaryLabel: 'VOLVER AL PERFIL',
               onSecondary: () {},
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Perfil, datos y zonas (SD 11.18 y propuestos)',
+          children: [
+            // `Mis zonas (SD 11.18)`; la zona 6 usa el color propuesto.
+            const ElsaZoneList(
+              header: 'Umbral de referencia: FTP 240 W',
+              zones: [
+                ElsaZoneItem(
+                  name: 'Zona 1 · recuperación activa',
+                  range: 'Menos de 132 W',
+                ),
+                ElsaZoneItem(
+                  name: 'Zona 2 · resistencia aeróbica',
+                  range: '132 a 180 W',
+                ),
+                ElsaZoneItem(name: 'Zona 3 · tempo', range: '181 a 216 W'),
+                ElsaZoneItem(name: 'Zona 4 · umbral', range: '217 a 252 W'),
+                ElsaZoneItem(name: 'Zona 5 · VO2 máx', range: '253 a 288 W'),
+                ElsaZoneItem(
+                  name: 'Zona 6 · capacidad anaeróbica',
+                  range: 'Más de 288 W',
+                ),
+              ],
+            ),
+            // Propuesto: campo de selección con hoja de opciones.
+            ElsaSelectField<String>(
+              label: 'Tipo de documento',
+              options: const {
+                'Cédula de ciudadanía': 'Cédula de ciudadanía',
+                'Pasaporte': 'Pasaporte',
+              },
+              selected: s._document,
+              onChanged: (v) => _set(() => s._document = v),
+            ),
+            // Propuesto: confirmación al salir con cambios sin guardar.
+            ElsaButton(
+              label: 'Ver «¿Salir sin guardar?»',
+              variant: ElsaButtonVariant.outlineNeutral,
+              onPressed: () => showElsaDialog<void>(
+                context: context,
+                builder: (dialog) => ElsaDialog(
+                  title: '¿Salir sin guardar?',
+                  message: 'Perderás los cambios que hiciste.',
+                  primaryLabel: 'Salir sin guardar',
+                  onPrimary: () => Navigator.of(dialog).pop(),
+                  secondaryLabel: 'Seguir editando',
+                  onSecondary: () => Navigator.of(dialog).pop(),
+                ),
+              ),
             ),
           ],
         ),

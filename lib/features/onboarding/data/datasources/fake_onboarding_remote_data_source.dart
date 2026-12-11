@@ -13,8 +13,10 @@ import 'onboarding_remote_data_source.dart';
 ///
 /// Datos de prueba:
 /// - `u-laura` (laura.gomez@ejemplo.co): cuenta existente sin plan ni
-///   dispositivo y le faltan sexo y nivel; al entrar ve las páginas de
-///   primeros pasos.
+///   dispositivo; en su perfil le faltan sexo y nivel; al entrar ve las
+///   páginas de primeros pasos.
+/// - Los datos básicos ya no se guardan aquí: son del perfil
+///   (`FakeProfileRemoteDataSource`).
 /// - `u-terms` y `u-off` (cuentas existentes de los estados de acceso) ya
 ///   hicieron todos los pasos con pantalla: van directo a Inicio.
 /// - Cualquier otra cuenta es nueva: empieza en el asistente.
@@ -32,32 +34,20 @@ class FakeOnboardingRemoteDataSource implements OnboardingRemoteDataSource {
   Set<Integration> failingIntegrations;
 
   final Map<String, OnboardingProgressModel> _saved = {
-    'u-laura': OnboardingProgressModel(
+    'u-laura': const OnboardingProgressModel(
       entryCompleted: true,
       gettingStartedSeen: true,
-      basicProfile: BasicProfileModel(
-        birthDate: DateTime(1990, 3, 14),
-        weightKg: 62,
-        heightCm: 168,
-      ),
     ),
     'u-terms': _allDone,
     'u-off': _allDone,
   };
 
-  /// Plan creado, reloj conectado y datos básicos completos.
-  static final _allDone = OnboardingProgressModel(
+  /// Plan creado y reloj conectado (los datos básicos están en su perfil).
+  static const _allDone = OnboardingProgressModel(
     entryCompleted: true,
     gettingStartedSeen: true,
-    integrations: const {Integration.garmin: ConnectionStatus.connected},
-    basicProfile: BasicProfileModel(
-      birthDate: DateTime(1988, 7, 2),
-      sex: Sex.female,
-      weightKg: 58,
-      heightCm: 164,
-      level: SportLevel.intermediate,
-    ),
-    plan: const TrainingPlanSummaryModel(
+    integrations: {Integration.garmin: ConnectionStatus.connected},
+    plan: TrainingPlanSummaryModel(
       goalName: 'Mantener la forma',
       daysPerWeek: 4,
       weeklyHours: 6,

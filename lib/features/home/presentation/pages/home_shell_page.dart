@@ -6,8 +6,10 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
+import '../../../profile/presentation/bloc/profile/profile_bloc.dart';
+import '../../../profile/presentation/pages/profile_tab.dart';
+import '../../../profile/presentation/widgets/person_name.dart';
 import '../../../training/presentation/pages/training_tab.dart';
 import '../bloc/home/home_bloc.dart';
 import '../bloc/home_feed/home_feed_bloc.dart';
@@ -39,6 +41,9 @@ class HomeShellPage extends StatelessWidget {
       BlocProvider(
         create: (_) =>
             sl<GettingStartedBloc>()..add(const GettingStartedStarted()),
+      ),
+      BlocProvider(
+        create: (_) => sl<ProfileBloc>()..add(const ProfileStarted()),
       ),
     ],
     child: _HomeShell(
@@ -79,7 +84,7 @@ class _HomeShellState extends State<_HomeShell> {
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
-    final name = context.select((AuthBloc b) => b.state.user?.name ?? '');
+    final name = watchPersonName(context);
 
     return Scaffold(
       backgroundColor: context.elsaColors.bgCanvas,
@@ -99,7 +104,7 @@ class _HomeShellState extends State<_HomeShell> {
           ),
           const ComingSoonTab(),
           const ComingSoonTab(),
-          ProfilePlaceholderTab(onReopened: () => _open(HomeTab.home)),
+          ProfileTab(onReopened: () => _open(HomeTab.home)),
         ],
       ),
       bottomNavigationBar: ElsaBottomNav(

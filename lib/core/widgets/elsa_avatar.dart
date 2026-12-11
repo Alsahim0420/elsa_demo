@@ -14,7 +14,7 @@ class ElsaAvatar extends StatelessWidget {
     super.key,
     required this.name,
     this.image,
-    this.size = 24,
+    this.size = small,
     this.onEdit,
     this.borderColor,
   });
@@ -23,8 +23,11 @@ class ElsaAvatar extends StatelessWidget {
   final String name;
   final ImageProvider? image;
 
-  /// 24 o 84 en el sistema.
+  /// [small] (24) o [large] (84) en el sistema.
   final double size;
+
+  static const double small = 24;
+  static const double large = 84;
   final VoidCallback? onEdit;
 
   /// Borde de 2 (avatares apilados).

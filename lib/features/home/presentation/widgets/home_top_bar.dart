@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
+import '../../../profile/presentation/widgets/person_name.dart';
 import '../../../goals/presentation/widgets/premium_sheet.dart';
 import '../../domain/entities/home_header.dart';
 import '../bloc/home/home_bloc.dart';
@@ -104,7 +105,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final s = context.strings;
     final header = context.select((HomeBloc b) => b.state.header);
-    final name = context.select((AuthBloc b) => b.state.user?.name ?? '');
+    final name = watchPersonName(context);
 
     return ElsaAppTopBar(
       actions: [

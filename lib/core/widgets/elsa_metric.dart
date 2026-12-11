@@ -46,7 +46,8 @@ class ElsaMetric extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label, style: t.labelMedium),
+              // Textos largos o columnas estrechas: el label baja de línea.
+              Flexible(child: Text(label, style: t.labelMedium)),
               if (onInfo != null) ...[
                 const SizedBox(width: ElsaSpace.space1),
                 ElsaPressable(

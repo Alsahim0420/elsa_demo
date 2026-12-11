@@ -1,4 +1,5 @@
 import 'package:app_elsa_360/app/app.dart';
+import 'package:app_elsa_360/core/di/injection_container.dart';
 import 'package:app_elsa_360/core/l10n/app_strings.dart';
 import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
@@ -19,6 +20,8 @@ import 'package:app_elsa_360/features/onboarding/data/models/onboarding_progress
 import 'package:app_elsa_360/features/onboarding/data/models/training_plan_summary_model.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/basic_profile.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/integration.dart';
+import 'package:app_elsa_360/features/profile/domain/repositories/profile_repository.dart';
+import 'package:app_elsa_360/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -126,8 +129,10 @@ void main() {
     expect(find.byType(HomeShellPage), findsOneWidget);
   }
 
+  /// Mi Perfil → «Editar perfil» → Cuenta · «Dispositivos».
   Future<void> openDevices(WidgetTester tester) async {
     await tapText(tester, s.navProfile);
+    await tapText(tester, s.profileEdit);
     await tapText(tester, s.profileDevices);
     expect(find.byType(DevicesPage), findsOneWidget);
   }
@@ -161,6 +166,8 @@ void main() {
 
     // Entreno · Hoy se entera sin recargar.
     Navigator.of(tester.element(find.byType(DevicesPage))).pop();
+    await wait(tester);
+    Navigator.of(tester.element(find.byType(EditProfilePage))).pop();
     await wait(tester);
     await tapText(tester, s.navTraining);
     expect(find.text(s.todayPlanTitle), findsOneWidget);
@@ -240,7 +247,7 @@ void main() {
     await tapText(tester, s.oauthBackToProfile);
     expect(find.byType(HomeShellPage), findsOneWidget);
     expect(find.byType(DevicesPage), findsNothing);
-    expect(find.text(s.profileDevices), findsOneWidget);
+    expect(find.text(s.profileEdit), findsOneWidget);
   });
 
   testWidgets('Dispositivos en tema claro y teléfono pequeño, sin '
@@ -303,7 +310,9 @@ void main() {
     expect(find.text(s.trackingSharing), findsOneWidget);
     expect(find.text(s.trackingProfileData), findsOneWidget);
     expect(find.text('310 555 0101'), findsOneWidget);
-    expect(find.text('1,74 m'), findsOneWidget);
+    // La estatura sale del perfil (fuente única).
+    final heightCm = sl<ProfileRepository>().current!.body.heightCm!;
+    expect(find.text(s.trackingHeightValue(heightCm / 100)), findsOneWidget);
     expect(find.text(s.trackingSendFailed), findsOneWidget);
 
     await tapText(tester, s.trackingStop);

@@ -5,7 +5,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
+import '../../../profile/presentation/widgets/person_name.dart';
 import '../../../goals/presentation/pages/goal_gate_sheet.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
 import '../../../onboarding/presentation/widgets/getting_started_section.dart';
@@ -56,9 +56,7 @@ class HomeView extends StatelessWidget {
     final t = context.elsaText;
     final c = context.elsaColors;
     final state = context.watch<HomeBloc>().state;
-    final firstName = context.select(
-      (AuthBloc b) => b.state.user?.firstName ?? '',
-    );
+    final firstName = watchPersonName(context, firstOnly: true);
     final current = DateTime.now();
     final today = DateTime(current.year, current.month, current.day);
 

@@ -151,6 +151,30 @@ class AuthRepositoryImpl implements AuthRepository {
     _publish(const AuthSession.unauthenticated());
   });
 
+  static const _noUser = AuthException(AuthException.forbidden);
+
+  @override
+  Future<Result<AuthSession>> deactivateAccount() => _session$(() async {
+    final user = _session.user;
+    if (user == null) throw _noUser;
+    final session = await _remote.deactivateAccount(
+      user.id,
+      user.email,
+      user.name,
+    );
+    await _social.signOut();
+    return session;
+  });
+
+  @override
+  Future<Result<void>> deleteAccount() => _guard(() async {
+    final user = _session.user;
+    if (user == null) throw _noUser;
+    await _remote.deleteAccount(user.id);
+    await _social.signOut();
+    _publish(const AuthSession.unauthenticated());
+  });
+
   /// Para liberar el stream (tests).
   Future<void> dispose() => _controller.close();
 }

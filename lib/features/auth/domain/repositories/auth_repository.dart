@@ -57,4 +57,11 @@ abstract interface class AuthRepository {
   Future<Result<AuthSession>> reactivateAccount();
 
   Future<Result<void>> signOut();
+
+  /// Desactiva la cuenta: la sesión pasa a `deactivated` (se puede
+  /// reactivar hasta `reactivableUntil`).
+  Future<Result<AuthSession>> deactivateAccount();
+
+  /// Elimina la cuenta: la sesión pasa a `unauthenticated`.
+  Future<Result<void>> deleteAccount();
 }

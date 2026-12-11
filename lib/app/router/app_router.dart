@@ -22,6 +22,13 @@ import '../../features/live_tracking/presentation/pages/tracking_page.dart';
 import '../../features/onboarding/domain/entities/onboarding_progress.dart';
 import '../../features/onboarding/presentation/pages/device_connect_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../../features/profile/presentation/pages/availability_page.dart';
+import '../../features/profile/presentation/pages/edit_profile_page.dart';
+import '../../features/profile/presentation/pages/nutrition_page.dart';
+import '../../features/profile/presentation/pages/personal_data_page.dart';
+import '../../features/profile/presentation/pages/preferences_page.dart';
+import '../../features/profile/presentation/pages/privacy_page.dart';
+import '../../features/profile/presentation/pages/zones_page.dart';
 import 'app_redirect.dart';
 import 'app_routes.dart';
 
@@ -97,6 +104,16 @@ class AppRouter {
     ),
     AppRoutes.shareLocation => TrackingPage(onToggleTheme: onToggleTheme),
     AppRoutes.oauthReturn => DevicesPage(onToggleTheme: onToggleTheme),
+    AppRoutes.editProfile => EditProfilePage(onToggleTheme: onToggleTheme),
+    AppRoutes.personalData => PersonalDataPage(onToggleTheme: onToggleTheme),
+    AppRoutes.trainingZones => ZonesPage(
+      args: args is ZonesArgs ? args : const ZonesArgs(),
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.availability => AvailabilityPage(onToggleTheme: onToggleTheme),
+    AppRoutes.nutrition => NutritionPage(onToggleTheme: onToggleTheme),
+    AppRoutes.preferences => PreferencesPage(onToggleTheme: onToggleTheme),
+    AppRoutes.privacy => PrivacyPage(onToggleTheme: onToggleTheme),
     // Sin argumentos (p. ej. enlace roto): a Inicio.
     AppRoutes.goal ||
     AppRoutes.racePlanSetup ||

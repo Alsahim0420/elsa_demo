@@ -2,16 +2,20 @@ import '../../../../core/error/result.dart';
 import '../../domain/entities/performance.dart';
 import '../../domain/entities/recovery.dart';
 import '../../domain/entities/training_failure.dart';
+import '../../../profile/domain/entities/training_zones.dart';
 import '../../domain/entities/zones.dart';
 import '../../domain/repositories/training_repository.dart';
 import '../datasources/training_exception.dart';
 import '../datasources/training_remote_data_source.dart';
 import '../models/recovery_model.dart';
 
+/// Con [heartRateZones], los límites de «Zonas de esfuerzo» salen de las
+/// zonas de FC del perfil (fuente única).
 class TrainingRepositoryImpl implements TrainingRepository {
-  TrainingRepositoryImpl({required this._remote});
+  TrainingRepositoryImpl({required this._remote, this._heartRateZones});
 
   final TrainingRemoteDataSource _remote;
+  final List<ZoneRange>? Function()? _heartRateZones;
 
   Future<Result<T>> _run<T>(
     Future<T> Function() action, {
@@ -57,6 +61,9 @@ class TrainingRepositoryImpl implements TrainingRepository {
   );
 
   @override
-  Future<Result<WeekZones>> getWeekZones(DateTime weekStart) =>
-      _run(() async => (await _remote.fetchWeekZones(weekStart)).toEntity());
+  Future<Result<WeekZones>> getWeekZones(DateTime weekStart) => _run(() async {
+    final zones = (await _remote.fetchWeekZones(weekStart)).toEntity();
+    final bounds = _heartRateZones?.call();
+    return bounds == null ? zones : zones.withBounds(bounds);
+  });
 }

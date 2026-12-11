@@ -13,6 +13,8 @@ import 'package:app_elsa_360/features/integrations/data/datasources/provider_aut
 import 'package:app_elsa_360/features/live_tracking/data/datasources/live_tracking_remote_data_source.dart';
 import 'package:app_elsa_360/features/live_tracking/data/datasources/location_data_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_health_permission_service.dart';
+import 'package:app_elsa_360/features/profile/data/datasources/fake_profile_remote_data_source.dart';
+import 'package:app_elsa_360/features/profile/data/datasources/profile_photo_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:app_elsa_360/features/training/data/datasources/fake_training_remote_data_source.dart';
@@ -36,6 +38,8 @@ Future<void> initTestDependencies({
   FakeHealthDataSource? healthData,
   FakeLiveTrackingRemoteDataSource? trackingRemote,
   FakeLocationDataSource? locationData,
+  FakeProfileRemoteDataSource? profileRemote,
+  FakeProfilePhotoSource? profilePhotos,
 }) => initDependencies(
   authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
   socialAuth: FakeSocialAuthDataSource(
@@ -65,6 +69,10 @@ Future<void> initTestDependencies({
       trackingRemote ??
       FakeLiveTrackingRemoteDataSource(latency: Duration.zero),
   locationData: locationData ?? FakeLocationDataSource(),
+  profileRemote:
+      profileRemote ?? FakeProfileRemoteDataSource(latency: Duration.zero),
+  profilePhotos:
+      profilePhotos ?? FakeProfilePhotoSource(latency: Duration.zero),
 );
 
 /// Pantalla alta para que el formulario entero quepa sin desplazar.

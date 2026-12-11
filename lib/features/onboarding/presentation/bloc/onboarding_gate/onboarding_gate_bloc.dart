@@ -42,7 +42,9 @@ class OnboardingGateBloc
       return;
     }
     emit(OnboardingGateState(userId: e.userId));
-    final result = await _loadOnboarding(e.userId!);
+    final result = await _loadOnboarding(
+      OnboardingUser(e.userId!, name: e.name),
+    );
     // Si no se pudo cargar, no se bloquea la entrada: va a Inicio.
     if (result is Err<OnboardingProgress>) {
       emit(state.copyWith(stage: OnboardingStage.done));

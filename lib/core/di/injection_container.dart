@@ -32,6 +32,33 @@ import '../../features/auth/presentation/bloc/password_reset/password_reset_bloc
 import '../../features/auth/presentation/bloc/register/register_bloc.dart';
 import '../../features/auth/presentation/bloc/terms/terms_bloc.dart';
 import '../../features/auth/presentation/bloc/verify_account/verify_account_bloc.dart';
+import '../../features/auth/domain/usecases/deactivate_account.dart';
+import '../../features/auth/domain/usecases/delete_account.dart';
+import '../../features/profile/data/datasources/fake_profile_remote_data_source.dart';
+import '../../features/profile/data/datasources/profile_photo_source.dart';
+import '../../features/profile/data/datasources/profile_remote_data_source.dart';
+import '../../features/profile/data/repositories/profile_repository_impl.dart';
+import '../../features/profile/domain/entities/training_zones.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
+import '../../features/profile/domain/usecases/change_profile_photo.dart';
+import '../../features/profile/domain/usecases/get_profile.dart';
+import '../../features/profile/domain/usecases/get_profile_summary.dart';
+import '../../features/profile/domain/usecases/reset_zones.dart';
+import '../../features/profile/domain/usecases/save_zones.dart';
+import '../../features/profile/domain/usecases/update_availability.dart';
+import '../../features/profile/domain/usecases/update_body_metrics.dart';
+import '../../features/profile/domain/usecases/update_personal_data.dart';
+import '../../features/profile/domain/usecases/update_preferences.dart';
+import '../../features/profile/domain/usecases/update_privacy.dart';
+import '../../features/profile/domain/usecases/watch_profile.dart';
+import '../../features/profile/presentation/bloc/account/account_bloc.dart';
+import '../../features/profile/presentation/bloc/availability/availability_bloc.dart';
+import '../../features/profile/presentation/bloc/nutrition/nutrition_bloc.dart';
+import '../../features/profile/presentation/bloc/personal_data/personal_data_bloc.dart';
+import '../../features/profile/presentation/bloc/preferences/preferences_bloc.dart';
+import '../../features/profile/presentation/bloc/privacy/privacy_bloc.dart';
+import '../../features/profile/presentation/bloc/profile/profile_bloc.dart';
+import '../../features/profile/presentation/bloc/zones/zones_bloc.dart';
 import '../../features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import '../../features/goals/data/datasources/goals_athlete_data_source.dart';
 import '../../features/goals/data/datasources/goals_remote_data_source.dart';
@@ -178,6 +205,8 @@ Future<void> initDependencies({
   HomeRemoteDataSource? homeRemote,
   Duration homeSlowAfter = const Duration(seconds: 6),
   TrainingRemoteDataSource? trainingRemote,
+  ProfileRemoteDataSource? profileRemote,
+  ProfilePhotoSource? profilePhotos,
   IntegrationsRemoteDataSource? integrationsRemote,
   ProviderAuthDataSource? providerAuth,
   HealthDataSource? healthData,
@@ -268,6 +297,54 @@ Future<void> initDependencies({
     )
     ..registerFactory(() => TermsBloc(acceptTerms: sl()));
 
+  // ── Perfil · datos y dominio (lo usan onboarding, objetivos, Entreno,
+  // Inicio y seguimiento) ──────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<ProfileRemoteDataSource>(
+      () => profileRemote ?? FakeProfileRemoteDataSource(),
+    )
+    ..registerLazySingleton<ProfilePhotoSource>(
+      () => profilePhotos ?? FakeProfilePhotoSource(),
+    )
+    ..registerLazySingleton<ProfileRepository>(
+      () => ProfileRepositoryImpl(remote: sl(), photos: sl()),
+    )
+    ..registerLazySingleton(() => GetProfile(sl()))
+    ..registerLazySingleton(() => WatchProfile(sl()))
+    ..registerLazySingleton(() => GetProfileSummary(sl()))
+    ..registerLazySingleton(() => UpdatePersonalData(sl()))
+    ..registerLazySingleton(() => UpdateBodyMetrics(sl()))
+    ..registerLazySingleton(() => UpdateAvailability(sl()))
+    ..registerLazySingleton(() => UpdatePreferences(sl()))
+    ..registerLazySingleton(() => UpdatePrivacy(sl()))
+    ..registerLazySingleton(() => SaveZones(sl()))
+    ..registerLazySingleton(() => ResetZones(sl()))
+    ..registerLazySingleton(() => ChangeProfilePhoto(sl()))
+    ..registerLazySingleton(() => DeactivateAccount(sl()))
+    ..registerLazySingleton(() => DeleteAccount(sl()))
+    ..registerFactory(
+      () => ProfileBloc(
+        getProfile: sl(),
+        getSummary: sl(),
+        getConnections: sl(),
+        watchProfile: sl(),
+        watchConnections: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => PersonalDataBloc(getProfile: sl(), update: sl(), changePhoto: sl()),
+    )
+    ..registerFactory(
+      () => ZonesBloc(getProfile: sl(), saveZones: sl(), resetZones: sl()),
+    )
+    ..registerFactory(() => AvailabilityBloc(getProfile: sl(), update: sl()))
+    ..registerFactory(() => NutritionBloc(getProfile: sl(), update: sl()))
+    ..registerFactory(() => PreferencesBloc(getProfile: sl(), update: sl()))
+    ..registerFactory(() => PrivacyBloc(getProfile: sl(), update: sl()))
+    ..registerFactory(
+      () => AccountBloc(signOut: sl(), deactivate: sl(), delete: sl()),
+    );
+
   // ── Onboarding · datos ────────────────────────────────────────────────
   sl
     ..registerLazySingleton<OnboardingRemoteDataSource>(
@@ -280,7 +357,12 @@ Future<void> initDependencies({
       () => healthPermissions ?? FakeHealthPermissionService(),
     )
     ..registerLazySingleton<OnboardingRepository>(
-      () => OnboardingRepositoryImpl(remote: sl(), local: sl(), health: sl()),
+      () => OnboardingRepositoryImpl(
+        remote: sl(),
+        local: sl(),
+        health: sl(),
+        profile: sl(),
+      ),
     )
     // ── Onboarding · dominio ────────────────────────────────────────────
     ..registerLazySingleton(() => LoadOnboarding(sl()))
@@ -343,7 +425,7 @@ Future<void> initDependencies({
       () => gpxFiles ?? const FilePickerGpxFileSource(),
     )
     ..registerLazySingleton<GoalsAthleteDataSource>(
-      () => OnboardingAthleteDataSource(sl()),
+      () => OnboardingAthleteDataSource(sl(), sl()),
     )
     ..registerLazySingleton<GoalsRepository>(
       () => GoalsRepositoryImpl(remote: sl(), gpxFiles: sl(), athlete: sl()),
@@ -475,7 +557,15 @@ Future<void> initDependencies({
       () => trainingRemote ?? FakeTrainingRemoteDataSource(),
     )
     ..registerLazySingleton<TrainingRepository>(
-      () => TrainingRepositoryImpl(remote: sl()),
+      () => TrainingRepositoryImpl(
+        remote: sl(),
+        heartRateZones: () {
+          final p = sl<ProfileRepository>().current;
+          return p?.zones
+              .of(p.preferences.mainSport, ZoneMetric.heartRate)
+              ?.zones;
+        },
+      ),
     )
     // ── Entreno · dominio ───────────────────────────────────────────────
     // El plan y las sesiones salen de los casos de uso de objetivos.
@@ -552,7 +642,11 @@ Future<void> initDependencies({
       () => locationData ?? FakeLocationDataSource(),
     )
     ..registerLazySingleton<TrackingRepository>(
-      () => TrackingRepositoryImpl(remote: sl(), location: sl()),
+      () => TrackingRepositoryImpl(
+        remote: sl(),
+        location: sl(),
+        profile: () => sl<ProfileRepository>().current,
+      ),
     )
     ..registerLazySingleton(() => LoadTrackingSetup(sl()))
     ..registerLazySingleton(() => StartTracking(sl()))

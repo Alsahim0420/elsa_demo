@@ -76,7 +76,12 @@ class _ElsaAppState extends State<ElsaApp> {
     final navigator = _navigatorKey.currentState;
     if (navigator == null) return;
 
-    _onboarding.add(OnboardingUserChanged(_onboardingUser(state)));
+    _onboarding.add(
+      OnboardingUserChanged(
+        _onboardingUser(state),
+        name: state.user?.name ?? '',
+      ),
+    );
     if (_termsSheetOpen && state.status != AuthStatus.termsPending) {
       navigator.pop();
     }

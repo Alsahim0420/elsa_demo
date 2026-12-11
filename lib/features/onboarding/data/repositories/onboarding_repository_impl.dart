@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import '../../../../core/error/result.dart';
-import '../../domain/entities/basic_profile.dart';
+import '../../../profile/domain/entities/profile.dart';
+import '../../../profile/domain/repositories/profile_repository.dart';
 import '../../domain/entities/getting_started.dart';
 import '../../domain/entities/health_permission.dart';
 import '../../domain/entities/integration.dart';
@@ -17,17 +18,71 @@ import '../models/basic_profile_model.dart';
 import '../models/onboarding_progress_model.dart';
 import '../models/training_draft_model.dart';
 
+/// Progreso del onboarding. Los datos básicos (fecha de nacimiento, sexo,
+/// peso, estatura y nivel) son del perfil: se leen y guardan con el
+/// [ProfileRepository], y cualquier cambio del perfil se refleja aquí. Lo
+/// que una versión anterior guardó en el equipo se sube al perfil una vez.
 class OnboardingRepositoryImpl implements OnboardingRepository {
   OnboardingRepositoryImpl({
     required this._remote,
     required this._local,
     required this._health,
-  });
+    required this._profile,
+  }) {
+    _profile.profileChanges.listen(_onProfileChanged);
+  }
 
   final OnboardingRemoteDataSource _remote;
   final OnboardingLocalDataSource _local;
   final HealthPermissionService _health;
+  final ProfileRepository _profile;
   final _controller = StreamController<OnboardingProgress?>.broadcast();
+
+  void _onProfileChanged(Profile profile) {
+    final p = _progress;
+    if (p == null || profile.userId != _userId) return;
+    _publish(p.copyWith(basicProfile: profile.basic));
+  }
+
+  /// Sin los datos básicos: ya no se guardan con el progreso.
+  static OnboardingProgressModel _model(OnboardingProgress p) =>
+      OnboardingProgressModel.fromEntity(
+        p.copyWith(basicProfile: const BasicProfile()),
+      );
+
+  /// Lo de [legacy] que le falta a [current] (el resto, `null`).
+  static BasicProfile _missing(BasicProfile legacy, BasicProfile current) =>
+      BasicProfile(
+        birthDate: current.birthDate == null ? legacy.birthDate : null,
+        sex: current.sex == null ? legacy.sex : null,
+        weightKg: current.weightKg == null ? legacy.weightKg : null,
+        heightCm: current.heightCm == null ? legacy.heightCm : null,
+        level: current.level == null ? legacy.level : null,
+      );
+
+  static bool _isEmpty(BasicProfile b) =>
+      b.missing.length == BasicField.values.length;
+
+  /// Carga el perfil y sube lo que el onboarding tenía guardado y al perfil
+  /// le falta. Si el perfil no carga, sigue con los datos guardados.
+  Future<BasicProfile> _loadBasics(
+    String userId,
+    String name,
+    BasicProfile legacy,
+  ) async {
+    switch (await _profile.load(userId, name: name)) {
+      case Ok(:final value):
+        final fill = _missing(legacy, value.basic);
+        if (_isEmpty(fill)) return value.basic;
+        final saved = await _profile.save(value.withBasic(fill));
+        return switch (saved) {
+          Ok(:final value) => value.basic,
+          Err() => value.withBasic(fill).basic,
+        };
+      case Err():
+        return legacy;
+    }
+  }
 
   String? _userId;
   OnboardingProgress? _progress;
@@ -38,9 +93,10 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   @override
   OnboardingProgress? get current => _progress;
 
-  void _publish(OnboardingProgress? progress) {
+  T _publish<T extends OnboardingProgress?>(T progress) {
     _progress = progress;
     _controller.add(progress);
+    return progress;
   }
 
   static OnboardingFailure _toFailure(Object e) =>
@@ -59,7 +115,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
       return const Err(OnboardingFailure(OnboardingFailureType.unknown));
     }
     try {
-      final model = OnboardingProgressModel.fromEntity(next);
+      final model = _model(next);
       await _remote.save(userId, model);
       await _local.write(userId, model);
       _publish(next);
@@ -80,15 +136,25 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   }
 
   @override
-  Future<Result<OnboardingProgress>> load(String userId) async {
+  Future<Result<OnboardingProgress>> load(
+    String userId, {
+    String name = '',
+  }) async {
     try {
+      _userId = userId;
+      _progress = null;
       final saved = await _local.read(userId) ?? await _remote.fetch(userId);
       // Cada carga es una nueva apertura de la app: si quedan pasos, las
       // páginas de primeros pasos se vuelven a mostrar.
-      final progress = (saved?.toEntity() ?? const OnboardingProgress())
-          .copyWith(entryCompleted: false);
-      await _local.write(userId, OnboardingProgressModel.fromEntity(progress));
-      _userId = userId;
+      var progress = (saved?.toEntity() ?? const OnboardingProgress()).copyWith(
+        entryCompleted: false,
+      );
+      final basics = await _loadBasics(userId, name, progress.basicProfile);
+      progress = progress.copyWith(basicProfile: basics);
+      await _local.write(userId, _model(progress));
+      if (_userId != userId) {
+        return const Err(OnboardingFailure(OnboardingFailureType.loadFailed));
+      }
       _publish(progress);
       return Ok(progress);
     } catch (_) {
@@ -99,6 +165,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   @override
   void clear() {
     _userId = null;
+    _profile.clear();
     _publish(null);
   }
 
@@ -148,8 +215,19 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   Future<void> openPermissionSettings() => _health.openSettings();
 
   @override
-  Future<Result<OnboardingProgress>> saveBasicProfile(BasicProfile profile) =>
-      _update((p) => p.copyWith(basicProfile: profile));
+  Future<Result<OnboardingProgress>> saveBasicProfile(
+    BasicProfile basic,
+  ) async {
+    final p = _progress;
+    final current = _profile.current;
+    if (p == null || current == null) {
+      return const Err(OnboardingFailure(OnboardingFailureType.unknown));
+    }
+    return switch (await _profile.save(current.withBasic(basic))) {
+      Ok(:final value) => Ok(_publish(p.copyWith(basicProfile: value.basic))),
+      Err() => const Err(OnboardingFailure(OnboardingFailureType.saveFailed)),
+    };
+  }
 
   @override
   Future<Result<List<TrainingGoal>>> listGoals(

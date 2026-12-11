@@ -210,4 +210,37 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
     await _delay();
     _session = {'status': 'unauthenticated'};
   }
+
+  /// Plazo para reactivar una cuenta que se acaba de desactivar.
+  static const reactivationWindow = Duration(days: 30);
+
+  @override
+  Future<AuthSessionModel> deactivateAccount(
+    String userId,
+    String email,
+    String name,
+  ) async {
+    await _delay();
+    final until = _clock().add(reactivationWindow);
+    return _set({
+      'status': 'deactivated',
+      'user': {'id': userId, 'email': email, 'name': name},
+      'reactivable_until': DateTime(
+        until.year,
+        until.month,
+        until.day,
+      ).toIso8601String(),
+    });
+  }
+
+  /// Cuentas eliminadas (ya no pueden entrar con correo).
+  final Set<String> deleted = {};
+
+  @override
+  Future<void> deleteAccount(String userId) async {
+    await _delay();
+    deleted.add(userId);
+    _users.removeWhere((_, u) => u['id'] == userId);
+    _session = {'status': 'unauthenticated'};
+  }
 }

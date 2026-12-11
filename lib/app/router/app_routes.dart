@@ -1,4 +1,5 @@
 import '../../features/integrations/domain/entities/integration_provider.dart';
+import '../../features/profile/domain/entities/training_zones.dart';
 
 /// Nombres de ruta de la app.
 abstract final class AppRoutes {
@@ -31,6 +32,15 @@ abstract final class AppRoutes {
   static const healthPermission = '/integraciones/salud';
   static const shareLocation = '/compartir-ubicacion';
 
+  /// Perfil, datos y zonas (Penpot · 07).
+  static const editProfile = '/perfil/editar';
+  static const personalData = '/perfil/datos';
+  static const trainingZones = '/perfil/zonas';
+  static const availability = '/perfil/disponibilidad';
+  static const nutrition = '/perfil/nutricion';
+  static const preferences = '/perfil/preferencias';
+  static const privacy = '/perfil/privacidad';
+
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
 
@@ -48,6 +58,13 @@ abstract final class AppRoutes {
     oauthReturn,
     healthPermission,
     shareLocation,
+    editProfile,
+    personalData,
+    trainingZones,
+    availability,
+    nutrition,
+    preferences,
+    privacy,
   };
 
   /// Accesibles con cualquier estado (herramientas internas).
@@ -118,4 +135,14 @@ class OAuthReturnArgs {
 
   /// La cuenta ya está en otro perfil de ELSA («ERROR DE CONEXION»).
   final bool linkedElsewhere;
+}
+
+/// Argumentos de [AppRoutes.trainingZones]: deporte y métrica que se abren.
+class ZonesArgs {
+  const ZonesArgs({
+    this.sport = ProfileSport.cycling,
+    this.metric = ZoneMetric.power,
+  });
+  final ProfileSport sport;
+  final ZoneMetric metric;
 }

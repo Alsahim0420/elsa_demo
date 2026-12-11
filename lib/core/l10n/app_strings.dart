@@ -663,6 +663,165 @@ abstract class AppStrings {
   String get acwrLabel;
   String chartSummary(String title, int points);
   String chartDay(DateTime date);
+
+  // ── Perfil · Mi Perfil (Penpot · 07) ──────────────────────────────────
+  String profileLocation(String city, String country);
+  String profileStreak(int days);
+  String profileStravaSynced(Duration ago);
+  String get profileStravaConnected;
+  String get profileConnectStrava;
+  String get profileMyQrs;
+  String get profileEdit;
+  String get profileEditPhoto;
+  String get profileFollowing;
+  String get profileFollowers;
+  String get profileClubs;
+  String get profileStatsTitle;
+  List<String> get profileStatsPeriods;
+  String get profileStatsAll;
+  String get profileStatDistance;
+  String get profileStatTime;
+  String get profileStatElevation;
+  String get profileStatActivities;
+  String get profileStatEvents;
+  String get profileStatChallenges;
+  String profileDistance(double km, {required bool miles});
+  String profileDuration(int minutes);
+  String profileElevation(int meters);
+  String profileCount(int value);
+  String get profileRecentTitle;
+  String get profileSeeAll;
+  String get profileGoalsTitle;
+  String get profileSeeAllGoals;
+  String get profileAddGoal;
+  String get profileCommunityTitle;
+  String get profileClubMember;
+  String get profileClubAdmin;
+  String get profilePlanTitle;
+  String get profileNoActivitiesTitle;
+  String get profileNoActivitiesMessage;
+  String get profileZonesReview;
+  String get profileZonesReviewBody;
+  String get profileErrorTitle;
+  String get profileLoadError;
+  String get profileSummaryError;
+
+  // ── Perfil · Editar perfil y cuenta ───────────────────────────────────
+  String get editProfileTitle;
+  String get personalDataTitle;
+  String get trainingZonesTitle;
+  String get preferencesTitle;
+  String get weeklyAvailabilityTitle;
+  String get privacyTitle;
+  String get profileNutritionTitle;
+  String get accountTitle;
+  String get termsAndPrivacy;
+  String get deactivateAccount;
+  String get deleteAccount;
+  String get deactivateTitle;
+  String get deactivateMessage;
+  String get deactivateConfirm;
+  String get deleteTitle;
+  String get deleteMessage;
+  String get deleteConfirm;
+  String get accountActionError;
+  String get profileSaved;
+  String get profilePlanMayChange;
+  String get profileSaveError;
+  String get unsavedTitle;
+  String get unsavedMessage;
+  String get unsavedDiscard;
+  String get unsavedKeep;
+  String get selectPlaceholder;
+
+  // ── Perfil · Datos personales ─────────────────────────────────────────
+  String get changePhoto;
+  String get photoUploading;
+  String get photoUnsupported;
+  String get phoneLabel;
+  String get phonePlaceholder;
+  String get countryLabel;
+  String get documentTypeLabel;
+  String get documentNumberLabel;
+  String get bloodTypeLabel;
+  String get emergencyContactTitle;
+  String get contactNameLabel;
+  String get contactPhoneLabel;
+  List<String> get countries;
+  List<String> get documentTypes;
+  List<String> get bloodTypes;
+  String get errorNameTooShort;
+  String get errorPhoneInvalid;
+  String errorTooOld(int maxAge);
+  String get errorDocumentInvalid;
+  String get errorContactIncomplete;
+  String get errorHoursMax;
+  String get errorHoursInvalid;
+  String errorThresholdRange(int min, int max, String unit);
+  String get errorZoneOrder;
+  String get errorZoneGap;
+  String get errorZoneOverlap;
+  String get errorZoneEnds;
+
+  // ── Perfil · Zonas de entrenamiento ───────────────────────────────────
+  List<String> get zonesSports;
+  String get zonesHeartRateLong;
+  String zonesEstimated(DateTime updated);
+  String zonesCustom(DateTime updated);
+  String get zonesMine;
+  String zonesThresholdPower(int watts);
+  String zonesThresholdHeartRate(int bpm);
+  String get zonesThresholdFieldPower;
+  String get zonesThresholdFieldHeartRate;
+  List<String> get powerZoneNames;
+  List<String> get heartRateZoneNames;
+  String profileZoneName(int number, String name);
+  String get unitWatts;
+  String get unitBpm;
+  String zoneBelow(int value, String unit);
+  String zoneBetween(int from, int to, String unit);
+  String zoneAbove(int value, String unit);
+  String zoneEndLabel(String unit);
+  String get zonesEdit;
+  String get zonesReset;
+  String get zonesResetTitle;
+  String get zonesResetMessage;
+  String get zonesResetConfirm;
+  String get zonesResetDone;
+  String get zonesEmptyTitle;
+  String get zonesEmptyMessage;
+
+  // ── Perfil · Disponibilidad, nutrición, preferencias y privacidad ────
+  String get availabilityBlankNotice;
+  List<String> get weekdayTitles;
+  String get slotMorning;
+  String get slotAfternoon;
+  String get slotNight;
+  String get maxHoursLabel;
+  String get maxHoursPlaceholder;
+  String get targetWeightLabel;
+  String get heightLabelNutrition;
+  String get bodyTypeLabel;
+  List<String> get bodyTypes;
+  String get dietLabel;
+  List<String> get diets;
+  String toTargetWeight(double kg);
+  String get saveChanges;
+  String get distanceUnitLabel;
+  List<String> get distanceUnits;
+  String get mainSportLabel;
+  String get notificationsTitle;
+  String get notifyEvents;
+  String get notifyClubs;
+  String get notifyTrainingReminders;
+  String get privacyProfileLabel;
+  List<String> get privacyProfileOptions;
+  String get privacyActivitiesLabel;
+  List<String> get privacyActivityOptions;
+  String get mapPrivacyZone;
+  String get enabled;
+  String get disabled;
+  String get privacyMinorNotice;
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -2184,6 +2343,420 @@ class AppStringsEs extends AppStrings {
   @override
   String get trackingLoadError => // propuesto
       'No pudimos cargar tus contactos. Revisa tu conexión.';
+
+  // ── Perfil · Mi Perfil (Penpot · 07) ──────────────────────────────────
+  @override
+  String profileLocation(String city, String country) =>
+      [city, country].where((x) => x.trim().isNotEmpty).join(', ');
+  @override
+  String profileStreak(int days) =>
+      'Racha actual · $days ${days == 1 ? 'día' : 'días'}';
+  @override
+  String profileStravaSynced(Duration ago) {
+    final when = ago.inMinutes < 1
+        ? 'ahora'
+        : ago.inMinutes < 60
+        ? 'hace ${ago.inMinutes} min'
+        : ago.inHours < 24
+        ? 'hace ${ago.inHours} h'
+        : 'hace ${ago.inDays} ${ago.inDays == 1 ? 'día' : 'días'}';
+    return 'Strava · Sincronizado $when';
+  }
+
+  @override
+  String get profileStravaConnected => 'Strava · Conectado'; // propuesto
+  @override
+  String get profileConnectStrava => 'Conectar Strava';
+  @override
+  String get profileMyQrs => 'Mis QRs';
+  @override
+  String get profileEdit => 'Editar perfil';
+  @override
+  String get profileEditPhoto => 'Cambiar foto'; // propuesto (lectores)
+  @override
+  String get profileFollowing => 'Siguiendo';
+  @override
+  String get profileFollowers => 'Seguidores';
+  @override
+  String get profileClubs => 'Clubes';
+  @override
+  String get profileStatsTitle => 'Estadísticas históricas';
+  @override
+  List<String> get profileStatsPeriods => const [
+    '7 días',
+    '30 días',
+    'Año',
+    'Total',
+  ];
+  @override
+  String get profileStatsAll => 'Todos';
+  @override
+  String get profileStatDistance => 'Distancia';
+  @override
+  String get profileStatTime => 'Tiempo';
+  @override
+  String get profileStatElevation => 'Elevación';
+  @override
+  String get profileStatActivities => 'Actividades';
+  @override
+  String get profileStatEvents => 'Eventos';
+  @override
+  String get profileStatChallenges => 'Retos';
+  @override
+  String profileDistance(double km, {required bool miles}) {
+    final v = ((miles ? km / 1.609344 : km) * 10).round() / 10;
+    return '${_decimal(v)} ${miles ? 'mi' : 'km'}';
+  }
+
+  @override
+  String profileDuration(int minutes) {
+    final h = minutes ~/ 60, m = minutes % 60;
+    if (h == 0) return '$m min';
+    return m == 0 ? '$h h' : '$h h $m min';
+  }
+
+  @override
+  String profileElevation(int meters) => '${_thousands(meters)} m';
+  @override
+  String profileCount(int value) => _thousands(value);
+  @override
+  String get profileRecentTitle => 'Actividad reciente';
+  @override
+  String get profileSeeAll => 'Ver todo';
+  @override
+  String get profileGoalsTitle => 'Mis objetivos';
+  @override
+  String get profileSeeAllGoals => 'Ver todos';
+  @override
+  String get profileAddGoal => 'Agregar objetivo'; // propuesto (lectores)
+  @override
+  String get profileCommunityTitle => 'Presencia en comunidad';
+  @override
+  String get profileClubMember => 'Miembro';
+  @override
+  String get profileClubAdmin => 'Admin';
+  @override
+  String get profilePlanTitle => 'Mi plan';
+  @override
+  String get profileNoActivitiesTitle => 'Aún no tienes actividades'; // propuesto
+  @override
+  String get profileNoActivitiesMessage =>
+      'Conecta Strava o registra tu primera actividad';
+  @override
+  String get profileZonesReview => 'Revisa tus zonas';
+  @override
+  String get profileZonesReviewBody => // propuesto
+      'Revisa tus zonas: las ajustaste hace más de 90 días.';
+  @override
+  String get profileErrorTitle => 'Algo salió mal'; // propuesto
+  @override
+  String get profileLoadError => // propuesto
+      'No pudimos cargar tu perfil. Revisa tu conexión.';
+  @override
+  String get profileSummaryError => // propuesto
+      'No pudimos cargar tus estadísticas.';
+
+  // ── Perfil · Editar perfil y cuenta ───────────────────────────────────
+  @override
+  String get editProfileTitle => 'Editar perfil';
+  @override
+  String get personalDataTitle => 'Datos personales';
+  @override
+  String get trainingZonesTitle => 'Zonas de entrenamiento';
+  @override
+  String get preferencesTitle => 'Preferencias';
+  @override
+  String get weeklyAvailabilityTitle => 'Disponibilidad semanal';
+  @override
+  String get privacyTitle => 'Privacidad';
+  @override
+  String get profileNutritionTitle => 'Nutrición';
+  @override
+  String get accountTitle => 'Cuenta'; // propuesto
+  @override
+  String get termsAndPrivacy => 'Términos y Privacidad'; // propuesto
+  @override
+  String get deactivateAccount => 'Desactivar cuenta'; // propuesto
+  @override
+  String get deleteAccount => 'Eliminar cuenta'; // propuesto
+  @override
+  String get deactivateTitle => '¿Desactivar tu cuenta?'; // propuesto
+  @override
+  String get deactivateMessage => // propuesto
+      'Tu perfil dejará de verse. Puedes reactivarla durante 30 días '
+      'entrando de nuevo.';
+  @override
+  String get deactivateConfirm => 'Desactivar'; // propuesto
+  @override
+  String get deleteTitle => '¿Eliminar tu cuenta?'; // propuesto
+  @override
+  String get deleteMessage => // propuesto
+      'Se borrarán tu perfil, tus actividades y tu plan. No se puede '
+      'deshacer.';
+  @override
+  String get deleteConfirm => 'Eliminar'; // propuesto
+  @override
+  String get accountActionError => // propuesto
+      'No pudimos completar la acción. Inténtalo de nuevo.';
+  @override
+  String get profileSaved => 'Cambios guardados';
+  @override
+  String get profilePlanMayChange => 'Tu plan puede necesitar ajuste';
+  @override
+  String get profileSaveError => // propuesto
+      'No pudimos guardar los cambios. Inténtalo de nuevo.';
+  @override
+  String get unsavedTitle => '¿Salir sin guardar?'; // propuesto
+  @override
+  String get unsavedMessage => 'Perderás los cambios que hiciste.'; // propuesto
+  @override
+  String get unsavedDiscard => 'Salir sin guardar'; // propuesto
+  @override
+  String get unsavedKeep => 'Seguir editando'; // propuesto
+  @override
+  String get selectPlaceholder => 'Elige una opción'; // propuesto
+
+  // ── Perfil · Datos personales ─────────────────────────────────────────
+  @override
+  String get changePhoto => 'Toca para cambiar foto';
+  @override
+  String get photoUploading => 'Subiendo foto';
+  @override
+  String get photoUnsupported => 'Formato no soportado. Usa JPG, PNG o WebP.';
+  @override
+  String get phoneLabel => 'Teléfono';
+  @override
+  String get phonePlaceholder => '+57 300 123 4567';
+  @override
+  String get countryLabel => 'País';
+  @override
+  String get documentTypeLabel => 'Tipo de documento';
+  @override
+  String get documentNumberLabel => 'Número de documento';
+  @override
+  String get bloodTypeLabel => 'Tipo de sangre';
+  @override
+  String get emergencyContactTitle => 'Contacto de emergencia';
+  @override
+  String get contactNameLabel => 'Nombre';
+  @override
+  String get contactPhoneLabel => 'Teléfono';
+  @override
+  List<String> get countries => const [
+    // propuesto (lista corta)
+    'Colombia',
+    'Argentina',
+    'Chile',
+    'Ecuador',
+    'España',
+    'Estados Unidos',
+    'México',
+    'Perú',
+    'Venezuela',
+  ];
+  @override
+  List<String> get documentTypes => const [
+    'Cédula de ciudadanía',
+    'Cédula de extranjería', // propuesto
+    'Tarjeta de identidad', // propuesto
+    'Pasaporte', // propuesto
+  ];
+  @override
+  List<String> get bloodTypes => const [
+    'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', //
+  ];
+  @override
+  String get errorNameTooShort => 'Escribe tu nombre completo.'; // propuesto
+  @override
+  String get errorPhoneInvalid => // propuesto
+      'Escribe un celular de 10 dígitos (p. ej. 300 123 4567).';
+  @override
+  String errorTooOld(int maxAge) => // propuesto
+      'Revisa la fecha: la edad máxima es de $maxAge años.';
+  @override
+  String get errorDocumentInvalid => // propuesto
+      'Escribe un número de documento de 5 a 12 dígitos.';
+  @override
+  String get errorContactIncomplete => // propuesto
+      'Completa el nombre y el teléfono del contacto.';
+  @override
+  String get errorHoursMax => 'El máximo por día es de 24 horas.';
+  @override
+  String get errorHoursInvalid => // propuesto
+      'Escribe las horas con números (p. ej. 1,5).';
+  @override
+  String errorThresholdRange(int min, int max, String unit) => // propuesto
+      'Escribe un valor entre $min y $max $unit.';
+  @override
+  String get errorZoneOrder => // propuesto
+      'Esta zona termina antes de empezar.';
+  @override
+  String get errorZoneGap => // propuesto
+      'Hay un hueco entre esta zona y la anterior.';
+  @override
+  String get errorZoneOverlap => // propuesto
+      'Esta zona se cruza con la anterior.';
+  @override
+  String get errorZoneEnds => 'Revisa los límites de las zonas.'; // propuesto
+
+  // ── Perfil · Zonas de entrenamiento ───────────────────────────────────
+  @override
+  List<String> get zonesSports => const ['Ciclismo', 'Carrera', 'Natación'];
+  @override
+  String get zonesHeartRateLong => 'Frecuencia cardiaca';
+  @override
+  String zonesEstimated(DateTime updated) =>
+      'Estimadas · Última actualización: ${updated.day} '
+      '${_monthsShort[updated.month - 1]} ${updated.year}';
+  @override
+  String zonesCustom(DateTime updated) => 'Propias · ${longDate(updated)}';
+  @override
+  String get zonesMine => 'Mis zonas';
+  @override
+  String zonesThresholdPower(int watts) => 'Umbral de referencia: FTP $watts W';
+  @override
+  String zonesThresholdHeartRate(int bpm) => // propuesto
+      'Umbral de referencia: FC de umbral $bpm lpm';
+  @override
+  String get zonesThresholdFieldPower => 'Umbral de referencia (W)';
+  @override
+  String get zonesThresholdFieldHeartRate => // propuesto
+      'Umbral de referencia (lpm)';
+  @override
+  List<String> get powerZoneNames => const [
+    'recuperación activa',
+    'resistencia aeróbica',
+    'tempo',
+    'umbral',
+    'VO2 máx',
+    'capacidad anaeróbica',
+  ];
+  @override
+  List<String> get heartRateZoneNames => const [
+    // propuesto
+    'recuperación',
+    'resistencia aeróbica',
+    'tempo',
+    'umbral',
+    'VO2 máx',
+  ];
+  @override
+  String profileZoneName(int number, String name) => 'Zona $number · $name';
+  @override
+  String get unitWatts => 'W';
+  @override
+  String get unitBpm => 'lpm';
+  @override
+  String zoneBelow(int value, String unit) => 'Menos de $value $unit';
+  @override
+  String zoneBetween(int from, int to, String unit) => '$from a $to $unit';
+  @override
+  String zoneAbove(int value, String unit) => 'Más de $value $unit';
+  @override
+  String zoneEndLabel(String unit) => 'Termina en ($unit)'; // propuesto
+  @override
+  String get zonesEdit => 'Editar zonas'; // propuesto
+  @override
+  String get zonesReset => 'Restablecer estimadas'; // propuesto
+  @override
+  String get zonesResetTitle => '¿Restablecer tus zonas?'; // propuesto
+  @override
+  String get zonesResetMessage => // propuesto
+      'Volverás a las zonas que estima ELSA y perderás tus ajustes.';
+  @override
+  String get zonesResetConfirm => 'Restablecer'; // propuesto
+  @override
+  String get zonesResetDone => 'Zonas restablecidas'; // propuesto
+  @override
+  String get zonesEmptyTitle => 'Sin zonas para este deporte todavía';
+  @override
+  String get zonesEmptyMessage => 'Por ahora solo tienes zonas de Ciclismo.';
+
+  // ── Perfil · Disponibilidad, nutrición, preferencias y privacidad ────
+  @override
+  String get availabilityBlankNotice =>
+      'Si dejas un día en blanco, asumimos que puedes entrenar todo el día.';
+  @override
+  List<String> get weekdayTitles => [for (final d in _weekdays) _cap(d)];
+  @override
+  String get slotMorning => 'Mañana';
+  @override
+  String get slotAfternoon => 'Tarde';
+  @override
+  String get slotNight => 'Noche';
+  @override
+  String get maxHoursLabel => 'Máx.';
+  @override
+  String get maxHoursPlaceholder => 'h'; // propuesto
+  @override
+  String get targetWeightLabel => 'Peso objetivo (kg)';
+  @override
+  String get heightLabelNutrition => 'Altura (cm)';
+  @override
+  String get bodyTypeLabel => 'Tipo corporal';
+  @override
+  List<String> get bodyTypes => const ['Ectomorfo', 'Mesomorfo', 'Endomorfo'];
+  @override
+  String get dietLabel => 'Tipo de dieta';
+  @override
+  List<String> get diets => const [
+    'Regular',
+    'Vegetariana',
+    'Vegana',
+    'Keto',
+    'Paleo',
+    'Sin gluten',
+  ];
+  @override
+  String toTargetWeight(double kg) {
+    if (kg.abs() < 0.05) return 'Estás en tu peso objetivo'; // propuesto
+    final v = _decimal(kg.abs());
+    return kg > 0
+        ? 'Te faltan $v kg por bajar'
+        : 'Te faltan $v kg por subir'; // propuesto («por subir»)
+  }
+
+  @override
+  String get saveChanges => 'Guardar cambios';
+  @override
+  String get distanceUnitLabel => 'Unidades de distancia'; // propuesto
+  @override
+  List<String> get distanceUnits => const ['km', 'millas'];
+  @override
+  String get mainSportLabel => 'Deporte principal';
+  @override
+  String get notificationsTitle => 'Notificaciones';
+  @override
+  String get notifyEvents => 'Alertas de eventos';
+  @override
+  String get notifyClubs => 'Avisos de tus clubes';
+  @override
+  String get notifyTrainingReminders => 'Recordatorios de entreno'; // propuesto
+  @override
+  String get privacyProfileLabel => 'Perfil';
+  @override
+  List<String> get privacyProfileOptions => const [
+    'Público',
+    'Solo seguidores',
+  ];
+  @override
+  String get privacyActivitiesLabel =>
+      'Visibilidad por defecto de tus actividades';
+  @override
+  List<String> get privacyActivityOptions => const [
+    'Todos',
+    'Seguidores',
+    'Solo yo',
+  ];
+  @override
+  String get mapPrivacyZone => 'Zona de privacidad del mapa';
+  @override
+  String get enabled => 'Activada';
+  @override
+  String get disabled => 'Desactivada';
+  @override
+  String get privacyMinorNotice =>
+      'Por tu edad, tu perfil solo lo ven tus seguidores.';
 
   static String _signed(int v) => v >= 0 ? '+$v' : '$v';
 }
