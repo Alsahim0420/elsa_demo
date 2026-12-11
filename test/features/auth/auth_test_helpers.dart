@@ -7,6 +7,11 @@ import 'package:app_elsa_360/features/auth/presentation/bloc/auth/auth_bloc.dart
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
 import 'package:app_elsa_360/features/home/data/datasources/fake_home_remote_data_source.dart';
+import 'package:app_elsa_360/features/integrations/data/datasources/fake_integrations_remote_data_source.dart';
+import 'package:app_elsa_360/features/integrations/data/datasources/health_data_source.dart';
+import 'package:app_elsa_360/features/integrations/data/datasources/provider_auth_data_source.dart';
+import 'package:app_elsa_360/features/live_tracking/data/datasources/live_tracking_remote_data_source.dart';
+import 'package:app_elsa_360/features/live_tracking/data/datasources/location_data_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_health_permission_service.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
@@ -26,6 +31,11 @@ Future<void> initTestDependencies({
   FakeGpxFileSource? gpxFiles,
   FakeHomeRemoteDataSource? homeRemote,
   FakeTrainingRemoteDataSource? trainingRemote,
+  FakeIntegrationsRemoteDataSource? integrationsRemote,
+  FakeProviderAuthDataSource? providerAuth,
+  FakeHealthDataSource? healthData,
+  FakeLiveTrackingRemoteDataSource? trackingRemote,
+  FakeLocationDataSource? locationData,
 }) => initDependencies(
   authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
   socialAuth: FakeSocialAuthDataSource(
@@ -45,6 +55,16 @@ Future<void> initTestDependencies({
   homeSlowAfter: Duration.zero,
   trainingRemote:
       trainingRemote ?? FakeTrainingRemoteDataSource(latency: Duration.zero),
+  integrationsRemote:
+      integrationsRemote ??
+      FakeIntegrationsRemoteDataSource(latency: Duration.zero),
+  providerAuth:
+      providerAuth ?? FakeProviderAuthDataSource(latency: Duration.zero),
+  healthData: healthData ?? FakeHealthDataSource(latency: Duration.zero),
+  trackingRemote:
+      trackingRemote ??
+      FakeLiveTrackingRemoteDataSource(latency: Duration.zero),
+  locationData: locationData ?? FakeLocationDataSource(),
 );
 
 /// Pantalla alta para que el formulario entero quepa sin desplazar.

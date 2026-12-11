@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -46,6 +47,18 @@ class ProfilePlaceholderTab extends StatelessWidget {
         const ElsaSkeleton(height: 160, borderRadius: ElsaRadius.mdAll),
         const SizedBox(height: ElsaSpace.space4),
         const ElsaSkeleton(height: 64, borderRadius: ElsaRadius.mdAll),
+        const SizedBox(height: ElsaSpace.space4),
+        // Propuesto: entrada a Dispositivos (ACT-003) hasta «07 · Perfil».
+        ElsaListGroup(
+          rows: [
+            ElsaListRow(
+              label: context.strings.profileDevices,
+              value: '',
+              onTap: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.integrations),
+            ),
+          ],
+        ),
         const SizedBox(height: ElsaSpace.space4),
         if (showEntry) ...[
           GettingStartedProfileEntry(onReopened: onReopened),

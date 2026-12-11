@@ -44,6 +44,7 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
     this.latency = const Duration(milliseconds: 500),
     this.failLoads = false,
     this.failSaves = false,
+    this.failSend = false,
     this.tier = SubscriptionTier.free,
     String? activeGoalId,
     bool restToday = false,
@@ -71,6 +72,9 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
   final Duration latency;
   bool failLoads;
   bool failSaves;
+
+  /// El envío al dispositivo falla («Error de envío»).
+  bool failSend;
   SubscriptionTier tier;
   final DateTime Function() _now;
 
@@ -773,6 +777,10 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
   Future<void> sendToDevice(String id, SessionMode mode) async {
     await _save();
     _session(id);
+    if (tier == SubscriptionTier.free) {
+      throw const GoalsException(GoalsException.premiumRequired);
+    }
+    if (failSend) throw const GoalsException(GoalsException.network);
   }
 
   // ── Suscripción ───────────────────────────────────────────────────────

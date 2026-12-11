@@ -25,14 +25,15 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 10. [Objetivos y plan](#objetivos-y-plan)
 11. [Inicio](#inicio)
 12. [Entrenamiento](#entrenamiento)
-13. [Errores](#errores)
-14. [Tema y componentes](#tema-y-componentes)
-15. [Textos y localización](#textos-y-localización)
-16. [Generación de código](#generación-de-código)
-17. [Pruebas](#pruebas)
-18. [Cómo agregar un feature](#cómo-agregar-un-feature)
-19. [Comandos](#comandos)
-20. [Simulado y pendiente](#simulado-y-pendiente)
+13. [Actividades e integraciones](#actividades-e-integraciones)
+14. [Errores](#errores)
+15. [Tema y componentes](#tema-y-componentes)
+16. [Textos y localización](#textos-y-localización)
+17. [Generación de código](#generación-de-código)
+18. [Pruebas](#pruebas)
+19. [Cómo agregar un feature](#cómo-agregar-un-feature)
+20. [Comandos](#comandos)
+21. [Simulado y pendiente](#simulado-y-pendiente)
 
 ---
 
@@ -76,6 +77,8 @@ lib/
     goals/                  Objetivos, plan de carrera y sesiones (Penpot · 03)
     home/                   Inicio y contenedor de pestañas (Penpot · 04, solo móvil)
     training/               Entreno · Hoy y Semana (Penpot · 05, solo móvil)
+    integrations/           Dispositivos, vuelta de OAuth y permiso de salud (Penpot · 06, solo móvil)
+    live_tracking/          Compartir mi ubicación y seguimiento activo (Penpot · 06, solo móvil)
     design_system/          Galería de componentes (ruta /sistema-de-diseno)
 test/
   features/<feature>/       Pruebas unitarias y de widget por feature
@@ -197,8 +200,8 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 
 ## Rutas y redirección
 
-- Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion` (todas en `AppRoutes.signedIn`).
-- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`). Una ruta de objetivos sin sus argumentos abre Inicio.
+- Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion`, y de integraciones `/integraciones` (Dispositivos, ACT-003), `/integraciones/vuelta` (vuelta de OAuth, ACT-004), `/integraciones/salud` (permiso de salud, ACT-006) y `/compartir-ubicacion` (ACT-007/008) (todas en `AppRoutes.signedIn`). `/dispositivos` sigue siendo la pantalla de dispositivos del onboarding.
+- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`, `OAuthReturnArgs(provider, linkedElsewhere:)`). Una ruta de objetivos sin sus argumentos abre Inicio; `/integraciones/vuelta` sin argumentos abre Dispositivos.
 - `/inicio` es el contenedor de la app con sesión (`HomeShellPage`): barra superior, navegación inferior y un `IndexedStack` con las cinco pestañas (`HomeTab`: Inicio, Entreno, Coach, Comunidad, Perfil). `HomeArgs(tab:)` abre una pestaña concreta. Las pestañas no son rutas: cada una conserva su estado al cambiar, y las pantallas de detalle (`/sesion`, `/objetivo`…) se abren encima con el `Navigator` principal. No hay `Navigator` por pestaña ni go_router.
 - Entreno tiene secciones con chips (`TrainingSection`: Hoy, Semana, Histórico, Nutrición, Bienestar) que tampoco son rutas: las guarda el contenedor. `HomeArgs(tab: HomeTab.training, trainingSection: TrainingSection.week)` abre Entreno en Semana; el calendario de la barra superior hace lo mismo.
 - [`authRedirect(status, location)`](../lib/app/router/auth_redirect.dart) es **pura y probada**. Devuelve la ruta destino o `null` si se permite:
@@ -334,6 +337,29 @@ Feature `features/training/` (Penpot · «05 · Entrenamiento», solo móvil: EN
 - **`TrainingTodayBloc`** (`TrainingTodayStarted`, `TrainingTodayRetried`, `TrainingCarouselPageChanged`, `TrainingLoadWeekToggled`, `TrainingRecoveryFieldChanged`, `TrainingRecoverySubmitted`, `TrainingRecoveryDismissed`) y **`TrainingWeekBloc`** (`TrainingWeekStarted`, `TrainingWeekRetried`, `TrainingWeekShifted`, `TrainingCurrentWeekRequested`, `TrainingVolumeMetricChanged`, `TrainingZonesSourceChanged`, `TrainingTrendRangeChanged`). Los dos se suscriben a `WatchSessionChanges` con un evento privado y cancelan la suscripción en `close()`: completar u omitir una sesión cambia Hoy, Semana e Inicio sin recargar (si esa recarga falla, se conserva lo que se veía). Semana permite ir hasta 4 semanas atrás.
 - Carga con esqueletos; error con `ElsaScreenState` y «Reintentar». No usa temporizadores ni paquetes (no hay pantalla de sesión en curso, ni audio, ni vibración).
 
+## Actividades e integraciones
+
+Features `features/integrations/` y `features/live_tracking/` (Penpot · «06 · Actividades e integraciones», solo móvil). Se descartaron ACT-001 (escritorio), el tablero «Próximamente · sin uso en esta versión» de ACT-003 (espera decisión de producto) y ACT-009 (página web pública del seguimiento). Penpot no tiene historial de actividades, filtros, detalle, registro manual ni Health Connect: quedan pendientes.
+
+| Tablero (Penpot) | Ruta / dónde | Bloc |
+|---|---|---|
+| ACT-003 Dispositivos: `Ítem de dispositivo (SD 11.14)` por proveedor (Desconectado, Sincronizando, Conectado, Error, Permiso denegado, Reconexión necesaria) | `/integraciones` | `DevicesBloc` |
+| ACT-004 Vuelta de OAuth: éxito («STRAVA CONECTADO!») o error («ERROR DE CONEXION», cuenta ligada a otro perfil) | `/integraciones/vuelta` | `OAuthReturnBloc` |
+| ACT-005 Envío al dispositivo: toasts «Enviado» / «Error de envío» y modal Premium | `/sesion` (objetivos) | `SessionDetailBloc` |
+| ACT-006 Permiso de salud (Apple Health) | `/integraciones/salud` | `HealthPermissionBloc` |
+| ACT-007 Compartir mi ubicación (sin elegir, consentimiento, falta el permiso, «Ya tienes un seguimiento activo») y ACT-008 Seguimiento activo (con envío fallido) | `/compartir-ubicacion` | `TrackingBloc` |
+
+- **Entradas (propuestas)**: fila «Dispositivos» en Perfil (marcador hasta «07 · Perfil»), «Conectar dispositivo» de Recuperación en Entreno y «Conectar →» de la card de ACT-007 llevan a `/integraciones`. «Compartir mi ubicación» está en «Plan de hoy» de Entreno (sesión planeada) y en `/sesion` para la sesión planeada de hoy.
+- **Dominio de integraciones**: `IntegrationProvider` (Garmin, Strava, Polar, Wahoo, Hammerhead con OAuth; Apple Health con permiso del sistema), `IntegrationConnection` con `IntegrationStatus` (incluye `connecting` y `syncing`, de paso), `SyncedActivity`, `SyncResult`, `IntegrationFailure` (`accountLinkedElsewhere`, `cancelled`, `permissionDenied`, `syncFailed`, `loadFailed`, `saveFailed`). Casos de uso: `GetConnections`, `WatchConnections`, `ConnectIntegration`, `DisconnectIntegration`, `OpenIntegrationSettings` y `SyncIntegration`.
+- **Sincronizar completa el plan**: `SyncIntegration` usa los casos de uso de objetivos (`GetSessionsBetween`, `MarkSessionDone`): cada actividad marca como hecha la primera sesión planeada del mismo día y deporte (una vez cada una). Objetivos emite `sessionChanges` y Hoy, Semana e Inicio cambian sin recargar. No importa `data/` de otro feature.
+- **Datos de integraciones**: una fuente por responsabilidad, detrás de interfaces: `IntegrationsRemoteDataSource` (servidor: estados, vincular con el código OAuth, sincronizar, subir lo leído de salud), `ProviderAuthDataSource` (autorización en el navegador) y `HealthDataSource` (HealthKit). `IntegrationsRepositoryImpl` guarda la lista en memoria, emite cada cambio (también «Conectando» y «Sincronizando») y traduce `IntegrationException` a `IntegrationFailure`. La primera lectura de salud trae los últimos 30 días.
+- **Flujo OAuth**: «Conectar», «Reconectar» o encender el interruptor → `DevicesBloc` autoriza y vincula → abre `/integraciones/vuelta`. Con éxito sincroniza y vuelve sola a Dispositivos con un aviso (propuesto); con error muestra «Reintentar» y «VOLVER AL PERFIL» (Inicio · Perfil). Cancelar el navegador no muestra nada.
+- **Flujo de salud**: «Conectar» en Apple Health → ACT-006 → «Continuar» pide el permiso. Con permiso sincroniza y vuelve; si lo niega, vuelve con «Permiso denegado» y «Reconectar», que abre Ajustes y lo intenta otra vez.
+- **Desconectar** (botón o interruptor) pide confirmación con `ElsaDialog` (texto propuesto).
+- **Compartir mi ubicación**: `TrackingContact`, `TrackingRecipient` (con `failed`), `LiveTracking` (dura hasta terminar o 10 h), `TrackingSetup`, `TrackingFailure` (`alreadyActive`, `locationPermissionMissing`, `loadFailed`, `startFailed`, `stopFailed`). `TrackingValidators`: el otro número es opcional, celular colombiano de 10 dígitos que empieza por 3 (con espacios); hace falta al menos un destinatario. Casos de uso: `LoadTrackingSetup`, `StartTracking` (comprueba antes el permiso de ubicación en segundo plano), `StopTracking`, `OpenLocationSettings`. Fuentes: `LiveTrackingRemoteDataSource` (el servidor envía el enlace por WhatsApp) y `LocationDataSource`.
+- **`TrackingBloc`**: patrón de formulario de acceso (`showErrors` tras «Aceptar» y errores derivados de los validadores). «Cerrar el primero» reemplaza el seguimiento activo; al volver de Ajustes con permiso empieza solo; al reabrir la pantalla con un seguimiento activo muestra ACT-008.
+- **ACT-005**: enviar al dispositivo pide Premium (la hoja Premium con los textos de ACT-005); con Premium, «Enviado» o «Error de envío».
+
 ## Errores
 
 - `Failure` (base) → cada feature define el suyo (p. ej. `AuthFailure` con `AuthFailureType`).
@@ -350,6 +376,7 @@ Feature `features/training/` (Penpot · «05 · Entrenamiento», solo móvil: EN
 - Componentes propuestos (no están en Penpot, pendientes de diseño): `ElsaRulerPicker`, selector numérico con regla deslizable, «−» y «+», vibración en cada paso y semántica de control deslizante; lo usan peso y estatura (`WeightHeightFields`). `ElsaWheelDatePicker`, fecha con tres ruedas (día · mes · año) que ajusta los días al mes y respeta los límites; lo usa la fecha de nacimiento (`BirthDatePicker`, con la edad debajo).
 - Componentes de Inicio: `ElsaAppTopBar` (barra superior compuesta, SD 11.7), `ElsaPlanChip` («Chip del plan»), `ElsaNotificationBell` («Campana» con «Contador»; más de 9 → «9+»), `ElsaContextMenu` + `showElsaContextMenu` («Menú contextual», INI-004) y `ElsaMediaRow` (fila con miniatura de 72 y flecha; sin miniatura, la fila de «Actividades planeadas»). Propuesto: `ElsaRefresh` (deslizar para refrescar con los colores del tema).
 - Componentes de Entreno: `ElsaLoadCalendar` («Calendario de carga», SD 11.18), `ElsaTrackColumns` («Columnas con pista · Lun a Dom», SD 11.18, apiladas: realizado, planificado y no realizado, con leyenda), `ElsaChartNotice` + `showElsaChartNotice` («Aviso de la gráfica», SD 11.18) y `ElsaPageIndicator` con `onSelected` (dots que se tocan). Propuestos: `ElsaLineChart` (gráfica de líneas con las reglas de `ChartCard`, eje secundario para ACWR), `ElsaCarousel` (tarjetas que se deslizan con el alto de la visible), `ElsaReadinessScale` (escala de 4 tramos del estado del día), `ElsaWeekSwitcher` (‹ semana ›) y `ElsaChipTabs` (fila de chips que cambia de sección).
+- Componentes de integraciones: `ElsaDeviceItem` + `ElsaDeviceAction` (`Ítem de dispositivo (SD 11.14)`), `ElsaPageScaffold` (TitleBar SD 11.8 + `CTA fijo inferior (SD 8.2)`; `GoalsPageScaffold` es ahora un alias), `ElsaScreenState` con segunda acción (`secondaryLabel`/`onSecondary`, ACT-004) y `ElsaInfoCard` con `body` opcional (`Card informativa (SD 11.10)` de ACT-007).
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
 - Marca: el logo oficial está en `assets/logos/` (SVG y PNG en blanco, negro y verde); `ElsaLogo` usa el SVG verde teñido con `color.logo`. Los originales de Illustrator (`assets/vectores-ai/`) son fuente de diseño y **no** se empaquetan en la app.
@@ -389,6 +416,7 @@ Pautas:
 - `OnboardingWorld` (en `onboarding_test_helpers.dart`) conserva las fuentes simuladas entre reinicios para probar «cerrar y volver a abrir la app». Dentro de `testWidgets`, reiniciar con `tester.runAsync(world.restart)`: `sl.reset` cierra blocs y se cuelga bajo el tiempo simulado.
 - En tests de bloc, crear la espera (`stream.firstWhere`) **antes** de despachar el evento.
 - Entreno: `TrainingWorld` (en `training_test_helpers.dart`) arma los repositorios reales de objetivos y Entreno con fuentes sin latencia y hoy = `testNow` (jueves 10 de diciembre de 2026). El flujo de widget (`training_flow_test.dart`) usa teléfono de 390 × 844 y de 360 × 640, y prueba el tema claro.
+- Integraciones: `IntegrationsWorld` (en `integrations_test_helpers.dart`) arma el repositorio real de integraciones y el de objetivos con fuentes sin latencia. `integrations_flow_test.dart` prueba en teléfono conectar Strava (y la sesión de hoy hecha en Entreno), desconectar con confirmación, permiso de salud negado, cuenta ligada a otro perfil, tema claro a 360 × 640 y compartir la ubicación. `live_tracking_test.dart` cubre validadores, casos de uso y `TrackingBloc`.
 
 ## Cómo agregar un feature
 
@@ -420,5 +448,17 @@ flutter build apk --dart-define-from-file=.env.prod
 - **Simulado en Entreno** (`FakeTrainingRemoteDataSource`): rendimiento de hoy como en Penpot (Fitness 56, Fatiga 57, Forma -1, ACWR 0,59, ramp-up +0, «Óptimo») y una curva suave para los demás días; mensaje del coach; recuperación con Garmin Health (HRV 62 ms, FC en reposo 58 ppm, sueño 7 h 20 min) o sin dispositivo hasta guardarla a mano; zonas de FC con FC máx 192; banderas para hacer fallar cada parte. Las sesiones vienen del simulado de objetivos: la semana actual (hecha, saltada, hoy, mañana), 4 semanas atrás y la siguiente.
 - **Pendiente en Entreno**: escritorio y tableta (ENT-001 a ENT-005, incluido el límite de 4 semanas hacia adelante, que solo aparece en escritorio); Histórico, Nutrición y Bienestar («Muy pronto»); zonas de potencia; las gráficas de líneas son propuestas (Penpot solo tiene columnas); «Hablar con coach» lleva a la pestaña Coach («Muy pronto»); pagos reales de Premium.
 - **Pendiente en Inicio**: escritorio y tableta (INI-001, se acordó solo móvil); el contenido del feed social (esqueletos hasta «09 · Feed social»); las pestañas Coach y Comunidad («Muy pronto») y Perfil (esqueletos con «Primeros pasos»); campana, Configuración, fila del evento y chip de Premium activo («Muy pronto»); pagos reales.
+- **Simulado en integraciones** (`FakeIntegrationsRemoteDataSource`, `FakeProviderAuthDataSource`, `FakeHealthDataSource`): Strava conectado (última sincronización hoy, 6:12 a. m.), Garmin con reconexión necesaria, Polar con error y el resto desconectado; banderas para cuenta ligada a otro perfil, sincronización fallida, autorización cancelada y permiso negado. La primera sincronización de cada proveedor trae una salida en bici de hoy y un rodaje de hace dos días; Apple Health, una salida en bici de hoy.
+- **Simulado en compartir mi ubicación** (`FakeLiveTrackingRemoteDataSource`, `FakeLocationDataSource`): contacto «Marta Gómez · 300 123 4567», estatura 1,74 m, seguimiento abierto en otro lado, números sin WhatsApp y permiso de ubicación que se concede al abrir Ajustes.
+- **Pendiente en integraciones**: historial, filtros, detalle y registro manual de actividades (no hay diseño); Health Connect en Android; escritorio (ACT-001), «Próximamente» de ACT-003 y la página web pública del seguimiento (ACT-009); logos de Hammerhead y Apple Health. Las integraciones del onboarding (`features/onboarding`, `/dispositivos`) son otra fuente de verdad: falta unificarlas. Paquetes y permisos por decidir (no se agregó ninguno):
+
+| Para | Paquete | Permisos / notas |
+|---|---|---|
+| Apple Health (y Health Connect) | `health` | iOS: `NSHealthShareUsageDescription` y capacidad HealthKit; Android: permisos de Health Connect |
+| OAuth de proveedores | `flutter_web_auth_2` (ya está) | esquema de vuelta por proveedor; el canje del código lo hace el backend |
+| Ubicación en segundo plano | `geolocator` (o `background_location`) | iOS: `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription`, `UIBackgroundModes: location`; Android: `ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION` |
+| Abrir Ajustes | `app_settings` (o `permission_handler`) | — |
+| Envío por WhatsApp | ninguno en la app | backend con la API de WhatsApp Business |
+
 - **Cognito QA**: Google funciona con `elsa360://elsa360.com/grant`; **Apple** falta habilitarlo en el App Client.
 - **Pendiente**: abrir Términos y Privacidad (faltan URL y paquete), `/logout` de la Hosted UI, configuración de macOS (Keychain) y web (página de callback), backend para términos y perfil tras el acceso social.

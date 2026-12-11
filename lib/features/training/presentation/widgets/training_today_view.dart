@@ -23,6 +23,7 @@ class TrainingActions {
     required this.connectDevice,
     required this.wantPlan,
     required this.generatePlan,
+    required this.shareLocation,
   });
 
   final ValueChanged<String> openSession;
@@ -34,6 +35,9 @@ class TrainingActions {
 
   /// «Generar mi plan» (elegir objetivo).
   final VoidCallback generatePlan;
+
+  /// «Compartir mi ubicación» antes de salir (propuesto).
+  final VoidCallback shareLocation;
 }
 
 /// Entreno · Hoy (ENT-006…010).
@@ -109,6 +113,7 @@ class _Ready extends StatelessWidget {
         _TodayPlanCard(
           session: overview.todaySession,
           onOpen: actions.openSession,
+          onShareLocation: actions.shareLocation,
         ),
       ] else
         ElsaCtaCard(
@@ -353,10 +358,15 @@ class _RecoveryFormState extends State<_RecoveryForm> {
 }
 
 class _TodayPlanCard extends StatelessWidget {
-  const _TodayPlanCard({required this.session, required this.onOpen});
+  const _TodayPlanCard({
+    required this.session,
+    required this.onOpen,
+    required this.onShareLocation,
+  });
 
   final PlannedSession? session;
   final ValueChanged<String> onOpen;
+  final VoidCallback onShareLocation;
 
   @override
   Widget build(BuildContext context) {
@@ -389,6 +399,13 @@ class _TodayPlanCard extends StatelessWidget {
           expand: true,
           onPressed: () => onOpen(x.id),
         ),
+        if (x.status == SessionStatus.planned)
+          ElsaButton(
+            label: s.shareLocation, // propuesto: entrada a ACT-007
+            expand: true,
+            variant: ElsaButtonVariant.outlineNeutral,
+            onPressed: onShareLocation,
+          ),
       ],
     );
   }

@@ -73,6 +73,18 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   Bienestar dicen «Muy pronto». Sin límite de semanas hacia adelante (solo
   está en escritorio).
 
+- Actividades e integraciones (`features/integrations/` y
+  `features/live_tracking/`, solo móvil): falta que diseño valide las
+  entradas propuestas (fila «Dispositivos» en Perfil, «Compartir mi
+  ubicación» en Plan de hoy y en `/sesion`), la vuelta sola desde «STRAVA
+  CONECTADO!», el estado «Conectando», la confirmación al desconectar y los
+  avisos tras sincronizar. Enviar al dispositivo ahora pide Premium (ACT-005).
+  Pendientes sin diseño: historial, filtros, detalle y registro manual de
+  actividades, y Health Connect. Las integraciones del onboarding son otra
+  fuente de verdad (falta unificar). Paquetes y permisos por decidir con
+  Pablo: `health`, ubicación en segundo plano (`geolocator`), abrir Ajustes
+  (`app_settings`); WhatsApp lo envía el backend.
+
 ## Entorno
 
 - No tener el proyecto en Escritorio/Documentos con iCloud: la firma de

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/error/failure.dart';
 import '../../../../../core/error/result.dart';
 import '../../../../../core/usecase/usecase.dart';
+import '../../../domain/entities/goal_failure.dart';
 import '../../../domain/entities/session.dart';
 import '../../../domain/entities/subscription.dart';
 import '../../../domain/usecases/get_session.dart';
@@ -153,9 +154,15 @@ class SessionDetailBloc extends Bloc<SessionDetailEvent, SessionDetailState> {
         notice: SessionNotice.sent,
         noticeId: state.noticeId + 1,
       ),
-      Err(:final failure) => state.copyWith(
+      Err(failure: GoalFailure(type: GoalFailureType.premiumRequired)) =>
+        state.copyWith(
+          action: SessionAction.none,
+          failure: () => const GoalFailure(GoalFailureType.premiumRequired),
+        ),
+      Err() => state.copyWith(
         action: SessionAction.none,
-        failure: () => failure,
+        notice: SessionNotice.sendFailed,
+        noticeId: state.noticeId + 1,
       ),
     });
   }

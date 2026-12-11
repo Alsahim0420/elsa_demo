@@ -451,10 +451,13 @@ void main() {
       expect(ready.mode, SessionMode.indoor);
       expect(ready.isPremium, isFalse);
 
-      bloc.add(const SessionModeChanged(SessionMode.outdoor));
-      wait = until(bloc.stream, (s) => s.notice == SessionNotice.sent);
+      // Free: enviar pide Premium (ACT-005).
+      wait = until(bloc.stream, (s) => s.failure != null);
       bloc.add(const SessionSendPressed());
-      expect((await wait).mode, SessionMode.outdoor);
+      expect(
+        (await wait).failure,
+        const GoalFailure(GoalFailureType.premiumRequired),
+      );
 
       final day = DateTime(2026, 12, 12);
       wait = until(bloc.stream, (s) => s.failure != null);
@@ -467,6 +470,16 @@ void main() {
       wait = until(bloc.stream, (s) => s.notice == SessionNotice.premium);
       bloc.add(const SessionPremiumRequested());
       expect((await wait).tier, SubscriptionTier.premium);
+
+      bloc.add(const SessionModeChanged(SessionMode.outdoor));
+      wait = until(bloc.stream, (s) => s.notice == SessionNotice.sent);
+      bloc.add(const SessionSendPressed());
+      expect((await wait).mode, SessionMode.outdoor);
+
+      w.remote.failSend = true;
+      wait = until(bloc.stream, (s) => s.notice == SessionNotice.sendFailed);
+      bloc.add(const SessionSendPressed());
+      await wait;
 
       wait = until(bloc.stream, (s) => s.notice == SessionNotice.moved);
       bloc.add(SessionRescheduleSubmitted(day));

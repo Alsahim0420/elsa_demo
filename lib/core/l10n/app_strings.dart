@@ -192,6 +192,66 @@ abstract class AppStrings {
   String get openSettings;
   String integrationConnectError(String name);
 
+  // ── Actividades e integraciones (Penpot · 06) ─────────────────────────
+  String get devicesTitle;
+  String get devicesErrorTitle;
+  String get devicesLoadError;
+  String get integrationDisconnected;
+  String get integrationConnecting;
+  String get integrationSyncing;
+  String get integrationConnected;
+  String get integrationError;
+  String get integrationPermissionDenied;
+  String get integrationReconnectRequired;
+  String get integrationConnect;
+  String get integrationSyncNow;
+  String get integrationDisconnect;
+  String get integrationReconnect;
+  String integrationLastSync(DateTime at, DateTime now);
+  String integrationDisconnectTitle(String name);
+  String integrationDisconnectMessage(String name);
+  String integrationUnlinked(String name);
+  String integrationSynced(String name, int completedSessions);
+  String integrationSyncError(String name);
+  String oauthSuccessTitle(String name);
+  String oauthSuccessMessage(String name);
+  String get oauthErrorTitle;
+  String oauthLinkedElsewhere(String name);
+  String get oauthBackToProfile;
+  String get healthTitle;
+  String get healthHistory;
+  String get healthReads;
+  String get profileDevices;
+
+  // ── Compartir mi ubicación (Penpot · 06) ──────────────────────────────
+  String get shareLocation;
+  String contactLine(String name, String phone);
+  String get trackingOtherNumber;
+  String get trackingOtherPlaceholder;
+  String get trackingSyncCardTitle;
+  String get trackingSyncCardAction;
+  String get trackingDisclaimer;
+  String get trackingAccept;
+  String trackingConsent(List<String> names, List<String> phones);
+  String get trackingPhoneInvalid;
+  String get trackingNoRecipient;
+  String get trackingPermissionTitle;
+  String get trackingPermissionMessage;
+  String get trackingGoToSettings;
+  String get trackingActiveTitle;
+  String get trackingActiveMessage;
+  String get trackingCloseFirst;
+  String get trackingSharing;
+  String get trackingProfileData;
+  String get trackingHeight;
+  String trackingHeightValue(double meters);
+  String get trackingStop;
+  String get trackingSendFailed;
+  String get trackingStopped;
+  String get trackingStartError;
+  String get trackingStopError;
+  String get trackingLoadError;
+
   // ── Primeros pasos ────────────────────────────────────────────────────
   String get gettingStartedTitle;
   String get stepCompleteProfile;
@@ -455,6 +515,11 @@ abstract class AppStrings {
   String get skipSession;
   String get sessionMoved;
   String get sessionSent;
+  String get sessionSendFailed;
+  String get premiumSendTitle;
+  String get premiumSendMessage;
+  String get tierFreeSendBody;
+  String get tierPremiumSendBody;
   String get skippedTitle;
   String get skippedMessage;
   String get skipReasonLabel;
@@ -1605,7 +1670,18 @@ class AppStringsEs extends AppStrings {
   @override
   String get sessionMoved => 'Sesión movida'; // propuesto
   @override
-  String get sessionSent => 'Sesión enviada a tu dispositivo'; // propuesto
+  String get sessionSent => 'Enviado';
+  @override
+  String get sessionSendFailed => 'Error de envío';
+  @override
+  String get premiumSendTitle => 'Envía tus entrenos al dispositivo';
+  @override
+  String get premiumSendMessage =>
+      'Manda rutas y sesiones a tu Garmin, Wahoo o Karoo con Premium.';
+  @override
+  String get tierFreeSendBody => 'Sin envío al dispositivo';
+  @override
+  String get tierPremiumSendBody => 'Envías rutas y sesiones a tu reloj.';
   @override
   String get skippedTitle => 'Entrenamiento saltado';
   @override
@@ -1943,6 +2019,171 @@ class AppStringsEs extends AppStrings {
   @override
   String chartDay(DateTime date) =>
       '${date.day} ${_monthsShort[date.month - 1]}';
+
+  // ── Actividades e integraciones ───────────────────────────────────────
+  @override
+  String get devicesTitle => 'Dispositivos';
+  @override
+  String get devicesErrorTitle => 'Algo salió mal'; // propuesto
+  @override
+  String get devicesLoadError => // propuesto
+      'No pudimos cargar tus dispositivos. Revisa tu conexión.';
+  @override
+  String get integrationDisconnected => 'Desconectado';
+  @override
+  String get integrationConnecting => 'Conectando'; // propuesto
+  @override
+  String get integrationSyncing => 'Sincronizando';
+  @override
+  String get integrationConnected => 'Conectado';
+  @override
+  String get integrationError => 'Error';
+  @override
+  String get integrationPermissionDenied => 'Permiso denegado';
+  @override
+  String get integrationReconnectRequired => 'Reconexión necesaria';
+  @override
+  String get integrationConnect => 'Conectar';
+  @override
+  String get integrationSyncNow => 'Sincronizar ahora';
+  @override
+  String get integrationDisconnect => 'Desconectar';
+  @override
+  String get integrationReconnect => 'Reconectar';
+  @override
+  String integrationLastSync(DateTime at, DateTime now) {
+    final day = DateTime(at.year, at.month, at.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = today.difference(day).inDays;
+    final when = switch (diff) {
+      0 => 'hoy',
+      1 => 'ayer', // propuesto
+      _ => dayMonth(at), // propuesto
+    };
+    final h12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
+    final period = at.hour < 12 ? 'a. m.' : 'p. m.';
+    return 'Última sincronización: $when, '
+        '$h12:${at.minute.toString().padLeft(2, '0')} $period';
+  }
+
+  @override
+  String integrationDisconnectTitle(String name) => '¿Desconectar $name?'; // propuesto
+  @override
+  String integrationDisconnectMessage(String name) => // propuesto
+      'Dejaremos de traer tus actividades de $name. '
+      'Lo que ya sincronizaste se queda.';
+  @override
+  String integrationUnlinked(String name) => '$name desconectado'; // propuesto
+  @override
+  String integrationSynced(String name, int completedSessions) => // propuesto
+  switch (completedSessions) {
+    0 => '$name sincronizado',
+    1 => '$name sincronizado · completamos 1 sesión de tu plan',
+    _ =>
+      '$name sincronizado · completamos $completedSessions sesiones '
+          'de tu plan',
+  };
+  @override
+  String integrationSyncError(String name) => // propuesto
+      'No pudimos sincronizar $name. Inténtalo de nuevo.';
+  @override
+  String oauthSuccessTitle(String name) => '${name.toUpperCase()} CONECTADO!';
+  @override
+  String oauthSuccessMessage(String name) =>
+      'Tu cuenta de $name fue vinculada exitosamente. '
+      'Sincronizando actividades...';
+  @override
+  String get oauthErrorTitle => 'ERROR DE CONEXION';
+  @override
+  String oauthLinkedElsewhere(String name) =>
+      'Esta cuenta de $name ya está conectada a otro perfil de ELSA. '
+      'Desconéctala allí o escríbenos a soporte para pasarla a esta cuenta.';
+  @override
+  String get oauthBackToProfile => 'VOLVER AL PERFIL';
+  @override
+  String get healthTitle => 'Apple Health (iOS)';
+  @override
+  String get healthHistory => 'Traeremos tus entrenos de los últimos 30 días.';
+  @override
+  String get healthReads =>
+      'Qué leemos: entrenamientos, frecuencia cardíaca, distancia, calorías '
+      'activas, rutas de caminata y carrera, y conteo de pasos.';
+  @override
+  String get profileDevices => 'Dispositivos'; // propuesto (fila en Perfil)
+
+  // ── Compartir mi ubicación ────────────────────────────────────────────
+  @override
+  String get shareLocation => 'Compartir mi ubicación';
+  @override
+  String contactLine(String name, String phone) => '$name · $phone';
+  @override
+  String get trackingOtherNumber => 'Otro número';
+  @override
+  String get trackingOtherPlaceholder => 'Ej.: 310 555 0142';
+  @override
+  String get trackingSyncCardTitle => 'Sincroniza tus salidas automáticamente.';
+  @override
+  String get trackingSyncCardAction => 'Conectar';
+  @override
+  String get trackingDisclaimer =>
+      'Es un seguimiento, no un sistema de auxilio.';
+  @override
+  String get trackingAccept => 'Aceptar';
+  @override
+  String trackingConsent(List<String> names, List<String> phones) {
+    final parts = [...names, for (final p in phones) 'al $p'];
+    final who = parts.length == 1
+        ? parts.single
+        : '${parts.sublist(0, parts.length - 1).join(', ')} y ${parts.last}';
+    return 'Se envía a $who hasta que termines o 10 horas.';
+  }
+
+  @override
+  String get trackingPhoneInvalid => // propuesto
+      'Escribe un celular de 10 dígitos que empiece por 3.';
+  @override
+  String get trackingNoRecipient => // propuesto
+      'Elige tu contacto o escribe otro número.';
+  @override
+  String get trackingPermissionTitle =>
+      'Falta el permiso de ubicación en segundo plano.';
+  @override
+  String get trackingPermissionMessage => 'Actívalo en Ajustes.';
+  @override
+  String get trackingGoToSettings => 'Ir a Ajustes';
+  @override
+  String get trackingActiveTitle => 'Ya tienes un seguimiento activo';
+  @override
+  String get trackingActiveMessage =>
+      'Solo puedes tener un seguimiento activo. Para empezar otro, cierra el '
+      'primero.';
+  @override
+  String get trackingCloseFirst => 'Cerrar el primero';
+  @override
+  String get trackingSharing => 'Compartiendo hasta que termines';
+  @override
+  String get trackingProfileData => 'Datos del perfil';
+  @override
+  String get trackingHeight => 'Altura';
+  @override
+  String trackingHeightValue(double meters) =>
+      '${meters.toStringAsFixed(2).replaceAll('.', ',')} m';
+  @override
+  String get trackingStop => 'Cortar';
+  @override
+  String get trackingSendFailed => 'El número no tiene WhatsApp o está mal.';
+  @override
+  String get trackingStopped => // propuesto
+      'Dejaste de compartir tu ubicación.';
+  @override
+  String get trackingStartError => // propuesto
+      'No pudimos empezar el seguimiento. Inténtalo de nuevo.';
+  @override
+  String get trackingStopError => // propuesto
+      'No pudimos cortar el seguimiento. Inténtalo de nuevo.';
+  @override
+  String get trackingLoadError => // propuesto
+      'No pudimos cargar tus contactos. Revisa tu conexión.';
 
   static String _signed(int v) => v >= 0 ? '+$v' : '$v';
 }

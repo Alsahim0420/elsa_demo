@@ -94,6 +94,28 @@ import '../../features/training/domain/usecases/get_week_analysis.dart';
 import '../../features/training/domain/usecases/save_recovery_metrics.dart';
 import '../../features/training/presentation/bloc/training_today/training_today_bloc.dart';
 import '../../features/training/presentation/bloc/training_week/training_week_bloc.dart';
+import '../../features/integrations/data/datasources/fake_integrations_remote_data_source.dart';
+import '../../features/integrations/data/datasources/health_data_source.dart';
+import '../../features/integrations/data/datasources/integrations_remote_data_source.dart';
+import '../../features/integrations/data/datasources/provider_auth_data_source.dart';
+import '../../features/integrations/data/repositories/integrations_repository_impl.dart';
+import '../../features/integrations/domain/entities/integration_provider.dart';
+import '../../features/integrations/domain/repositories/integrations_repository.dart';
+import '../../features/integrations/domain/usecases/connect_integration.dart';
+import '../../features/integrations/domain/usecases/disconnect_integration.dart';
+import '../../features/integrations/domain/usecases/get_connections.dart';
+import '../../features/integrations/domain/usecases/open_integration_settings.dart';
+import '../../features/integrations/domain/usecases/sync_integration.dart';
+import '../../features/integrations/domain/usecases/watch_connections.dart';
+import '../../features/integrations/presentation/bloc/devices/devices_bloc.dart';
+import '../../features/integrations/presentation/bloc/health_permission/health_permission_bloc.dart';
+import '../../features/integrations/presentation/bloc/oauth_return/oauth_return_bloc.dart';
+import '../../features/live_tracking/data/datasources/live_tracking_remote_data_source.dart';
+import '../../features/live_tracking/data/datasources/location_data_source.dart';
+import '../../features/live_tracking/data/repositories/tracking_repository_impl.dart';
+import '../../features/live_tracking/domain/repositories/tracking_repository.dart';
+import '../../features/live_tracking/domain/usecases/tracking_usecases.dart';
+import '../../features/live_tracking/presentation/bloc/tracking/tracking_bloc.dart';
 import '../../features/onboarding/data/datasources/fake_health_permission_service.dart';
 import '../../features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import '../../features/onboarding/data/datasources/onboarding_local_data_source.dart';
@@ -138,6 +160,11 @@ final sl = GetIt.instance;
 ///   pasa de [homeSlowAfter] muestra la demora (cero la desactiva).
 /// - Entreno: servidor simulado para rendimiento, recuperación y zonas; el
 ///   plan y las sesiones vienen de objetivos.
+/// - Integraciones: servidor, autorización web (OAuth) y Apple Health
+///   simulados. Sincronizar completa sesiones del plan con los casos de uso
+///   de objetivos.
+/// - Compartir mi ubicación: servidor (envío por WhatsApp) y permiso de
+///   ubicación simulados.
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
@@ -151,6 +178,11 @@ Future<void> initDependencies({
   HomeRemoteDataSource? homeRemote,
   Duration homeSlowAfter = const Duration(seconds: 6),
   TrainingRemoteDataSource? trainingRemote,
+  IntegrationsRemoteDataSource? integrationsRemote,
+  ProviderAuthDataSource? providerAuth,
+  HealthDataSource? healthData,
+  LiveTrackingRemoteDataSource? trackingRemote,
+  LocationDataSource? locationData,
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -466,6 +498,72 @@ Future<void> initDependencies({
         getWeekAnalysis: sl(),
         getPerformanceTrend: sl(),
         watchSessionChanges: sl(),
+      ),
+    );
+
+  // ── Integraciones · datos ─────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<IntegrationsRemoteDataSource>(
+      () => integrationsRemote ?? FakeIntegrationsRemoteDataSource(),
+    )
+    ..registerLazySingleton<ProviderAuthDataSource>(
+      () => providerAuth ?? FakeProviderAuthDataSource(),
+    )
+    ..registerLazySingleton<HealthDataSource>(
+      () => healthData ?? FakeHealthDataSource(),
+    )
+    ..registerLazySingleton<IntegrationsRepository>(
+      () => IntegrationsRepositoryImpl(remote: sl(), auth: sl(), health: sl()),
+    )
+    // ── Integraciones · dominio ─────────────────────────────────────────
+    ..registerLazySingleton(() => GetConnections(sl()))
+    ..registerLazySingleton(() => WatchConnections(sl()))
+    ..registerLazySingleton(() => ConnectIntegration(sl()))
+    ..registerLazySingleton(() => DisconnectIntegration(sl()))
+    ..registerLazySingleton(() => OpenIntegrationSettings(sl()))
+    ..registerLazySingleton(() => SyncIntegration(sl(), sl(), sl()))
+    // ── Integraciones · presentación ────────────────────────────────────
+    ..registerFactory(
+      () => DevicesBloc(
+        getConnections: sl(),
+        connect: sl(),
+        disconnect: sl(),
+        sync: sl(),
+        openSettings: sl(),
+        watchConnections: sl(),
+      ),
+    )
+    ..registerFactoryParam<OAuthReturnBloc, IntegrationProvider, bool>(
+      (provider, linkedElsewhere) => OAuthReturnBloc(
+        connect: sl(),
+        sync: sl(),
+        provider: provider,
+        linkedElsewhere: linkedElsewhere,
+      ),
+    )
+    ..registerFactory(() => HealthPermissionBloc(connect: sl(), sync: sl()));
+
+  // ── Compartir mi ubicación ────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<LiveTrackingRemoteDataSource>(
+      () => trackingRemote ?? FakeLiveTrackingRemoteDataSource(),
+    )
+    ..registerLazySingleton<LocationDataSource>(
+      () => locationData ?? FakeLocationDataSource(),
+    )
+    ..registerLazySingleton<TrackingRepository>(
+      () => TrackingRepositoryImpl(remote: sl(), location: sl()),
+    )
+    ..registerLazySingleton(() => LoadTrackingSetup(sl()))
+    ..registerLazySingleton(() => StartTracking(sl()))
+    ..registerLazySingleton(() => StopTracking(sl()))
+    ..registerLazySingleton(() => OpenLocationSettings(sl()))
+    ..registerFactory(
+      () => TrackingBloc(
+        loadSetup: sl(),
+        startTracking: sl(),
+        stopTracking: sl(),
+        openSettings: sl(),
       ),
     );
 }

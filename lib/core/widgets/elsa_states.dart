@@ -29,6 +29,8 @@ class ElsaScreenState extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.secondaryLabel,
+    this.onSecondary,
   });
 
   final ElsaScreenStateKind kind;
@@ -36,6 +38,11 @@ class ElsaScreenState extends StatelessWidget {
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Segunda acción, botón `text` bajo la principal (p. ej. «VOLVER AL
+  /// PERFIL» en ACT-004).
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +81,14 @@ class ElsaScreenState extends StatelessWidget {
           if (actionLabel != null) ...[
             const SizedBox(height: ElsaSpace.space2 + ElsaSpace.space4),
             ElsaButton(label: actionLabel!, onPressed: onAction),
+          ],
+          if (secondaryLabel != null) ...[
+            const SizedBox(height: ElsaSpace.space2),
+            ElsaButton(
+              label: secondaryLabel!,
+              onPressed: onSecondary,
+              variant: ElsaButtonVariant.text,
+            ),
           ],
         ],
       ),

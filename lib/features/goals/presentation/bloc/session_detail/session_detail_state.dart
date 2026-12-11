@@ -13,7 +13,18 @@ enum SessionAction {
 }
 
 /// Aviso emergente tras una acción.
-enum SessionNotice { none, markedDone, skipped, undone, moved, sent, premium }
+enum SessionNotice {
+  none,
+  markedDone,
+  skipped,
+  undone,
+  moved,
+  sent,
+
+  /// «Error de envío» (ACT-005).
+  sendFailed,
+  premium,
+}
 
 final class SessionDetailState {
   const SessionDetailState({

@@ -56,7 +56,7 @@ class ElsaInfoCard extends StatelessWidget {
   const ElsaInfoCard({
     super.key,
     required this.title,
-    required this.body,
+    this.body,
     this.illustration,
     this.actionLabel,
     this.onAction,
@@ -64,7 +64,10 @@ class ElsaInfoCard extends StatelessWidget {
   });
 
   final String title;
-  final String body;
+
+  /// Sin texto, solo título y acción (p. ej. «Sincroniza tus salidas
+  /// automáticamente.» en ACT-007).
+  final String? body;
 
   /// Toda la card es el botón (p. ej. «Entrada · Primeros pasos n / 8»).
   final VoidCallback? onTap;
@@ -107,8 +110,10 @@ class ElsaInfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: t.titleMd),
-                const SizedBox(height: ElsaSpace.space2),
-                Text(body, style: t.bodySm),
+                if (body != null) ...[
+                  const SizedBox(height: ElsaSpace.space2),
+                  Text(body!, style: t.bodySm),
+                ],
                 if (actionLabel != null) ...[
                   const SizedBox(height: ElsaSpace.space2),
                   ElsaLinkArrow(label: actionLabel!, onPressed: onAction),

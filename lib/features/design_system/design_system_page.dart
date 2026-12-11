@@ -927,6 +927,60 @@ class _Gallery extends StatelessWidget {
             const Center(child: ElsaLoadingElsa()),
           ],
         ),
+        _Section(
+          title: 'Actividades e integraciones (SD 11.14 y propuestos)',
+          children: [
+            ElsaDeviceItem(
+              name: 'Strava',
+              connected: true,
+              onToggle: (_) {},
+              logoImage: const AssetImage('assets/integrations/strava.png'),
+              statusLabel: 'Conectado',
+              status: ElsaStatus.success,
+              detail: 'Última sincronización: hoy, 6:12 a. m.',
+              actions: [
+                ElsaDeviceAction(label: 'Sincronizar ahora', onPressed: () {}),
+                ElsaDeviceAction(label: 'Desconectar', onPressed: () {}),
+              ],
+            ),
+            const ElsaDeviceItem(
+              name: 'Polar',
+              connected: true,
+              logoImage: AssetImage('assets/integrations/polar.png'),
+              statusLabel: 'Sincronizando',
+              status: ElsaStatus.info,
+              actions: [ElsaDeviceAction(label: 'Sincronizando')],
+            ),
+            ElsaDeviceItem(
+              name: 'Apple Health',
+              connected: false,
+              onToggle: (_) {},
+              statusLabel: 'Permiso denegado',
+              status: ElsaStatus.warning,
+              actions: [
+                ElsaDeviceAction(label: 'Reconectar', onPressed: () {}),
+              ],
+            ),
+            // `Card informativa (SD 11.10)` sin texto (ACT-007).
+            ElsaInfoCard(
+              title: 'Sincroniza tus salidas automáticamente.',
+              actionLabel: 'Conectar',
+              onAction: () {},
+            ),
+            // Estado de pantalla con dos acciones (ACT-004).
+            ElsaScreenState(
+              kind: ElsaScreenStateKind.error,
+              title: 'ERROR DE CONEXION',
+              message:
+                  'Esta cuenta de Strava ya está conectada a otro perfil de '
+                  'ELSA.',
+              actionLabel: 'Reintentar',
+              onAction: () {},
+              secondaryLabel: 'VOLVER AL PERFIL',
+              onSecondary: () {},
+            ),
+          ],
+        ),
       ],
     );
   }

@@ -1,3 +1,5 @@
+import '../../features/integrations/domain/entities/integration_provider.dart';
+
 /// Nombres de ruta de la app.
 abstract final class AppRoutes {
   static const splash = '/';
@@ -23,6 +25,12 @@ abstract final class AppRoutes {
   static const racePlan = '/plan-de-carrera';
   static const session = '/sesion';
 
+  /// Actividades e integraciones (Penpot · 06).
+  static const integrations = '/integraciones';
+  static const oauthReturn = '/integraciones/vuelta';
+  static const healthPermission = '/integraciones/salud';
+  static const shareLocation = '/compartir-ubicacion';
+
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
 
@@ -36,6 +44,10 @@ abstract final class AppRoutes {
     racePlanSetup,
     racePlan,
     session,
+    integrations,
+    oauthReturn,
+    healthPermission,
+    shareLocation,
   };
 
   /// Accesibles con cualquier estado (herramientas internas).
@@ -97,4 +109,13 @@ class RacePlanArgs {
 class SessionArgs {
   const SessionArgs(this.sessionId);
   final String sessionId;
+}
+
+/// Argumentos de [AppRoutes.oauthReturn]: cómo volvió la autorización.
+class OAuthReturnArgs {
+  const OAuthReturnArgs(this.provider, {this.linkedElsewhere = false});
+  final IntegrationProvider provider;
+
+  /// La cuenta ya está en otro perfil de ELSA («ERROR DE CONEXION»).
+  final bool linkedElsewhere;
 }

@@ -53,6 +53,18 @@ class _SessionView extends StatelessWidget {
     if (date != null) bloc.add(SessionRescheduleSubmitted(date));
   }
 
+  /// «Enviar al dispositivo»: con Free, antes la hoja Premium (ACT-005).
+  Future<void> send(BuildContext context) async {
+    final bloc = context.read<SessionDetailBloc>();
+    if (!bloc.state.isPremium) {
+      if (await showPremiumSheet(context, reason: PremiumReason.sendToDevice)) {
+        bloc.add(const SessionPremiumRequested());
+      }
+      return;
+    }
+    bloc.add(const SessionSendPressed());
+  }
+
   void _notify(BuildContext context, SessionDetailState state) {
     final s = context.strings;
     final bloc = context.read<SessionDetailBloc>();
@@ -74,6 +86,12 @@ class _SessionView extends StatelessWidget {
         showElsaToast(context, message: s.sessionMoved);
       case SessionNotice.sent:
         showElsaToast(context, message: s.sessionSent);
+      case SessionNotice.sendFailed:
+        showElsaToast(
+          context,
+          message: s.sessionSendFailed,
+          status: ElsaStatus.danger,
+        );
       case SessionNotice.premium:
         showElsaToast(context, message: s.premiumActivated);
       case SessionNotice.none:
@@ -130,7 +148,7 @@ class _SessionView extends StatelessWidget {
           variant: ElsaButtonVariant.outlineBrand,
           expand: true,
           loading: state.action == SessionAction.sending,
-          onPressed: busy ? null : () => bloc.add(const SessionSendPressed()),
+          onPressed: busy ? null : () => send(context),
         ),
         // Propuestos: completar u omitir desde aquí (Penpot no lo muestra).
         Row(
@@ -281,6 +299,18 @@ class _SessionBody extends StatelessWidget {
           ElsaSessionProfile(
             label: s.blockName(block.kind),
             caption: s.blockCaption(block.minutes, block.zone),
+          ),
+        ],
+        if (session.status == SessionStatus.planned &&
+            DateUtils.isSameDay(session.date, state.now)) ...[
+          const SizedBox(height: ElsaSpace.space6),
+          // Propuesto: entrada a «Compartir mi ubicación» (ACT-007).
+          Center(
+            child: ElsaLinkArrow(
+              label: s.shareLocation,
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.shareLocation),
+            ),
           ),
         ],
         if (failure != null) ...[

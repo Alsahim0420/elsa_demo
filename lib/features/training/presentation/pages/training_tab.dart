@@ -89,9 +89,12 @@ class _TrainingContent extends StatelessWidget {
           Navigator.of(context)
               .pushNamed(AppRoutes.session, arguments: SessionArgs(id)),
       openCoach: () => onOpenTab(HomeTab.coach),
-      connectDevice: () => Navigator.of(context).pushNamed(AppRoutes.devices),
+      connectDevice: () =>
+          Navigator.of(context).pushNamed(AppRoutes.integrations),
       wantPlan: () => _wantPlan(context),
       generatePlan: () => _generatePlan(context),
+      shareLocation: () =>
+          Navigator.of(context).pushNamed(AppRoutes.shareLocation),
     );
 
     return ListView(

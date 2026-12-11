@@ -15,6 +15,10 @@ import '../../features/goals/presentation/pages/race_plan_page.dart';
 import '../../features/goals/presentation/pages/race_plan_setup_page.dart';
 import '../../features/goals/presentation/pages/session_detail_page.dart';
 import '../../features/home/presentation/pages/home_shell_page.dart';
+import '../../features/integrations/presentation/pages/devices_page.dart';
+import '../../features/integrations/presentation/pages/health_permission_page.dart';
+import '../../features/integrations/presentation/pages/oauth_return_page.dart';
+import '../../features/live_tracking/presentation/pages/tracking_page.dart';
 import '../../features/onboarding/domain/entities/onboarding_progress.dart';
 import '../../features/onboarding/presentation/pages/device_connect_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
@@ -84,6 +88,15 @@ class AppRouter {
       args: args,
       onToggleTheme: onToggleTheme,
     ),
+    AppRoutes.integrations => DevicesPage(onToggleTheme: onToggleTheme),
+    AppRoutes.oauthReturn when args is OAuthReturnArgs => OAuthReturnPage(
+      args: args,
+    ),
+    AppRoutes.healthPermission => HealthPermissionPage(
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.shareLocation => TrackingPage(onToggleTheme: onToggleTheme),
+    AppRoutes.oauthReturn => DevicesPage(onToggleTheme: onToggleTheme),
     // Sin argumentos (p. ej. enlace roto): a Inicio.
     AppRoutes.goal ||
     AppRoutes.racePlanSetup ||
