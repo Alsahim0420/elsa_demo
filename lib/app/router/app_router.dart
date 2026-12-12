@@ -31,6 +31,11 @@ import '../../features/profile/presentation/pages/preferences_page.dart';
 import '../../features/profile/presentation/pages/privacy_page.dart';
 import '../../features/profile/presentation/pages/zones_page.dart';
 import 'app_redirect.dart';
+import '../../features/social/presentation/pages/athlete_page.dart';
+import '../../features/social/presentation/pages/compose_post_page.dart';
+import '../../features/social/presentation/pages/discover_page.dart';
+import '../../features/social/presentation/pages/post_detail_page.dart';
+import '../../features/social/presentation/pages/post_visibility_page.dart';
 import 'app_routes.dart';
 
 /// Construye las rutas aplicando [appRedirect] también a la navegación
@@ -119,7 +124,18 @@ class AppRouter {
       args: args is CoachChatArgs ? args : const CoachChatArgs(),
       onToggleTheme: onToggleTheme,
     ),
+    AppRoutes.discover => DiscoverPage(onToggleTheme: onToggleTheme),
+    AppRoutes.post when args is PostArgs => PostDetailPage(args: args),
+    AppRoutes.athlete when args is AthleteArgs => AthletePage(args: args),
+    AppRoutes.composePost => ComposePostPage(
+      args: args is ComposePostArgs ? args : const ComposePostArgs(),
+    ),
+    AppRoutes.postVisibility when args is PostVisibilityArgs =>
+      PostVisibilityPage(args: args),
     // Sin argumentos (p. ej. enlace roto): a Inicio.
+    AppRoutes.post ||
+    AppRoutes.athlete ||
+    AppRoutes.postVisibility ||
     AppRoutes.goal ||
     AppRoutes.racePlanSetup ||
     AppRoutes.racePlan ||

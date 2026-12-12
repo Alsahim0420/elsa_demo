@@ -58,10 +58,9 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   «Reprogramar» (pasados deshabilitados) y el aviso «No encontramos esta
   carrera…». Escritorio pendiente.
 
-- Inicio (`features/home/`, solo móvil): el feed social se ve con
-  esqueletos; Comunidad dice «Muy pronto»; «Ver mi plan» y el
-  calendario llevan a Entreno (propuesto); deslizar para refrescar
-  (`ElsaRefresh`) es propuesto. Escritorio y tableta no se hacen.
+- Inicio (`features/home/`, solo móvil): Comunidad dice «Muy pronto»;
+  «Ver mi plan» y el calendario llevan a Entreno (propuesto); deslizar para
+  refrescar (`ElsaRefresh`) es propuesto. Escritorio y tableta no se hacen.
 
 - Entreno (`features/training/`, solo móvil, Hoy y Semana): falta que
   diseño valide lo propuesto sin Penpot: gráficas de líneas
@@ -96,6 +95,17 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   pronto»: falta decidir con Pablo el paquete de cámara o galería.
   Términos y Privacidad: falta la URL. Mis QRs, Ver todo, Deporte principal
   y Zona de privacidad del mapa dicen «Muy pronto».
+
+- Feed social (`features/social/`, solo móvil): Inicio muestra «Feed social»
+  (solo a quien sigo) y «Mi feed» (lo mío). Todo pasa por `SocialChange`:
+  no guardar conteos en otra parte; seguidos y seguidores de Mi Perfil
+  también salen de ahí. Falta que diseño valide lo propuesto (no está en
+  Penpot): detalle con comentarios, perfil público, publicar («Compartir
+  actividad» en `/sesion` hecha y «Publicar en el feed» en Mi Perfil),
+  reportar, bloquear, ocultar, textos, logros y fotos. Por decidir con Pablo:
+  paquete para elegir foto (`image_picker`) y para compartir fuera de la app
+  (`share_plus`); hoy dicen «Muy pronto». El mapa y la gráfica de la tarjeta
+  son un hueco con icono, igual que en Penpot.
 
 - Coach IA (`features/coach/`, solo móvil): el modelo vive en el backend
   (`CoachRemoteDataSource`, contrato en la guía); hoy responde

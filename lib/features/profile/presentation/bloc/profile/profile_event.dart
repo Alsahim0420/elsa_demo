@@ -33,3 +33,8 @@ final class _ProfileConnectionsChanged extends ProfileEvent {
   const _ProfileConnectionsChanged(this.connections);
   final List<IntegrationConnection> connections;
 }
+
+final class _ProfileCountsChanged extends ProfileEvent {
+  const _ProfileCountsChanged(this.counts);
+  final SocialCounts counts;
+}

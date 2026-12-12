@@ -159,13 +159,8 @@ abstract class AppStrings {
   // ── Inicio · feed ─────────────────────────────────────────────────────
   String get homeFeedLabel;
   String get homeFeedSocial;
-  String homeFeedSocialCount(int count);
   String get homeFeedMine;
-  String get homePlannedActivities;
-  String get homeDoneActivities;
-  String get homeFeedEmpty;
   String get homeFeedError;
-  String homeSessionDate(DateTime date);
   String get homeSoonTitle;
 
   // ── Onboarding · comunes ──────────────────────────────────────────────
@@ -889,6 +884,128 @@ abstract class AppStrings {
   String get coachLoad;
   String coachTime(DateTime at);
   String get coachTyping;
+
+  // ── Feed social (Penpot · 09) ─────────────────────────────────────────
+  String get feedFilterLabel;
+  String get feedFilterAll;
+  String get feedFilterClubs;
+  String get feedFilterCycling;
+  String get feedFilterRunning;
+  String get feedRouteMap;
+  String get feedHeartRate;
+  String get feedDistance;
+  String get feedTime;
+  String get feedTrimps;
+  String get feedTss;
+  String get feedElevation;
+  String get feedPace;
+  String feedPaceValue(int secondsPerKm);
+  String get feedFirstLike;
+  String get feedErrorMessage;
+  String get feedNoFollowingTitle;
+  String get feedNoFollowingBody;
+  String get feedQuietTitle;
+  String get feedQuietBody;
+  String get feedFilterEmptyTitle;
+  String get feedFilterEmptyBody;
+  String get feedMineEmptyTitle;
+  String get feedMineEmptyBody;
+  String get feedMoreError;
+  String get feedEnd;
+  String get feedRefreshFailed;
+  String get feedPhotoLabel;
+  String get feedPhotoError;
+  String get feedAchievement;
+  String feedLikes(int count, {required bool liked});
+  String feedComments(int count);
+  String get feedShare;
+  String get discoverTitle;
+  String get discoverSearch;
+  String get discoverEmptyTitle;
+  String get discoverEmptyBody;
+  String get discoverNoneTitle;
+  String get discoverNoneBody;
+  String get discoverError;
+  String get follow;
+  String get followingLabel;
+  String followPerson(String name);
+  String followingPerson(String name);
+  String unfollowTitle(String name);
+  String get unfollowBody;
+  String get unfollowConfirm;
+  String get followFailed;
+  String get visibilityTitle;
+  String get visibilityEveryoneBody;
+  String get visibilityFollowersBody;
+  String get visibilityOnlyMeBody;
+  String get visibilityUseDefault;
+  String get visibilitySaved;
+  String get moreOptions;
+  String get postTitle;
+  String get postError;
+  String get postGoneTitle;
+  String get postGoneBody;
+  String get commentsTitle;
+  String get commentsEmpty;
+  String get commentsError;
+  String get commentsMore;
+  String get commentPlaceholder;
+  String get commentSend;
+  String get commentFailed;
+  String get commentDelete;
+  String get commentDeleteTitle;
+  String get commentDeleteFailed;
+  String get cantUndo;
+  String get undo;
+  String get postHide;
+  String get postHidden;
+  String get postReport;
+  String get postVisibility;
+  String get postDelete;
+  String get postDeleteTitle;
+  String get postDeleteConfirm;
+  String get postDeleted;
+  String get postDeleteFailed;
+  String get likeFailed;
+  String get actionFailed;
+  String get reportTitle;
+  String get reportBody;
+  String get reportSpam;
+  String get reportHarassment;
+  String get reportInappropriate;
+  String get reportFalse;
+  String get reportOther;
+  String get reportSend;
+  String get reported;
+  String blockPerson(String name);
+  String blockTitle(String name);
+  String get blockBody;
+  String get blockConfirm;
+  String get blocked;
+  String get athleteTitle;
+  String get athleteError;
+  String get athleteGoneTitle;
+  String get athleteGoneBody;
+  String get athletePrivateTitle;
+  String athletePrivateBody(String name);
+  String get athleteNoPosts;
+  String get athleteNoPostsBody;
+  String get composeActivityTitle;
+  String get composeTextTitle;
+  String get composeNameLabel;
+  String get composeNameHint;
+  String get composeTextLabel;
+  String get composeTextOptional;
+  String get composeTextHint;
+  String get composeAddPhoto;
+  String get composePublish;
+  String get composePublished;
+  String get composeLoadError;
+  String get composeFailed;
+  String get composeAlreadyShared;
+  String get composeEntry;
+  String tooLong(int max);
+  String socialWhen(DateTime at, DateTime now);
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -1212,24 +1329,11 @@ class AppStringsEs extends AppStrings {
   @override
   String get homeFeedLabel => 'Feed'; // propuesto
   @override
-  String get homeFeedSocial => 'FEED SOCIAL';
+  String get homeFeedSocial => 'Feed social';
   @override
-  String homeFeedSocialCount(int count) =>
-      count == 0 ? homeFeedSocial : 'FEED SOCIAL · $count';
-  @override
-  String get homeFeedMine => 'MI FEED';
-  @override
-  String get homePlannedActivities => 'Actividades planeadas';
-  @override
-  String get homeDoneActivities => 'Actividades realizadas';
-  @override
-  String get homeFeedEmpty => 'Aún no hay actividad';
+  String get homeFeedMine => 'Mi feed';
   @override
   String get homeFeedError => 'No se pudieron cargar las actividades';
-  @override
-  String homeSessionDate(DateTime date) =>
-      '${_weekdaysShort[date.weekday - 1]} ${date.day} '
-      '${_monthsShort[date.month - 1]}';
   @override
   String get homeSoonTitle => 'Muy pronto'; // propuesto
 
@@ -2969,6 +3073,269 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get coachTyping => 'El coach está escribiendo'; // propuesto
+
+  // ── Feed social (Penpot · 09) ─────────────────────────────────────────
+  @override
+  String get feedFilterLabel => 'Filtros del feed'; // propuesto
+  @override
+  String get feedFilterAll => 'Todos';
+  @override
+  String get feedFilterClubs => 'Mis clubes';
+  @override
+  String get feedFilterCycling => 'Ciclismo';
+  @override
+  String get feedFilterRunning => 'Running';
+  @override
+  String get feedRouteMap => 'Mapa de ruta';
+  @override
+  String get feedHeartRate => 'Frecuencia cardiaca';
+  @override
+  String get feedDistance => 'Distancia';
+  @override
+  String get feedTime => 'Tiempo';
+  @override
+  String get feedTrimps => 'TRIMPS';
+  @override
+  String get feedTss => 'TSS'; // propuesto
+  @override
+  String get feedElevation => 'Desnivel';
+  @override
+  String get feedPace => 'Ritmo';
+  @override
+  String feedPaceValue(int secondsPerKm) =>
+      '${secondsPerKm ~/ 60}:'
+      '${(secondsPerKm % 60).toString().padLeft(2, '0')} /km';
+  @override
+  String get feedFirstLike => 'Sé el primero en dar me gusta';
+  @override
+  String get feedErrorMessage => 'Revisa tu conexión e inténtalo de nuevo.';
+  @override
+  String get feedNoFollowingTitle => 'Sin actividades de seguidos';
+  @override
+  String get feedNoFollowingBody => 'Sigue deportistas para ver su actividad';
+  @override
+  String get feedQuietTitle => 'Tus deportistas aún no tienen actividades';
+  @override
+  String get feedQuietBody =>
+      'Sigue a otros deportistas para ver aquí sus actividades.';
+  @override
+  String get feedFilterEmptyTitle => 'No hay actividades con este filtro'; // propuesto
+  @override
+  String get feedFilterEmptyBody => 'Prueba con otro filtro.'; // propuesto
+  @override
+  String get feedMineEmptyTitle => 'Aún no has compartido actividades'; // propuesto
+  @override
+  String get feedMineEmptyBody => 'Comparte una sesión hecha para verla aquí.'; // propuesto
+  @override
+  String get feedMoreError => 'No pudimos cargar más.'; // propuesto
+  @override
+  String get feedEnd => 'Ya viste todo.'; // propuesto
+  @override
+  String get feedRefreshFailed => 'No pudimos actualizar. Revisa tu conexión.'; // propuesto
+  @override
+  String get feedPhotoLabel => 'Foto de la actividad'; // propuesto
+  @override
+  String get feedPhotoError => 'No se pudo cargar la foto'; // propuesto
+  @override
+  String get feedAchievement => 'Logro'; // propuesto
+  @override
+  String feedLikes(int count, {required bool liked}) =>
+      '${count == 1 ? '1 me gusta' : '${_thousands(count)} me gusta'}'
+      '${liked ? ', te gusta' : ''}'; // propuesto
+  @override
+  String feedComments(int count) =>
+      count == 1 ? '1 comentario' : '${_thousands(count)} comentarios'; // propuesto
+  @override
+  String get feedShare => 'Compartir'; // propuesto
+  @override
+  String get discoverTitle => 'Descubrir deportistas';
+  @override
+  String get discoverSearch => 'Buscar deportistas';
+  @override
+  String get discoverEmptyTitle => 'No encontramos deportistas'; // propuesto
+  @override
+  String get discoverEmptyBody => 'Prueba con otro nombre.'; // propuesto
+  @override
+  String get discoverNoneTitle => 'No hay sugerencias por ahora'; // propuesto
+  @override
+  String get discoverNoneBody => 'Busca a alguien por su nombre.'; // propuesto
+  @override
+  String get discoverError => 'No se pudieron cargar los deportistas'; // propuesto
+  @override
+  String get follow => 'Seguir';
+  @override
+  String get followingLabel => 'Siguiendo';
+  @override
+  String followPerson(String name) => 'Seguir a $name'; // propuesto
+  @override
+  String followingPerson(String name) => 'Siguiendo a $name'; // propuesto
+  @override
+  String unfollowTitle(String name) => '¿Dejar de seguir a $name?'; // propuesto
+  @override
+  String get unfollowBody => 'Sus actividades ya no saldrán en tu feed.'; // propuesto
+  @override
+  String get unfollowConfirm => 'Dejar de seguir'; // propuesto
+  @override
+  String get followFailed =>
+      'No pudimos guardar el cambio. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get visibilityTitle => '¿Quién ve esta actividad?';
+  @override
+  String get visibilityEveryoneBody =>
+      'Cualquier persona en ELSA360 puede ver esta actividad.';
+  @override
+  String get visibilityFollowersBody => 'Solo las personas que te siguen.';
+  @override
+  String get visibilityOnlyMeBody => 'Nadie más puede verla.';
+  @override
+  String get visibilityUseDefault => 'Usar la de mi perfil'; // propuesto
+  @override
+  String get visibilitySaved => 'Visibilidad guardada'; // propuesto
+  @override
+  String get moreOptions => 'Más opciones'; // propuesto
+  @override
+  String get postTitle => 'Publicación'; // propuesto
+  @override
+  String get postError => 'No se pudo cargar la publicación'; // propuesto
+  @override
+  String get postGoneTitle => 'Esta publicación ya no está disponible'; // propuesto
+  @override
+  String get postGoneBody =>
+      'Puede que la hayan borrado o que ya no puedas verla.'; // propuesto
+  @override
+  String get commentsTitle => 'Comentarios'; // propuesto
+  @override
+  String get commentsEmpty => 'Aún no hay comentarios. Escribe el primero.'; // propuesto
+  @override
+  String get commentsError => 'No pudimos cargar los comentarios.'; // propuesto
+  @override
+  String get commentsMore => 'Ver más comentarios'; // propuesto
+  @override
+  String get commentPlaceholder => 'Escribe un comentario'; // propuesto
+  @override
+  String get commentSend => 'Enviar comentario'; // propuesto
+  @override
+  String get commentFailed => 'No pudimos enviar tu comentario.'; // propuesto
+  @override
+  String get commentDelete => 'Eliminar'; // propuesto
+  @override
+  String get commentDeleteTitle => '¿Eliminar tu comentario?'; // propuesto
+  @override
+  String get commentDeleteFailed => 'No pudimos eliminar el comentario.'; // propuesto
+  @override
+  String get cantUndo => 'Esta acción no se puede deshacer.'; // propuesto
+  @override
+  String get undo => 'Deshacer'; // propuesto
+  @override
+  String get postHide => 'Ocultar'; // propuesto
+  @override
+  String get postHidden => 'No verás más esta publicación'; // propuesto
+  @override
+  String get postReport => 'Reportar'; // propuesto
+  @override
+  String get postVisibility => 'Quién la ve'; // propuesto
+  @override
+  String get postDelete => 'Eliminar'; // propuesto
+  @override
+  String get postDeleteTitle => '¿Eliminar esta publicación?'; // propuesto
+  @override
+  String get postDeleteConfirm => 'Sí, eliminar'; // propuesto
+  @override
+  String get postDeleted => 'Publicación eliminada'; // propuesto
+  @override
+  String get postDeleteFailed => 'No pudimos eliminar la publicación.'; // propuesto
+  @override
+  String get likeFailed => 'No pudimos guardar tu me gusta.'; // propuesto
+  @override
+  String get actionFailed => 'No pudimos hacerlo. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get reportTitle => '¿Por qué la reportas?'; // propuesto
+  @override
+  String get reportBody => 'La persona no sabrá que fuiste tú.'; // propuesto
+  @override
+  String get reportSpam => 'Es spam'; // propuesto
+  @override
+  String get reportHarassment => 'Acoso o insultos'; // propuesto
+  @override
+  String get reportInappropriate => 'Contenido inapropiado'; // propuesto
+  @override
+  String get reportFalse => 'Información falsa'; // propuesto
+  @override
+  String get reportOther => 'Otro motivo'; // propuesto
+  @override
+  String get reportSend => 'Enviar reporte'; // propuesto
+  @override
+  String get reported => 'Gracias. Vamos a revisarla.'; // propuesto
+  @override
+  String blockPerson(String name) => 'Bloquear a $name'; // propuesto
+  @override
+  String blockTitle(String name) => '¿Bloquear a $name?'; // propuesto
+  @override
+  String get blockBody =>
+      'No verás nada de esta persona y ella no verá nada tuyo.'; // propuesto
+  @override
+  String get blockConfirm => 'Sí, bloquear'; // propuesto
+  @override
+  String get blocked => 'Bloqueaste a esta persona'; // propuesto
+  @override
+  String get athleteTitle => 'Perfil'; // propuesto
+  @override
+  String get athleteError => 'No se pudo cargar el perfil'; // propuesto
+  @override
+  String get athleteGoneTitle => 'Este perfil no está disponible'; // propuesto
+  @override
+  String get athleteGoneBody => 'Puede que ya no exista.'; // propuesto
+  @override
+  String get athletePrivateTitle => 'Perfil solo para seguidores'; // propuesto
+  @override
+  String athletePrivateBody(String name) =>
+      'Sigue a $name para ver sus actividades.'; // propuesto
+  @override
+  String get athleteNoPosts => 'Aún no tiene actividades'; // propuesto
+  @override
+  String get athleteNoPostsBody => 'Cuando comparta una, la verás aquí.'; // propuesto
+  @override
+  String get composeActivityTitle => 'Compartir actividad'; // propuesto
+  @override
+  String get composeTextTitle => 'Nueva publicación'; // propuesto
+  @override
+  String get composeNameLabel => 'Título'; // propuesto
+  @override
+  String get composeNameHint => 'Ej.: Rodada de la mañana'; // propuesto
+  @override
+  String get composeTextLabel => 'Texto'; // propuesto
+  @override
+  String get composeTextOptional => 'Texto (opcional)'; // propuesto
+  @override
+  String get composeTextHint => 'Cuenta cómo te fue'; // propuesto
+  @override
+  String get composeAddPhoto => 'Agregar foto'; // propuesto
+  @override
+  String get composePublish => 'Publicar'; // propuesto
+  @override
+  String get composePublished => 'Publicado en tu feed'; // propuesto
+  @override
+  String get composeLoadError => 'No se pudo abrir la actividad'; // propuesto
+  @override
+  String get composeFailed =>
+      'No pudimos publicar. Revisa tu conexión e inténtalo de nuevo.'; // propuesto
+  @override
+  String get composeAlreadyShared => 'Ya compartiste esta actividad.'; // propuesto
+  @override
+  String get composeEntry => 'Publicar en el feed'; // propuesto
+  @override
+  String tooLong(int max) => 'Máximo $max caracteres.'; // propuesto
+  /// «hace 2 h» y «hace 1 d» son de Penpot; lo demás, propuesto.
+  @override
+  String socialWhen(DateTime at, DateTime now) {
+    final ago = now.difference(at);
+    if (ago.inMinutes < 1) return 'ahora';
+    if (ago.inHours < 1) return 'hace ${ago.inMinutes} min';
+    if (ago.inDays < 1) return 'hace ${ago.inHours} h';
+    if (ago.inDays < 7) return 'hace ${ago.inDays} d';
+    final day = '${at.day} ${_monthsShort[at.month - 1]}';
+    return at.year == now.year ? day : '$day ${at.year}';
+  }
 
   static String _signed(int v) => v >= 0 ? '+$v' : '$v';
 }

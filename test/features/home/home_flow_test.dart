@@ -13,6 +13,7 @@ import 'package:app_elsa_360/features/onboarding/data/models/training_plan_summa
 import 'package:app_elsa_360/features/onboarding/domain/entities/basic_profile.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/integration.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:app_elsa_360/features/social/data/datasources/fake_social_remote_data_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +25,7 @@ void main() {
   late InMemoryOnboardingLocalDataSource local;
   late FakeGoalsRemoteDataSource goals;
   late FakeHomeRemoteDataSource home;
+  late FakeSocialRemoteDataSource social;
 
   /// Dependencias nuevas (con tiempo real: `sl.reset` cierra los blocs
   /// anteriores).
@@ -35,10 +37,12 @@ void main() {
       activeGoalId: activeGoalId,
     );
     home = FakeHomeRemoteDataSource(latency: Duration.zero);
+    social = FakeSocialRemoteDataSource(latency: Duration.zero);
     await initTestDependencies(
       onboardingLocal: local,
       goalsRemote: goals,
       homeRemote: home,
+      socialRemote: social,
     );
   }
 
@@ -96,7 +100,10 @@ void main() {
     await signIn(tester);
 
     expect(find.text(s.homePlanTrial(5)), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(HomeTopBar), matching: find.text('3')),
+      findsOneWidget,
+    );
     expect(find.text(s.homeCountdownOverline.toUpperCase()), findsOneWidget);
     expect(find.text('Maratón de Medellín'), findsOneWidget);
     expect(find.text(s.homeProgress), findsOneWidget);
@@ -110,9 +117,8 @@ void main() {
     expect(find.text(s.homeTrouble), findsNothing);
 
     await tapText(tester, s.homeFeedMine);
-    expect(find.text(s.homeFeedSocialCount(4)), findsOneWidget);
-    expect(find.text(s.homePlannedActivities), findsOneWidget);
-    expect(find.text(s.homeDoneActivities.toUpperCase()), findsOneWidget);
+    expect(find.text('Mi rodada larga'), findsOneWidget);
+    expect(find.text(s.feedFilterAll), findsNothing);
 
     await tapText(tester, s.navCoach);
     expect(find.text(s.coachTeamTitle), findsOneWidget);
@@ -174,9 +180,8 @@ void main() {
   testWidgets('error parcial y en el feed: aviso, deslizar para refrescar '
       'y «Reintentar»', (tester) async {
     await tester.runAsync(setUpWorld);
-    home
-      ..failHighlights = true
-      ..failSocialFeed = true;
+    home.failHighlights = true;
+    social.failLoads = true;
     await signIn(tester);
 
     expect(find.text(s.homeTrouble), findsOneWidget);
@@ -185,7 +190,11 @@ void main() {
     expect(find.text(s.homeFeedError), findsOneWidget);
 
     home.failHighlights = false;
-    await tester.fling(find.byType(ListView).first, const Offset(0, 400), 1000);
+    await tester.fling(
+      find.byType(CustomScrollView).first,
+      const Offset(0, 400),
+      1000,
+    );
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 300));
     }
@@ -194,9 +203,9 @@ void main() {
     // El feed social sigue fallando.
     expect(find.text(s.homeFeedError), findsOneWidget);
 
-    home.failSocialFeed = false;
+    social.failLoads = false;
     await tapText(tester, s.retry);
     expect(find.text(s.homeFeedError), findsNothing);
-    expect(find.byType(ElsaSkeletonListItem), findsWidgets);
+    expect(find.text('Rodada de la mañana'), findsOneWidget);
   });
 }

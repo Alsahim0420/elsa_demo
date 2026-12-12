@@ -18,6 +18,7 @@ import 'package:app_elsa_360/features/profile/data/datasources/fake_profile_remo
 import 'package:app_elsa_360/features/profile/data/datasources/profile_photo_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:app_elsa_360/features/social/data/datasources/fake_social_remote_data_source.dart';
 import 'package:app_elsa_360/features/training/data/datasources/fake_training_remote_data_source.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +43,7 @@ Future<void> initTestDependencies({
   FakeProfileRemoteDataSource? profileRemote,
   FakeProfilePhotoSource? profilePhotos,
   FakeCoachRemoteDataSource? coachRemote,
+  FakeSocialRemoteDataSource? socialRemote,
 }) => initDependencies(
   authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
   socialAuth: FakeSocialAuthDataSource(
@@ -81,6 +83,9 @@ Future<void> initTestDependencies({
         latency: Duration.zero,
         openLatency: Duration.zero,
       ),
+  socialRemote:
+      socialRemote ?? FakeSocialRemoteDataSource(latency: Duration.zero),
+  socialDebounce: Duration.zero,
 );
 
 /// Pantalla alta para que el formulario entero quepa sin desplazar.

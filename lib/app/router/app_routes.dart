@@ -1,6 +1,6 @@
 import '../../features/coach/domain/entities/coach_agent.dart';
 import '../../features/integrations/domain/entities/integration_provider.dart';
-import '../../features/profile/domain/entities/training_zones.dart';
+import '../../features/profile/domain/entities/profile.dart';
 
 /// Nombres de ruta de la app.
 abstract final class AppRoutes {
@@ -45,6 +45,13 @@ abstract final class AppRoutes {
   /// Coach IA (Penpot · 08): la conversación fuera del shell.
   static const coachChat = '/coach/conversacion';
 
+  /// Feed social (Penpot · 09).
+  static const discover = '/deportistas';
+  static const post = '/publicacion';
+  static const athlete = '/deportista';
+  static const composePost = '/publicar';
+  static const postVisibility = '/publicacion/visibilidad';
+
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
 
@@ -70,6 +77,11 @@ abstract final class AppRoutes {
     preferences,
     privacy,
     coachChat,
+    discover,
+    post,
+    athlete,
+    composePost,
+    postVisibility,
   };
 
   /// Accesibles con cualquier estado (herramientas internas).
@@ -164,4 +176,33 @@ class ZonesArgs {
   });
   final ProfileSport sport;
   final ZoneMetric metric;
+}
+
+/// Argumentos de [AppRoutes.post].
+class PostArgs {
+  const PostArgs(this.postId, {this.focusComment = false});
+  final String postId;
+
+  /// Abre con el teclado listo para comentar.
+  final bool focusComment;
+}
+
+/// Argumentos de [AppRoutes.athlete].
+class AthleteArgs {
+  const AthleteArgs(this.athleteId);
+  final String athleteId;
+}
+
+/// Argumentos de [AppRoutes.composePost]: la sesión hecha que se comparte,
+/// o `null` para publicar un texto.
+class ComposePostArgs {
+  const ComposePostArgs({this.sessionId});
+  final String? sessionId;
+}
+
+/// Argumentos de [AppRoutes.postVisibility]. Devuelve la opción guardada.
+class PostVisibilityArgs {
+  const PostVisibilityArgs({required this.title, required this.selected});
+  final String title;
+  final ActivityVisibility selected;
 }

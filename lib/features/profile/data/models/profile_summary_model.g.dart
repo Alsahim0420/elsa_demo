@@ -70,8 +70,6 @@ ProfileSummaryModel _$ProfileSummaryModelFromJson(
   Map<String, dynamic> json,
 ) => ProfileSummaryModel(
   streakDays: (json['streak_days'] as num?)?.toInt() ?? 0,
-  following: (json['following'] as num?)?.toInt() ?? 0,
-  followers: (json['followers'] as num?)?.toInt() ?? 0,
   stats: json['stats'] == null
       ? const ProfileStatsModel()
       : ProfileStatsModel.fromJson(json['stats'] as Map<String, dynamic>),
@@ -91,8 +89,6 @@ Map<String, dynamic> _$ProfileSummaryModelToJson(
   ProfileSummaryModel instance,
 ) => <String, dynamic>{
   'streak_days': instance.streakDays,
-  'following': instance.following,
-  'followers': instance.followers,
   'stats': instance.stats.toJson(),
   'recent': instance.recent.map((e) => e.toJson()).toList(),
   'clubs': instance.clubs.map((e) => e.toJson()).toList(),

@@ -26,6 +26,8 @@ class _DesignSystemPageState extends State<DesignSystemPage> {
   bool _option = true;
   bool _gettingStarted = true;
   int _section = 0;
+  bool _liked = false;
+  bool _following = false;
   int _card = 0;
   int? _openWeek = 1;
   int _weekOffset = 0;
@@ -1125,6 +1127,72 @@ class _Gallery extends StatelessWidget {
               replying: s._coachReplying,
               onStop: () => _set(() => s._coachReplying = false),
               onSend: () => _set(() => s._coachReplying = true),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Feed social (FEED-002 a FEED-014 y propuestos)',
+          children: [
+            for (final route in [true, false])
+              ElsaActivityCard(
+                header: ElsaAuthorHeader(
+                  name: route ? 'Laura Gómez' : 'Carlos Mejía',
+                  detail: 'hace 2 h',
+                  icon: route ? ElsaIcons.bicycle : ElsaIcons.personSimpleRun,
+                  iconLabel: route ? 'Ciclismo' : 'Running',
+                ),
+                title: route ? 'Rodada de la mañana' : 'Fondo suave',
+                media: [
+                  route
+                      ? const ElsaActivityPanel.route(label: 'Mapa de ruta')
+                      : const ElsaActivityPanel.heartRate(
+                          label: 'Frecuencia cardiaca',
+                        ),
+                ],
+                metrics: const [
+                  ElsaMetric(label: 'Distancia', value: '32,4 km'),
+                  ElsaMetric(label: 'Tiempo', value: '1:09 h'),
+                ],
+                reactions: ElsaReactionBar(
+                  likes: s._liked && route ? '4' : (route ? '3' : '0'),
+                  comments: '1',
+                  liked: s._liked && route,
+                  likeLabel: 'Me gusta',
+                  commentLabel: 'Comentarios',
+                  shareLabel: 'Compartir',
+                  onLike: () => _set(() => s._liked = !s._liked),
+                  onComment: () {},
+                  onShare: () {},
+                ),
+                footnote: route ? null : 'Sé el primero en dar me gusta',
+              ),
+            ElsaAthleteRow(
+              name: 'Andrés Rojas',
+              detail: 'Intermedio · Colombia',
+              action: ElsaFollowButton(
+                label: s._following ? 'Siguiendo' : 'Seguir',
+                following: s._following,
+                onPressed: () => _set(() => s._following = !s._following),
+              ),
+            ),
+            // Propuestos: foto, comentario y final de la lista.
+            const ElsaPostPhoto(
+              image: AssetImage('no-existe.png'),
+              semanticLabel: 'Foto de la actividad',
+              errorLabel: 'No se pudo cargar la foto',
+            ),
+            ElsaCommentTile(
+              name: 'Julián Mora',
+              detail: 'hace 1 h',
+              text: '¡Qué buena salida!',
+              actionLabel: 'Eliminar',
+              onAction: () {},
+            ),
+            const ElsaListFooter.loading(),
+            ElsaListFooter.message(
+              message: 'No pudimos cargar más.',
+              actionLabel: 'Reintentar',
+              onAction: () {},
             ),
           ],
         ),

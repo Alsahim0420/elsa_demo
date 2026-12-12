@@ -27,6 +27,7 @@ class ElsaScreenState extends StatelessWidget {
     required this.kind,
     required this.title,
     required this.message,
+    this.icon,
     this.actionLabel,
     this.onAction,
     this.secondaryLabel,
@@ -36,6 +37,9 @@ class ElsaScreenState extends StatelessWidget {
   final ElsaScreenStateKind kind;
   final String title;
   final String message;
+
+  /// Otro icono para el mismo estado (p. ej. UsersThree en FEED-004).
+  final IconData? icon;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -48,7 +52,7 @@ class ElsaScreenState extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.elsaColors;
     final t = context.elsaText;
-    final (icon, color) = switch (kind) {
+    final (defaultIcon, color) = switch (kind) {
       ElsaScreenStateKind.empty => (ElsaIcons.tray, c.textSecondary),
       ElsaScreenStateKind.error => (ElsaIcons.warningCircle, c.statusDangerFg),
       ElsaScreenStateKind.noPermission => (ElsaIcons.lock, c.textSecondary),
@@ -65,7 +69,11 @@ class ElsaScreenState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ExcludeSemantics(
-            child: Icon(icon, size: ElsaSize.iconXl, color: color),
+            child: Icon(
+              icon ?? defaultIcon,
+              size: ElsaSize.iconXl,
+              color: color,
+            ),
           ),
           const SizedBox(height: ElsaSpace.space2),
           Semantics(
@@ -179,13 +187,16 @@ class ElsaSkeletonListItem extends StatelessWidget {
             children: [
               ElsaSkeleton(width: 72, height: 72),
               SizedBox(width: ElsaSpace.space4),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ElsaSkeleton(width: 180),
-                  SizedBox(height: ElsaSpace.space2),
-                  ElsaSkeleton(width: 120),
-                ],
+              // Flexible: en teléfonos de 320 no caben los 180.
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ElsaSkeleton(width: 180),
+                    SizedBox(height: ElsaSpace.space2),
+                    ElsaSkeleton(width: 120),
+                  ],
+                ),
               ),
             ],
           ),

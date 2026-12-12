@@ -87,8 +87,6 @@ class ClubMembershipModel {
 class ProfileSummaryModel {
   const ProfileSummaryModel({
     this.streakDays = 0,
-    this.following = 0,
-    this.followers = 0,
     this.stats = const ProfileStatsModel(),
     this.recent = const [],
     this.clubs = const [],
@@ -98,8 +96,6 @@ class ProfileSummaryModel {
       _$ProfileSummaryModelFromJson(json);
 
   final int streakDays;
-  final int following;
-  final int followers;
   final ProfileStatsModel stats;
   final List<RecentActivityModel> recent;
   final List<ClubMembershipModel> clubs;
@@ -108,8 +104,6 @@ class ProfileSummaryModel {
 
   ProfileSummary toEntity() => ProfileSummary(
     streakDays: streakDays,
-    following: following,
-    followers: followers,
     stats: stats.toEntity(),
     recent: [for (final r in recent) r.toEntity()],
     clubs: [for (final c in clubs) c.toEntity()],

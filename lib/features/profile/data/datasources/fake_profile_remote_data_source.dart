@@ -239,8 +239,6 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
     ];
     return ProfileSummaryModel(
       streakDays: noActivities ? 0 : 12,
-      following: 128,
-      followers: 214,
       stats: noActivities
           ? const ProfileStatsModel()
           : _bySport(_all[period]!, sport),

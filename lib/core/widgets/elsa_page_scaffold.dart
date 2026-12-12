@@ -15,6 +15,7 @@ class ElsaPageScaffold extends StatelessWidget {
     required this.body,
     this.actions = const [],
     this.onToggleTheme,
+    this.trailing,
     this.scrollable = true,
   });
 
@@ -22,6 +23,9 @@ class ElsaPageScaffold extends StatelessWidget {
   final Widget body;
   final List<Widget> actions;
   final VoidCallback? onToggleTheme;
+
+  /// Otro control en lugar del botón de tema (p. ej. ⋯).
+  final Widget? trailing;
 
   /// `false` si [body] ya se desplaza solo.
   final bool scrollable;
@@ -41,9 +45,11 @@ class ElsaPageScaffold extends StatelessWidget {
       appBar: ElsaTitleBar(
         title: title,
         onBack: () => Navigator.of(context).maybePop(),
-        trailing: onToggleTheme == null
-            ? null
-            : ElsaThemeToggle(onPressed: onToggleTheme!),
+        trailing:
+            trailing ??
+            (onToggleTheme == null
+                ? null
+                : ElsaThemeToggle(onPressed: onToggleTheme!)),
       ),
       body: SafeArea(
         top: false,

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/widgets/widgets.dart';
 
-/// Coach o Comunidad: aún no implementadas («Muy pronto», propuesto).
+/// Comunidad: aún no implementada («Muy pronto», propuesto).
 class ComingSoonTab extends StatelessWidget {
   const ComingSoonTab({super.key});
 

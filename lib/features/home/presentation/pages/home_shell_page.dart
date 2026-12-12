@@ -12,9 +12,11 @@ import '../../../onboarding/presentation/bloc/getting_started/getting_started_bl
 import '../../../profile/presentation/bloc/profile/profile_bloc.dart';
 import '../../../profile/presentation/pages/profile_tab.dart';
 import '../../../profile/presentation/widgets/person_name.dart';
+import '../../../social/presentation/bloc/post_actions/post_actions_bloc.dart';
+import '../../../social/presentation/bloc/post_list/post_list_bloc.dart';
+import '../../../social/presentation/widgets/social_dialogs.dart';
 import '../../../training/presentation/pages/training_tab.dart';
 import '../bloc/home/home_bloc.dart';
-import '../bloc/home_feed/home_feed_bloc.dart';
 import '../widgets/home_top_bar.dart';
 import 'home_view.dart';
 import 'placeholder_tabs.dart';
@@ -38,8 +40,13 @@ class HomeShellPage extends StatelessWidget {
     providers: [
       BlocProvider(create: (_) => sl<HomeBloc>()..add(const HomeStarted())),
       BlocProvider(
-        create: (_) => sl<HomeFeedBloc>()..add(const HomeFeedStarted()),
+        create: (_) => sl<SocialFeedBloc>()..add(const PostListStarted()),
       ),
+      BlocProvider(
+        create: (_) => sl<MyFeedBloc>()..add(const PostListStarted()),
+      ),
+      // Único para toda la app: ver [PostActionsListener].
+      BlocProvider.value(value: sl<PostActionsBloc>()),
       BlocProvider(
         create: (_) =>
             sl<GettingStartedBloc>()..add(const GettingStartedStarted()),
@@ -48,10 +55,12 @@ class HomeShellPage extends StatelessWidget {
         create: (_) => sl<ProfileBloc>()..add(const ProfileStarted()),
       ),
     ],
-    child: _HomeShell(
-      initialTab: args.tab,
-      initialSection: args.trainingSection,
-      onToggleTheme: onToggleTheme,
+    child: PostActionsListener(
+      child: _HomeShell(
+        initialTab: args.tab,
+        initialSection: args.trainingSection,
+        onToggleTheme: onToggleTheme,
+      ),
     ),
   );
 }

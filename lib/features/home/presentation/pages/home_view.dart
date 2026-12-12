@@ -9,8 +9,8 @@ import '../../../profile/presentation/widgets/person_name.dart';
 import '../../../goals/presentation/pages/goal_gate_sheet.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
 import '../../../onboarding/presentation/widgets/getting_started_section.dart';
+import '../../../social/presentation/bloc/post_list/post_list_bloc.dart';
 import '../bloc/home/home_bloc.dart';
-import '../bloc/home_feed/home_feed_bloc.dart';
 import '../widgets/home_cards.dart';
 import '../widgets/home_feed_section.dart';
 
@@ -21,15 +21,35 @@ class HomeView extends StatelessWidget {
 
   final ValueChanged<HomeTab> onOpenTab;
 
-  static void reload(BuildContext context) {
-    context.read<HomeBloc>().add(const HomeRefreshed());
-    context.read<HomeFeedBloc>().add(const HomeFeedRefreshed());
-  }
+  /// El feed no se recarga al volver de otra pantalla: ya recibe los
+  /// cambios y así no se pierde el lugar.
+  static void reload(BuildContext context) =>
+      context.read<HomeBloc>().add(const HomeRefreshed());
 
   Future<void> _refresh(BuildContext context) async {
-    final bloc = context.read<HomeBloc>();
+    final feeds = <PostListBloc>[
+      context.read<SocialFeedBloc>(),
+      context.read<MyFeedBloc>(),
+    ];
+    final home = context.read<HomeBloc>().stream.firstWhere(
+      (s) => !s.refreshing,
+    );
+    // El refresco termina cuando cada lista deja de refrescar.
+    final lists = [
+      for (final f in feeds)
+        f.stream
+            .firstWhere((s) => s.refreshing)
+            .then(
+              (_) => f.state.refreshing
+                  ? f.stream.firstWhere((s) => !s.refreshing)
+                  : f.state,
+            ),
+    ];
     reload(context);
-    await bloc.stream.firstWhere((s) => !s.refreshing);
+    for (final f in feeds) {
+      f.add(const PostListRefreshed());
+    }
+    await Future.wait<Object>([home, ...lists]);
   }
 
   /// Abre [route] y al volver recarga Inicio (pudo cambiar el plan o la
@@ -129,35 +149,48 @@ class HomeView extends StatelessWidget {
             ),
           );
       }
-      cards.add(
-        HomeFeedSection(
-          onOpenSession: (id) =>
-              _push(context, AppRoutes.session, SessionArgs(id)),
-        ),
-      );
     }
 
     return ElsaRefresh(
       onRefresh: () => _refresh(context),
-      child: ListView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(ElsaSpace.space4),
-        children: [
-          Text(
-            s.homeDate(current).toUpperCase(),
-            style: t.captionBold.copyWith(color: c.textSecondary),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              ElsaSpace.space4,
+              ElsaSpace.space4,
+              ElsaSpace.space4,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    s.homeDate(current).toUpperCase(),
+                    style: t.captionBold.copyWith(color: c.textSecondary),
+                  ),
+                  const SizedBox(height: ElsaSpace.space4),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      s.homeGreeting(firstName, current),
+                      style: t.displayMd,
+                    ),
+                  ),
+                  const SizedBox(height: ElsaSpace.space6),
+                  if (!state.contentLoading) const _GettingStarted(),
+                  for (final card in cards) ...[
+                    card,
+                    const SizedBox(height: ElsaSpace.space4),
+                  ],
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: ElsaSpace.space4),
-          Semantics(
-            header: true,
-            child: Text(s.homeGreeting(firstName, current), style: t.displayMd),
-          ),
-          const SizedBox(height: ElsaSpace.space6),
-          if (!state.contentLoading) const _GettingStarted(),
-          for (final card in cards) ...[
-            card,
-            const SizedBox(height: ElsaSpace.space4),
-          ],
+          if (!state.contentLoading) const HomeFeedSliver(),
+          const SliverToBoxAdapter(child: SizedBox(height: ElsaSpace.space4)),
         ],
       ),
     );

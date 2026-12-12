@@ -43,6 +43,7 @@ abstract final class ElsaIcons {
   static const handsClapping = IconData(0xe6a0, fontFamily: _family);
   static const heart = IconData(0xe2a8, fontFamily: _family);
   static const house = IconData(0xe2c2, fontFamily: _family);
+  static const image = IconData(0xe2ca, fontFamily: _family);
   static const info = IconData(0xe2ce, fontFamily: _family);
   static const lock = IconData(0xe2fa, fontFamily: _family);
   static const magnifyingGlass = IconData(0xe30c, fontFamily: _family);
@@ -57,6 +58,7 @@ abstract final class ElsaIcons {
   );
   static const pencilSimple = IconData(0xe3b4, fontFamily: _family);
   static const personSimpleBike = IconData(0xe734, fontFamily: _family);
+  static const personSimpleRun = IconData(0xe730, fontFamily: _family);
   static const play = IconData(0xe3d0, fontFamily: _family);
   static const minus = IconData(0xe32a, fontFamily: _family);
   static const plus = IconData(0xe3d4, fontFamily: _family);
@@ -70,6 +72,7 @@ abstract final class ElsaIcons {
   static const stop = IconData(0xe46c, fontFamily: _family);
   static const sun = IconData(0xe472, fontFamily: _family);
   static const tray = IconData(0xe4aa, fontFamily: _family);
+  static const trophy = IconData(0xe67e, fontFamily: _family);
   static const usersThree = IconData(0xe68e, fontFamily: _family);
   static const warning = IconData(0xe4e0, fontFamily: _family);
   static const warningCircle = IconData(0xe4e2, fontFamily: _family);

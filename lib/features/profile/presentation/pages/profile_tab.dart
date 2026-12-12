@@ -195,6 +195,7 @@ class _Header extends StatelessWidget {
       profile.personal.country,
     );
     final url = profile.photoUrl;
+    String count(int? v) => v == null ? '—' : s.profileCount(v);
 
     return ElsaCard(
       padding: const EdgeInsets.all(ElsaSpace.space4),
@@ -300,15 +301,20 @@ class _Header extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: ElsaMetric(
-                    label: s.profileFollowing,
-                    value: s.profileCount(summary.following),
+                  // Propuesto: abre «Descubrir deportistas».
+                  child: ElsaPressable(
+                    onTap: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.discover),
+                    builder: (_, _) => ElsaMetric(
+                      label: s.profileFollowing,
+                      value: count(state.counts?.following),
+                    ),
                   ),
                 ),
                 Expanded(
                   child: ElsaMetric(
                     label: s.profileFollowers,
-                    value: s.profileCount(summary.followers),
+                    value: count(state.counts?.followers),
                   ),
                 ),
                 Expanded(
@@ -318,6 +324,16 @@ class _Header extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: ElsaSpace.space4),
+            // Propuesto: Penpot no trae cómo publicar un texto.
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ElsaLinkArrow(
+                label: s.composeEntry,
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.composePost),
+              ),
             ),
           ],
         ],

@@ -1,11 +1,8 @@
 import 'package:app_elsa_360/core/error/result.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/session.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
-import 'package:app_elsa_360/features/home/domain/entities/feed.dart';
 import 'package:app_elsa_360/features/home/domain/entities/home_header.dart';
 import 'package:app_elsa_360/features/home/domain/entities/home_failure.dart';
 import 'package:app_elsa_360/features/home/presentation/bloc/home/home_bloc.dart';
-import 'package:app_elsa_360/features/home/presentation/bloc/home_feed/home_feed_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'home_test_helpers.dart';
@@ -157,78 +154,6 @@ void main() {
       wait = until(bloc.stream, (s) => !(s.header?.plan.isFree ?? true));
       bloc.add(const HomePremiumRequested());
       expect((await wait).header!.plan.kind, PlanBadgeKind.trial);
-      await bloc.close();
-    });
-  });
-
-  group('HomeFeedBloc', () {
-    bool loaded(HomeFeedState s) =>
-        s.socialStatus != HomeFeedStatus.loading &&
-        s.mineStatus != HomeFeedStatus.loading;
-
-    test('carga el feed social y el mío', () async {
-      final w = HomeWorld();
-      final bloc = w.feedBloc();
-      final wait = until(bloc.stream, loaded);
-      bloc.add(const HomeFeedStarted());
-      final s = await wait;
-
-      expect(s.tab, HomeFeedTab.social);
-      expect(s.posts, hasLength(4));
-      // Planeadas desde hoy (la saltada de ayer no sale) y la hecha.
-      expect(s.myFeed!.planned.map((x) => x.id), [
-        'sesion-hoy',
-        'sesion-manana',
-      ]);
-      expect(s.myFeed!.done.single.status, SessionStatus.done);
-
-      final tab = until(bloc.stream, (s) => s.tab == HomeFeedTab.mine);
-      bloc.add(const HomeFeedTabChanged(HomeFeedTab.mine));
-      expect((await tab).current, HomeFeedStatus.ready);
-      await bloc.close();
-    });
-
-    test('vacío: sin publicaciones', () async {
-      final w = HomeWorld()..home.socialPosts = 0;
-      final bloc = w.feedBloc();
-      final wait = until(bloc.stream, loaded);
-      bloc.add(const HomeFeedStarted());
-      expect((await wait).posts, isEmpty);
-      await bloc.close();
-    });
-
-    test('error en MI FEED y «Reintentar»', () async {
-      final w = HomeWorld()..goals.failLoads = true;
-      final bloc = w.feedBloc();
-      var wait = until(bloc.stream, loaded);
-      bloc.add(const HomeFeedStarted());
-      var s = await wait;
-      expect(s.socialStatus, HomeFeedStatus.ready);
-      expect(s.mineStatus, HomeFeedStatus.failure);
-
-      bloc.add(const HomeFeedTabChanged(HomeFeedTab.mine));
-      w.goals.failLoads = false;
-      wait = until(bloc.stream, (s) => s.mineStatus == HomeFeedStatus.ready);
-      bloc.add(const HomeFeedRetried());
-      s = await wait;
-      expect(s.myFeed!.planned, isNotEmpty);
-      await bloc.close();
-    });
-
-    test('refrescar con error conserva el feed', () async {
-      final w = HomeWorld();
-      final bloc = w.feedBloc();
-      final wait = until(bloc.stream, loaded);
-      bloc.add(const HomeFeedStarted());
-      await wait;
-
-      w.home.failSocialFeed = true;
-      w.goals.failLoads = true;
-      bloc.add(const HomeFeedRefreshed());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(bloc.state.socialStatus, HomeFeedStatus.ready);
-      expect(bloc.state.mineStatus, HomeFeedStatus.ready);
-      expect(bloc.state.posts, hasLength(4));
       await bloc.close();
     });
   });

@@ -41,6 +41,7 @@ export 'elsa_ruler_picker.dart';
 export 'elsa_segmented.dart';
 export 'elsa_select_field.dart';
 export 'elsa_sheet.dart';
+export 'elsa_social.dart';
 export 'elsa_states.dart';
 export 'elsa_switch.dart';
 export 'elsa_text_field.dart';

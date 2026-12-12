@@ -204,12 +204,16 @@ class ElsaSelectableCard extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.body,
+    this.minHeight = 0,
   });
 
   final String title;
   final String? body;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// Alto mínimo (104 en FEED-014, para que las opciones midan igual).
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -228,6 +232,7 @@ class ElsaSelectableCard extends StatelessWidget {
         return AnimatedContainer(
           duration: duration,
           width: double.infinity,
+          constraints: BoxConstraints(minHeight: minHeight),
           padding: const EdgeInsets.symmetric(
             horizontal: ElsaSpace.space3,
             vertical: ElsaSpace.space2,

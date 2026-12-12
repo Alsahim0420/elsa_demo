@@ -11,6 +11,7 @@ final class ProfileState {
     this.period = StatsPeriod.days30,
     this.sport = StatsSport.all,
     this.strava,
+    this.counts,
   });
 
   final ProfileStatus status;
@@ -22,6 +23,9 @@ final class ProfileState {
 
   /// Conexión con Strava (`null` si no se sabe).
   final IntegrationConnection? strava;
+
+  /// Seguidos y seguidores (`null` hasta que cargan).
+  final SocialCounts? counts;
 
   bool get stravaLinked => strava?.status.isLinked ?? false;
 
@@ -42,6 +46,7 @@ final class ProfileState {
     StatsPeriod? period,
     StatsSport? sport,
     IntegrationConnection? Function()? strava,
+    SocialCounts? counts,
   }) => ProfileState(
     status: status ?? this.status,
     profile: profile ?? this.profile,
@@ -50,5 +55,6 @@ final class ProfileState {
     period: period ?? this.period,
     sport: sport ?? this.sport,
     strava: strava != null ? strava() : this.strava,
+    counts: counts ?? this.counts,
   );
 }

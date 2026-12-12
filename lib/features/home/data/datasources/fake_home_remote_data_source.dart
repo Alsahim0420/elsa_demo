@@ -1,7 +1,6 @@
 import '../../domain/entities/home_header.dart';
 import '../models/home_account_model.dart';
 import '../models/home_highlights_model.dart';
-import '../models/social_post_model.dart';
 import 'home_exception.dart';
 import 'home_remote_data_source.dart';
 
@@ -13,10 +12,8 @@ import 'home_remote_data_source.dart';
 ///   `null` sin evento). Con [eventInRaceWindow] la carrera ya está en la
 ///   ventana del plan de carrera.
 /// - «Tu coach dice»: [coachMessage].
-/// - Feed social con [socialPosts] publicaciones (0 → «Aún no hay
-///   actividad»).
-/// - [failAccount], [failHighlights] y [failSocialFeed] hacen fallar cada
-///   parte, para ver los errores por sección.
+/// - [failAccount] y [failHighlights] hacen fallar cada parte, para ver los
+///   errores por sección. El feed tiene su propio servidor (`social`).
 class FakeHomeRemoteDataSource implements HomeRemoteDataSource {
   FakeHomeRemoteDataSource({
     this.latency = const Duration(milliseconds: 600),
@@ -26,10 +23,8 @@ class FakeHomeRemoteDataSource implements HomeRemoteDataSource {
     this.eventInDays = 12,
     this.eventInRaceWindow = false,
     this.coachMessage = '¡Vamos con todo! Vas al día con tu plan…',
-    this.socialPosts = 4,
     this.failAccount = false,
     this.failHighlights = false,
-    this.failSocialFeed = false,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -40,18 +35,9 @@ class FakeHomeRemoteDataSource implements HomeRemoteDataSource {
   int? eventInDays;
   bool eventInRaceWindow;
   String coachMessage;
-  int socialPosts;
   bool failAccount;
   bool failHighlights;
-  bool failSocialFeed;
   final DateTime Function() _now;
-
-  static const _authors = [
-    'Laura Gómez',
-    'Andrés Ríos',
-    'Club ELSA',
-    'Sara M.',
-  ];
 
   Future<void> _load(bool fail) async {
     if (latency > Duration.zero) await Future<void>.delayed(latency);
@@ -84,14 +70,5 @@ class FakeHomeRemoteDataSource implements HomeRemoteDataSource {
               inRaceWindow: eventInRaceWindow,
             ),
     );
-  }
-
-  @override
-  Future<List<SocialPostModel>> fetchSocialFeed() async {
-    await _load(failSocialFeed);
-    return [
-      for (var i = 0; i < socialPosts; i++)
-        SocialPostModel(id: 'p-$i', author: _authors[i % _authors.length]),
-    ];
   }
 }

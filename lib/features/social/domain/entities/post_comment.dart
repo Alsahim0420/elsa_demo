@@ -1,0 +1,19 @@
+import 'social_post.dart';
+
+/// Comentario de una publicación. Con [sending] aún no lo confirmó el
+/// servidor.
+class PostComment {
+  const PostComment({
+    required this.id,
+    required this.author,
+    required this.text,
+    required this.createdAt,
+    this.sending = false,
+  });
+
+  final String id;
+  final PostAuthor author;
+  final String text;
+  final DateTime createdAt;
+  final bool sending;
+}

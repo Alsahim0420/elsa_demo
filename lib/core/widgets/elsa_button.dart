@@ -30,6 +30,10 @@ enum ElsaButtonVariant {
 
   /// `text` · 32, sin fondo.
   text,
+
+  /// `text` verde · 48, sin subrayado («Cancelar» bajo la acción fija de
+  /// FEED-014).
+  textBrand,
 }
 
 /// `Componentes / Botón / Botón`.
@@ -229,6 +233,13 @@ class _ButtonSpec {
           decorationColor: c.textPrimary,
         ),
         foreground: c.textPrimary,
+        background: surfaceFrom(_transparent),
+      ),
+      ElsaButtonVariant.textBrand => _ButtonSpec(
+        height: ElsaSize.controlLg,
+        horizontalPadding: ElsaSpace.space6,
+        textStyle: t.bodySmSemibold,
+        foreground: c.textBrand,
         background: surfaceFrom(_transparent),
       ),
     };

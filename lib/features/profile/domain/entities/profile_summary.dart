@@ -54,16 +54,12 @@ class ClubMembership {
 class ProfileSummary {
   const ProfileSummary({
     this.streakDays = 0,
-    this.following = 0,
-    this.followers = 0,
     this.stats = const ProfileStats(),
     this.recent = const [],
     this.clubs = const [],
   });
 
   final int streakDays;
-  final int following;
-  final int followers;
   final ProfileStats stats;
   final List<RecentActivity> recent;
   final List<ClubMembership> clubs;

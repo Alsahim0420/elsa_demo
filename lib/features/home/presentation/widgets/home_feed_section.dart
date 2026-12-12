@@ -1,115 +1,131 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../goals/domain/entities/session.dart';
-import '../../../goals/presentation/widgets/goals_texts.dart';
-import '../../domain/entities/feed.dart';
-import '../bloc/home_feed/home_feed_bloc.dart';
-import 'home_cards.dart';
+import '../../../social/domain/entities/social_page.dart';
+import '../../../social/presentation/bloc/post_list/post_list_bloc.dart';
+import '../../../social/presentation/widgets/post_list_sliver.dart';
+import '../../../social/presentation/widgets/social_texts.dart';
 
-/// Feed de Inicio: «FEED SOCIAL · n | MI FEED» y su contenido. El feed
-/// social se ve con esqueletos hasta que exista «09 · Feed social».
-class HomeFeedSection extends StatelessWidget {
-  const HomeFeedSection({super.key, required this.onOpenSession});
+/// Pestañas del feed de Inicio.
+enum HomeFeedTab { social, mine }
 
-  final ValueChanged<String> onOpenSession;
+/// Feed de Inicio (FEED-002 a FEED-007): «Feed social | Mi feed», chips y
+/// publicaciones. Es un sliver: las tarjetas se crean al desplazarse.
+class HomeFeedSliver extends StatefulWidget {
+  const HomeFeedSliver({super.key});
+
+  @override
+  State<HomeFeedSliver> createState() => _HomeFeedSliverState();
+}
+
+class _HomeFeedSliverState extends State<HomeFeedSliver> {
+  HomeFeedTab _tab = HomeFeedTab.social;
+
+  static const _side = EdgeInsets.symmetric(horizontal: ElsaSpace.space4);
+
+  void _failed(BuildContext context, PostListState _) => showElsaToast(
+    context,
+    message: context.strings.feedRefreshFailed,
+    status: ElsaStatus.danger,
+  );
 
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
-    final state = context.watch<HomeFeedBloc>().state;
-    final bloc = context.read<HomeFeedBloc>();
-    final social = state.tab == HomeFeedTab.mine && state.socialLoaded
-        ? s.homeFeedSocialCount(state.posts.length)
-        : s.homeFeedSocial;
+    final social = _tab == HomeFeedTab.social;
+    final feed = context.watch<SocialFeedBloc>().state;
+    // Penpot no muestra los chips en error ni vacío. Con un filtro puesto
+    // siguen a la vista (propuesto): si no, no habría cómo quitarlo.
+    final chips =
+        social &&
+        (feed.filter != FeedFilter.all ||
+            feed.status == PostListStatus.loading ||
+            (feed.status == PostListStatus.ready && !feed.isEmpty));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ElsaSegmented<HomeFeedTab>(
-          options: {
-            HomeFeedTab.social: social,
-            HomeFeedTab.mine: s.homeFeedMine,
-          },
-          selected: state.tab,
-          onChanged: (tab) => bloc.add(HomeFeedTabChanged(tab)),
-          semanticLabel: s.homeFeedLabel,
+    return MultiBlocListener(
+      // Avisa solo el feed que se está viendo.
+      listeners: [
+        BlocListener<SocialFeedBloc, PostListState>(
+          listenWhen: (a, b) =>
+              social && a.refreshFailedId != b.refreshFailedId,
+          listener: _failed,
         ),
-        const SizedBox(height: ElsaSpace.space4),
-        ...switch (state.current) {
-          HomeFeedStatus.loading => const [ElsaSkeletonListItem()],
-          HomeFeedStatus.failure => [
-            _Message(s.homeFeedError),
-            const SizedBox(height: ElsaSpace.space4),
-            ElsaButton(
-              label: s.retry,
-              onPressed: () => bloc.add(const HomeFeedRetried()),
-              expand: true,
-            ),
-          ],
-          HomeFeedStatus.ready =>
-            state.tab == HomeFeedTab.social
-                ? _social(context, state.posts)
-                : _mine(context, state.myFeed ?? const MyFeed()),
-        },
+        BlocListener<MyFeedBloc, PostListState>(
+          listenWhen: (a, b) =>
+              !social && a.refreshFailedId != b.refreshFailedId,
+          listener: _failed,
+        ),
       ],
-    );
-  }
-
-  List<Widget> _social(BuildContext context, List<SocialPost> posts) => [
-    if (posts.isEmpty) _Message(context.strings.homeFeedEmpty),
-    for (final p in posts) ...[
-      if (p != posts.first) const SizedBox(height: ElsaSpace.space4),
-      const ElsaSkeletonListItem(),
-    ],
-  ];
-
-  List<Widget> _mine(BuildContext context, MyFeed feed) {
-    final s = context.strings;
-    if (feed.isEmpty) return [_Message(s.homeFeedEmpty)];
-    Widget row(PlannedSession x) => Padding(
-      padding: const EdgeInsets.only(bottom: ElsaSpace.space2),
-      child: ElsaMediaRow(
-        title: s.sessionTitleOf(x),
-        body: s.homeSessionDate(x.date),
-        thumbnail: false,
-        onTap: () => onOpenSession(x.id),
+      child: SliverMainAxisGroup(
+        slivers: [
+          SliverPadding(
+            padding: _side,
+            sliver: SliverToBoxAdapter(
+              child: ElsaSegmented<HomeFeedTab>(
+                options: {
+                  HomeFeedTab.social: s.homeFeedSocial,
+                  HomeFeedTab.mine: s.homeFeedMine,
+                },
+                selected: _tab,
+                onChanged: (tab) => setState(() => _tab = tab),
+                semanticLabel: s.homeFeedLabel,
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: ElsaSpace.space4)),
+          if (chips)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: ElsaSpace.space4),
+                child: ElsaChipTabs<FeedFilter>(
+                  options: feedFilterOptions(s),
+                  selected: feed.filter,
+                  semanticLabel: s.feedFilterLabel,
+                  onChanged: (f) => context.read<SocialFeedBloc>().add(
+                    PostListFilterChanged(f),
+                  ),
+                ),
+              ),
+            ),
+          SliverPadding(
+            padding: _side,
+            sliver: social
+                ? PostListSliver<SocialFeedBloc>(
+                    key: const ValueKey(HomeFeedTab.social),
+                    empty: (context) => _emptySocial(context, feed),
+                  )
+                : PostListSliver<MyFeedBloc>(
+                    key: const ValueKey(HomeFeedTab.mine),
+                    empty: (_) => FeedEmptyState(
+                      icon: ElsaIcons.tray,
+                      title: s.feedMineEmptyTitle,
+                      message: s.feedMineEmptyBody,
+                    ),
+                  ),
+          ),
+        ],
       ),
     );
-    return [
-      if (feed.planned.isNotEmpty) ...[
-        Semantics(
-          header: true,
-          child: Text(
-            s.homePlannedActivities,
-            style: context.elsaText.titleSection,
-          ),
-        ),
-        const SizedBox(height: ElsaSpace.space3),
-        for (final x in feed.planned) row(x),
-      ],
-      if (feed.done.isNotEmpty) ...[
-        const SizedBox(height: ElsaSpace.space3),
-        HomeOverline(s.homeDoneActivities),
-        const SizedBox(height: ElsaSpace.space3),
-        for (final x in feed.done) row(x),
-      ],
-    ];
   }
-}
 
-class _Message extends StatelessWidget {
-  const _Message(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: context.elsaText.bodyMd.copyWith(
-      color: context.elsaColors.textSecondary,
-    ),
-  );
+  Widget _emptySocial(BuildContext context, PostListState feed) {
+    final s = context.strings;
+    if (feed.followsAnyone && feed.filter != FeedFilter.all) {
+      return FeedEmptyState(
+        icon: ElsaIcons.tray,
+        title: s.feedFilterEmptyTitle,
+        message: s.feedFilterEmptyBody,
+      );
+    }
+    return FeedEmptyState(
+      title: feed.followsAnyone ? s.feedQuietTitle : s.feedNoFollowingTitle,
+      message: feed.followsAnyone ? s.feedQuietBody : s.feedNoFollowingBody,
+      actionLabel: s.discoverTitle,
+      onAction: () => Navigator.of(context).pushNamed(AppRoutes.discover),
+    );
+  }
 }

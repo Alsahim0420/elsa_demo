@@ -177,6 +177,17 @@ class _SessionView extends StatelessWidget {
         ),
       ],
       SessionStatus.done => [
+        // Propuesto: Penpot no trae cómo se publica una actividad.
+        ElsaButton(
+          label: s.composeActivityTitle,
+          expand: true,
+          onPressed: busy
+              ? null
+              : () => Navigator.of(context).pushNamed(
+                  AppRoutes.composePost,
+                  arguments: ComposePostArgs(sessionId: session.id),
+                ),
+        ),
         if (state.canUndo)
           ElsaButton(
             label: s.undo72h,

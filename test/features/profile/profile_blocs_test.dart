@@ -42,6 +42,12 @@ import 'package:app_elsa_360/features/profile/presentation/bloc/privacy/privacy_
 import 'package:app_elsa_360/features/profile/presentation/bloc/profile/profile_bloc.dart';
 import 'package:app_elsa_360/features/profile/presentation/bloc/profile_form_status.dart';
 import 'package:app_elsa_360/features/profile/presentation/bloc/zones/zones_bloc.dart';
+import 'package:app_elsa_360/features/social/data/datasources/fake_social_remote_data_source.dart';
+import 'package:app_elsa_360/features/social/data/datasources/post_photo_source.dart';
+import 'package:app_elsa_360/features/social/data/repositories/social_repository_impl.dart';
+import 'package:app_elsa_360/features/social/domain/entities/social_post.dart';
+import 'package:app_elsa_360/features/social/domain/usecases/get_my_social_counts.dart';
+import 'package:app_elsa_360/features/social/domain/usecases/watch_social.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../auth/auth_test_helpers.dart';
@@ -73,6 +79,12 @@ class ProfileWorld {
     now: () => testNow,
   );
 
+  late final social = SocialRepositoryImpl(
+    remote: FakeSocialRemoteDataSource(latency: Duration.zero),
+    photos: const UnavailablePostPhotoSource(),
+    viewer: () => PostAuthor(id: current.userId, name: 'Laura Gómez'),
+  );
+
   Future<Profile> signIn([String userId = 'u-laura']) async =>
       (await repository.load(userId, name: 'Laura Gómez') as Ok<Profile>).value;
 
@@ -84,6 +96,8 @@ class ProfileWorld {
     getConnections: GetConnections(integrations),
     watchProfile: WatchProfile(repository),
     watchConnections: WatchConnections(integrations),
+    getCounts: GetMySocialCounts(social),
+    watchSocial: WatchSocial(social),
     now: () => testNow,
   );
 

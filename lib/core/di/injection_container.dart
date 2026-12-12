@@ -122,11 +122,8 @@ import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
 import '../../features/home/domain/usecases/get_home_header.dart';
 import '../../features/home/domain/usecases/get_home_highlights.dart';
-import '../../features/home/domain/usecases/get_my_feed.dart';
-import '../../features/home/domain/usecases/get_social_feed.dart';
 import '../../features/home/domain/usecases/get_training_snapshot.dart';
 import '../../features/home/presentation/bloc/home/home_bloc.dart';
-import '../../features/home/presentation/bloc/home_feed/home_feed_bloc.dart';
 import '../../features/training/data/datasources/fake_training_remote_data_source.dart';
 import '../../features/training/data/datasources/training_remote_data_source.dart';
 import '../../features/training/data/repositories/training_repository_impl.dart';
@@ -185,6 +182,39 @@ import '../../features/onboarding/presentation/bloc/getting_started/getting_star
 import '../../features/onboarding/presentation/bloc/onboarding_flow/onboarding_flow_bloc.dart';
 import '../../features/onboarding/presentation/bloc/onboarding_gate/onboarding_gate_bloc.dart';
 import '../../features/onboarding/presentation/bloc/training_wizard/training_wizard_bloc.dart';
+import '../../features/social/data/datasources/fake_social_remote_data_source.dart';
+import '../../features/social/data/datasources/post_photo_source.dart';
+import '../../features/social/data/datasources/social_remote_data_source.dart';
+import '../../features/social/data/repositories/social_repository_impl.dart';
+import '../../features/social/domain/entities/social_post.dart';
+import '../../features/social/domain/repositories/social_repository.dart';
+import '../../features/social/domain/usecases/add_comment.dart';
+import '../../features/social/domain/usecases/block_athlete.dart';
+import '../../features/social/domain/usecases/change_post_visibility.dart';
+import '../../features/social/domain/usecases/create_post.dart';
+import '../../features/social/domain/usecases/delete_comment.dart';
+import '../../features/social/domain/usecases/delete_post.dart';
+import '../../features/social/domain/usecases/find_athletes.dart';
+import '../../features/social/domain/usecases/get_athlete.dart';
+import '../../features/social/domain/usecases/get_athlete_posts.dart';
+import '../../features/social/domain/usecases/get_comments.dart';
+import '../../features/social/domain/usecases/get_feed_page.dart';
+import '../../features/social/domain/usecases/get_my_posts.dart';
+import '../../features/social/domain/usecases/get_my_social_counts.dart';
+import '../../features/social/domain/usecases/get_post.dart';
+import '../../features/social/domain/usecases/pick_post_photo.dart';
+import '../../features/social/domain/usecases/prepare_post.dart';
+import '../../features/social/domain/usecases/report_post.dart';
+import '../../features/social/domain/usecases/set_following.dart';
+import '../../features/social/domain/usecases/set_post_hidden.dart';
+import '../../features/social/domain/usecases/toggle_like.dart';
+import '../../features/social/domain/usecases/watch_social.dart';
+import '../../features/social/presentation/bloc/athlete/athlete_bloc.dart';
+import '../../features/social/presentation/bloc/compose_post/compose_post_bloc.dart';
+import '../../features/social/presentation/bloc/discover/discover_bloc.dart';
+import '../../features/social/presentation/bloc/post_actions/post_actions_bloc.dart';
+import '../../features/social/presentation/bloc/post_detail/post_detail_bloc.dart';
+import '../../features/social/presentation/bloc/post_list/post_list_bloc.dart';
 
 /// Localizador de servicios de la app.
 final sl = GetIt.instance;
@@ -209,6 +239,9 @@ final sl = GetIt.instance;
 ///   de objetivos.
 /// - Compartir mi ubicación: servidor (envío por WhatsApp) y permiso de
 ///   ubicación simulados.
+/// - Feed social: servidor simulado; lo que se comparte sale de las sesiones
+///   de objetivos y la visibilidad inicial, del perfil. [socialDebounce] es
+///   la espera al buscar deportistas.
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
@@ -230,6 +263,9 @@ Future<void> initDependencies({
   LiveTrackingRemoteDataSource? trackingRemote,
   LocationDataSource? locationData,
   CoachRemoteDataSource? coachRemote,
+  SocialRemoteDataSource? socialRemote,
+  PostPhotoSource? postPhotos,
+  Duration socialDebounce = const Duration(milliseconds: 350),
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -347,6 +383,8 @@ Future<void> initDependencies({
         getConnections: sl(),
         watchProfile: sl(),
         watchConnections: sl(),
+        getCounts: sl(),
+        watchSocial: sl(),
       ),
     )
     ..registerFactory(
@@ -549,8 +587,6 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => GetHomeHeader(sl(), sl()))
     ..registerLazySingleton(() => GetTrainingSnapshot(sl(), sl()))
     ..registerLazySingleton(() => GetHomeHighlights(sl()))
-    ..registerLazySingleton(() => GetSocialFeed(sl()))
-    ..registerLazySingleton(() => GetMyFeed(sl()))
     // ── Inicio · presentación ───────────────────────────────────────────
     ..registerFactory(
       () => HomeBloc(
@@ -560,13 +596,6 @@ Future<void> initDependencies({
         startPremium: sl(),
         watchSessionChanges: sl(),
         slowAfter: homeSlowAfter,
-      ),
-    )
-    ..registerFactory(
-      () => HomeFeedBloc(
-        getSocialFeed: sl(),
-        getMyFeed: sl(),
-        watchSessionChanges: sl(),
       ),
     );
 
@@ -716,5 +745,88 @@ Future<void> initDependencies({
         clearHistory: sl(),
         startPremium: sl(),
       ),
+    );
+
+  // ── Feed social ───────────────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<SocialRemoteDataSource>(
+      () => socialRemote ?? FakeSocialRemoteDataSource(),
+    )
+    ..registerLazySingleton<PostPhotoSource>(
+      () => postPhotos ?? const UnavailablePostPhotoSource(),
+    )
+    ..registerLazySingleton<SocialRepository>(
+      () => SocialRepositoryImpl(
+        remote: sl(),
+        photos: sl(),
+        viewer: () {
+          final p = sl<ProfileRepository>().current;
+          return p == null
+              ? null
+              : PostAuthor(
+                  id: p.userId,
+                  name: p.personal.fullName,
+                  photoUrl: p.photoUrl,
+                );
+        },
+      ),
+    )
+    ..registerLazySingleton(() => AddComment(sl()))
+    ..registerLazySingleton(() => BlockAthlete(sl()))
+    ..registerLazySingleton(() => ChangePostVisibility(sl()))
+    ..registerLazySingleton(() => CreatePost(sl()))
+    ..registerLazySingleton(() => DeleteComment(sl()))
+    ..registerLazySingleton(() => DeletePost(sl()))
+    ..registerLazySingleton(() => FindAthletes(sl()))
+    ..registerLazySingleton(() => GetAthlete(sl()))
+    ..registerLazySingleton(() => GetAthletePosts(sl()))
+    ..registerLazySingleton(() => GetComments(sl()))
+    ..registerLazySingleton(() => GetFeedPage(sl()))
+    ..registerLazySingleton(() => GetMyPosts(sl()))
+    ..registerLazySingleton(() => GetMySocialCounts(sl()))
+    ..registerLazySingleton(() => GetPost(sl()))
+    ..registerLazySingleton(() => PickPostPhoto(sl()))
+    ..registerLazySingleton(() => PreparePost(sl(), sl()))
+    ..registerLazySingleton(() => ReportPost(sl()))
+    ..registerLazySingleton(() => SetFollowing(sl()))
+    ..registerLazySingleton(() => SetPostHidden(sl()))
+    ..registerLazySingleton(() => ToggleLike(sl()))
+    ..registerLazySingleton(() => WatchSocial(sl()))
+    ..registerFactory(() => SocialFeedBloc(getFeed: sl(), watchSocial: sl()))
+    ..registerFactory(() => MyFeedBloc(getMyPosts: sl(), watchSocial: sl()))
+    ..registerFactoryParam<AthletePostsBloc, String, void>(
+      (id, _) =>
+          AthletePostsBloc(athleteId: id, getPosts: sl(), watchSocial: sl()),
+    )
+    ..registerFactory(() => AthleteBloc(getAthlete: sl(), watchSocial: sl()))
+    ..registerFactory(
+      () =>
+          DiscoverBloc(find: sl(), watchSocial: sl(), debounce: socialDebounce),
+    )
+    ..registerFactory(
+      () => PostDetailBloc(
+        getPost: sl(),
+        getComments: sl(),
+        addComment: sl(),
+        deleteComment: sl(),
+        watchSocial: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => ComposePostBloc(prepare: sl(), create: sl(), pickPhoto: sl()),
+    )
+    // Uno solo: su aviso debe verse aunque se cierre la pantalla que lo
+    // pidió (p. ej. al ocultar desde el detalle).
+    ..registerLazySingleton(
+      () => PostActionsBloc(
+        toggleLike: sl(),
+        setHidden: sl(),
+        deletePost: sl(),
+        changeVisibility: sl(),
+        setFollowing: sl(),
+        report: sl(),
+        block: sl(),
+      ),
+      dispose: (bloc) => bloc.close(),
     );
 }
