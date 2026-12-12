@@ -59,12 +59,29 @@ import '../../features/profile/presentation/bloc/preferences/preferences_bloc.da
 import '../../features/profile/presentation/bloc/privacy/privacy_bloc.dart';
 import '../../features/profile/presentation/bloc/profile/profile_bloc.dart';
 import '../../features/profile/presentation/bloc/zones/zones_bloc.dart';
+import '../../features/coach/data/datasources/coach_remote_data_source.dart';
+import '../../features/coach/data/datasources/fake_coach_remote_data_source.dart';
+import '../../features/coach/data/repositories/coach_repository_impl.dart';
+import '../../features/coach/domain/repositories/coach_repository.dart';
+import '../../features/coach/domain/usecases/accept_plan_proposal.dart';
+import '../../features/coach/domain/usecases/cancel_coach_reply.dart';
+import '../../features/coach/domain/usecases/choose_coach_style.dart';
+import '../../features/coach/domain/usecases/clear_coach_history.dart';
+import '../../features/coach/domain/usecases/get_coach_team.dart';
+import '../../features/coach/domain/usecases/open_conversation.dart';
+import '../../features/coach/domain/usecases/read_coach_context.dart';
+import '../../features/coach/domain/usecases/reject_plan_proposal.dart';
+import '../../features/coach/domain/usecases/retry_coach_message.dart';
+import '../../features/coach/domain/usecases/send_coach_message.dart';
+import '../../features/coach/presentation/bloc/coach_chat/coach_chat_bloc.dart';
+import '../../features/coach/presentation/bloc/coach_team/coach_team_bloc.dart';
 import '../../features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import '../../features/goals/data/datasources/goals_athlete_data_source.dart';
 import '../../features/goals/data/datasources/goals_remote_data_source.dart';
 import '../../features/goals/data/datasources/gpx_file_source.dart';
 import '../../features/goals/data/repositories/goals_repository_impl.dart';
 import '../../features/goals/domain/repositories/goals_repository.dart';
+import '../../features/goals/domain/usecases/adjust_session.dart';
 import '../../features/goals/domain/usecases/change_race_date.dart';
 import '../../features/goals/domain/usecases/create_goal.dart';
 import '../../features/goals/domain/usecases/find_similar_goals.dart';
@@ -212,6 +229,7 @@ Future<void> initDependencies({
   HealthDataSource? healthData,
   LiveTrackingRemoteDataSource? trackingRemote,
   LocationDataSource? locationData,
+  CoachRemoteDataSource? coachRemote,
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -456,6 +474,7 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => GetSessionsBetween(sl()))
     ..registerLazySingleton(() => WatchSessionChanges(sl()))
     ..registerLazySingleton(() => RescheduleSession(sl()))
+    ..registerLazySingleton(() => AdjustSession(sl()))
     ..registerLazySingleton(() => SendSessionToDevice(sl()))
     ..registerLazySingleton(() => GetSubscriptionTier(sl()))
     ..registerLazySingleton(() => StartPremium(sl()))
@@ -658,6 +677,44 @@ Future<void> initDependencies({
         startTracking: sl(),
         stopTracking: sl(),
         openSettings: sl(),
+      ),
+    );
+
+  // ── Coach IA ──────────────────────────────────────────────────────────
+  // El modelo vive en el backend: aquí solo la fuente (simulada) y el
+  // contexto que se lee de los dominios de perfil y plan.
+  sl
+    ..registerLazySingleton<CoachRemoteDataSource>(
+      () => coachRemote ?? FakeCoachRemoteDataSource(),
+    )
+    ..registerLazySingleton(() => ReadCoachContext(sl(), sl(), sl(), sl()))
+    ..registerLazySingleton<CoachRepository>(
+      () => CoachRepositoryImpl(
+        remote: sl(),
+        context: sl<ReadCoachContext>().call,
+      ),
+    )
+    ..registerLazySingleton(() => GetCoachTeam(sl()))
+    ..registerLazySingleton(() => OpenConversation(sl()))
+    ..registerLazySingleton(() => ChooseCoachStyle(sl()))
+    ..registerLazySingleton(() => SendCoachMessage(sl()))
+    ..registerLazySingleton(() => RetryCoachMessage(sl()))
+    ..registerLazySingleton(() => CancelCoachReply(sl()))
+    ..registerLazySingleton(() => AcceptPlanProposal(sl(), sl(), sl()))
+    ..registerLazySingleton(() => RejectPlanProposal(sl()))
+    ..registerLazySingleton(() => ClearCoachHistory(sl()))
+    ..registerFactory(() => CoachTeamBloc(getTeam: sl()))
+    ..registerFactory(
+      () => CoachChatBloc(
+        open: sl(),
+        chooseStyle: sl(),
+        send: sl(),
+        retry: sl(),
+        cancel: sl(),
+        accept: sl(),
+        reject: sl(),
+        clearHistory: sl(),
+        startPremium: sl(),
       ),
     );
 }

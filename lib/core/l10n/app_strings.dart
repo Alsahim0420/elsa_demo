@@ -822,6 +822,73 @@ abstract class AppStrings {
   String get enabled;
   String get disabled;
   String get privacyMinorNotice;
+
+  // ── Coach IA ──────────────────────────────────────────────────────────
+  String get coachTeamTitle;
+  String get coachConversations;
+  String get coachRoleCoach;
+  String get coachRoleNutritionist;
+  String get coachRoleWellbeing;
+  String coachChatTitle(String name, String role);
+  String coachInputPlaceholder(String name);
+  String get coachSend;
+  String get coachStop;
+  String get coachMoreOptions;
+  String get coachChangeStyle;
+  String get coachDeleteHistory;
+  String get coachStyleTitle;
+  String get coachStyleSubtitle;
+  String get coachStyleMotivator;
+  String get coachStyleMotivatorBody;
+  String get coachStyleTechnical;
+  String get coachStyleTechnicalBody;
+  String get coachStyleFriendly;
+  String get coachStyleFriendlyBody;
+  String get coachStyleStrict;
+  String get coachStyleStrictBody;
+  String get coachStyleConfirm;
+  String get coachSendFailed;
+  String get coachResend;
+  String get coachUnavailable;
+  String get coachQuotaFree;
+  String coachQuotaPremium(int limit);
+  String get coachQuotaBack;
+  String get coachProposalSoften;
+  String get coachProposalMove;
+  String get coachProposalRest;
+  String get coachPlannedLoad;
+  String get coachProposedLoad;
+  String get coachProposedDuration;
+  String get coachNewDay;
+  String coachTss(int tss);
+  String get coachConfirm;
+  String get coachApplied;
+  String get coachRejected;
+  String get coachApplyFailed;
+  String get coachSoftened;
+  String get coachMoved;
+  String get coachRested;
+  String get coachDeleteTitle;
+  String get coachDeleteBody;
+  String get coachDeleteConfirm;
+  String get coachDeleteFailed;
+  String get coachHistoryDeleted;
+  String get coachHealthDisclaimer;
+  String get coachRecipesTitle;
+  String get coachRecipesBody;
+  String get coachPlanFree;
+  String get coachPlanPremium;
+  String get coachRecipesFree;
+  String get coachRecipesPremium;
+  String get coachPremiumStarted;
+  String get coachLoadFailed;
+  String coachTooLong(int max);
+  String get coachDuration;
+  String get coachZone;
+  String coachZoneValue(int zone);
+  String get coachLoad;
+  String coachTime(DateTime at);
+  String get coachTyping;
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -2757,6 +2824,151 @@ class AppStringsEs extends AppStrings {
   @override
   String get privacyMinorNotice =>
       'Por tu edad, tu perfil solo lo ven tus seguidores.';
+
+  // ── Coach IA ──────────────────────────────────────────────────────────
+  @override
+  String get coachTeamTitle => 'Tu equipo';
+  @override
+  String get coachConversations => 'Conversaciones';
+  @override
+  String get coachRoleCoach => 'Coach IA';
+  @override
+  String get coachRoleNutritionist => 'Nutricionista IA';
+  @override
+  String get coachRoleWellbeing => 'Bienestar IA';
+  @override
+  String coachChatTitle(String name, String role) => '$name · $role';
+  @override
+  String coachInputPlaceholder(String name) => 'Pregúntale a $name...';
+  @override
+  String get coachSend => 'Enviar'; // propuesto
+  @override
+  String get coachStop => 'Detener'; // propuesto
+  @override
+  String get coachMoreOptions => 'Más opciones'; // propuesto
+  @override
+  String get coachChangeStyle => 'Cambiar estilo'; // propuesto
+  @override
+  String get coachDeleteHistory => 'Borrar historial'; // propuesto
+  @override
+  String get coachStyleTitle => 'Elige tu estilo de coaching';
+  @override
+  String get coachStyleSubtitle => 'Tu coach se adapta a ti';
+  @override
+  String get coachStyleMotivator => 'Motivador';
+  @override
+  String get coachStyleMotivatorBody => 'Te celebro cada logro';
+  @override
+  String get coachStyleTechnical => 'Técnico';
+  @override
+  String get coachStyleTechnicalBody => 'Datos y métricas, sin rodeos';
+  @override
+  String get coachStyleFriendly => 'Amigable';
+  @override
+  String get coachStyleFriendlyBody => 'Como un amigo que entrena contigo';
+  @override
+  String get coachStyleStrict => 'Estricto';
+  @override
+  String get coachStyleStrictBody => 'Te empujo a dar tu mejor versión';
+  @override
+  String get coachStyleConfirm => 'Confirmar estilo';
+  @override
+  String get coachSendFailed => 'No pudimos enviar tu mensaje.';
+  @override
+  String get coachResend => 'Reenviar';
+  @override
+  String get coachUnavailable => 'El coach no está disponible ahora.';
+  @override
+  String get coachQuotaFree => 'Usaste tu mensaje de hoy';
+  @override
+  String coachQuotaPremium(int limit) => 'Usaste tus $limit mensajes de hoy';
+  @override
+  String get coachQuotaBack => 'Vuelves a tener mañana a las 12:00 a. m.';
+  @override
+  String get coachProposalSoften => 'Suavizar';
+  @override
+  String get coachProposalMove => 'Mover sesión'; // propuesto
+  @override
+  String get coachProposalRest => 'Descansar'; // propuesto
+  @override
+  String get coachPlannedLoad => 'Carga planificada';
+  @override
+  String get coachProposedLoad => 'Carga propuesta';
+  @override
+  String get coachProposedDuration => 'Duración propuesta'; // propuesto
+  @override
+  String get coachNewDay => 'Nuevo día'; // propuesto
+  @override
+  String coachTss(int tss) => 'TSS $tss';
+  @override
+  String get coachConfirm => 'Confirmar';
+  @override
+  String get coachApplied => 'Cambio ya aplicado';
+  @override
+  String get coachRejected => 'Propuesta descartada'; // propuesto
+  @override
+  String get coachApplyFailed =>
+      'No se pudo aplicar la acción. Inténtalo de nuevo.';
+  @override
+  String get coachSoftened => 'Sesión suavizada con éxito';
+  @override
+  String get coachMoved => 'Sesión movida con éxito'; // propuesto
+  @override
+  String get coachRested => 'Descanso agregado a tu plan'; // propuesto
+  @override
+  String get coachDeleteTitle => '¿Borrar el historial del coach?';
+  @override
+  String get coachDeleteBody =>
+      'Se borra todo el historial con este agente y los recuerdos que '
+      'nacieron de él. Esta acción no se puede deshacer.';
+  @override
+  String get coachDeleteConfirm => 'Sí, borrar';
+  @override
+  String get coachDeleteFailed =>
+      'No pudimos borrar el historial. Inténtalo de nuevo.';
+  @override
+  String get coachHistoryDeleted => 'Historial borrado'; // propuesto
+  @override
+  String get coachHealthDisclaimer =>
+      'ELSA no reemplaza a un profesional de la salud. Ante dolor o '
+      'síntomas, consulta a un médico.'; // propuesto
+  @override
+  String get coachRecipesTitle => 'Recetas a tu medida';
+  @override
+  String get coachRecipesBody =>
+      'Con Premium el coach te propone recetas según tus objetivos y lo que '
+      'ya comiste. Registrar tus comidas sigue siendo gratis.';
+  @override
+  String get coachPlanFree => 'Free';
+  @override
+  String get coachPlanPremium => 'Premium';
+  @override
+  String get coachRecipesFree => 'Registras tus comidas.';
+  @override
+  String get coachRecipesPremium => 'Recetas a tu medida.';
+  @override
+  String get coachPremiumStarted =>
+      'Ya eres Premium: tienes 15 mensajes al día.'; // propuesto
+  @override
+  String get coachLoadFailed => 'No pudimos cargar la conversación.'; // propuesto
+  @override
+  String coachTooLong(int max) => 'Máximo $max caracteres.'; // propuesto
+  @override
+  String get coachDuration => 'Duración'; // propuesto
+  @override
+  String get coachZone => 'Zona'; // propuesto
+  @override
+  String coachZoneValue(int zone) => 'Z$zone';
+  @override
+  String get coachLoad => 'Carga'; // propuesto
+  @override
+  String coachTime(DateTime at) {
+    final h12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
+    return '$h12:${at.minute.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  String get coachTyping => 'El coach está escribiendo'; // propuesto
 
   static String _signed(int v) => v >= 0 ? '+$v' : '$v';
 }

@@ -1,3 +1,4 @@
+import '../../features/coach/domain/entities/coach_agent.dart';
 import '../../features/integrations/domain/entities/integration_provider.dart';
 import '../../features/profile/domain/entities/training_zones.dart';
 
@@ -41,6 +42,9 @@ abstract final class AppRoutes {
   static const preferences = '/perfil/preferencias';
   static const privacy = '/perfil/privacidad';
 
+  /// Coach IA (Penpot · 08): la conversación fuera del shell.
+  static const coachChat = '/coach/conversacion';
+
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
 
@@ -65,6 +69,7 @@ abstract final class AppRoutes {
     nutrition,
     preferences,
     privacy,
+    coachChat,
   };
 
   /// Accesibles con cualquier estado (herramientas internas).
@@ -108,6 +113,20 @@ class HomeArgs {
   });
   final HomeTab tab;
   final TrainingSection trainingSection;
+}
+
+/// Argumentos de [AppRoutes.coachChat].
+class CoachChatArgs {
+  const CoachChatArgs({
+    this.agentId = CoachAgent.coachId,
+    this.origin = CoachOrigin.session,
+    this.sessionId,
+  });
+  final String agentId;
+  final CoachOrigin origin;
+
+  /// La sesión que se está viendo (contexto para el coach).
+  final String? sessionId;
 }
 
 /// Argumentos de [AppRoutes.goal].

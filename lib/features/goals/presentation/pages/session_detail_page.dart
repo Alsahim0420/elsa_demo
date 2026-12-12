@@ -203,10 +203,9 @@ class _SessionView extends StatelessWidget {
         Center(
           child: ElsaLinkArrow(
             label: s.talkToCoach,
-            onPressed: () => showElsaToast(
-              context,
-              message: s.comingSoon,
-              status: ElsaStatus.info,
+            onPressed: () => Navigator.of(context).pushNamed(
+              AppRoutes.coachChat,
+              arguments: CoachChatArgs(sessionId: state.session?.id),
             ),
           ),
         ),

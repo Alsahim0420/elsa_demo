@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
+import 'elsa_button.dart';
+import 'elsa_chip.dart';
+import 'elsa_icons.dart';
+import 'elsa_rich_text.dart';
+import 'elsa_text_field.dart';
 
 /// Quién escribe un mensaje del chat.
 enum ElsaChatAuthor { coach, user }
@@ -72,7 +77,7 @@ class ElsaChatBubble extends StatelessWidget {
             ),
             SizedBox(height: isCoach ? ElsaSpace.space2 : ElsaSpace.space1),
           ],
-          Text(text, style: t.bodySm),
+          ElsaRichText(text, style: t.bodySm),
           if (time != null) ...[
             SizedBox(height: isCoach ? ElsaSpace.space2 : ElsaSpace.space1),
             Text(time!, style: t.label),
@@ -147,7 +152,18 @@ class _ElsaTypingIndicatorState extends State<ElsaTypingIndicator>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: ElsaMotion.loop,
-  )..repeat();
+  );
+
+  /// Con movimiento reducido los puntos quedan quietos.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ElsaMotion.reduce(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
 
   @override
   void dispose() {
@@ -223,6 +239,120 @@ class ElsaChatThread extends StatelessWidget {
           children[i],
         ],
       ],
+    );
+  }
+}
+
+/// Campo del chat: `Campo (SD 11.2)` con el botón PaperPlaneTilt a la
+/// derecha (COA-004). Mientras el coach responde el botón pasa a «Detener»
+/// (propuesto: no está en Penpot) y corta la respuesta.
+///
+/// [onSend] en `null` deshabilita el envío (texto vacío, cupo agotado...).
+class ElsaChatInput extends StatelessWidget {
+  const ElsaChatInput({
+    super.key,
+    required this.controller,
+    required this.placeholder,
+    required this.onSend,
+    this.replying = false,
+    this.onStop,
+    this.errorText,
+    this.focusNode,
+    this.sendLabel = 'Enviar',
+    this.stopLabel = 'Detener',
+  });
+
+  final TextEditingController controller;
+  final String placeholder;
+  final VoidCallback? onSend;
+
+  /// El coach está respondiendo: se ve «Detener» en lugar de enviar.
+  final bool replying;
+  final VoidCallback? onStop;
+  final String? errorText;
+  final FocusNode? focusNode;
+  final String sendLabel;
+  final String stopLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.elsaColors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        ElsaSpace.space4,
+        ElsaSpace.space2,
+        ElsaSpace.space2,
+        ElsaSpace.space2,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: ElsaTextField(
+              semanticLabel: placeholder,
+              placeholder: placeholder,
+              controller: controller,
+              focusNode: focusNode,
+              errorText: errorText,
+              minLines: 1,
+              maxLines: 4,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.send,
+              onSubmitted: replying || onSend == null ? null : (_) => onSend!(),
+            ),
+          ),
+          SizedBox(
+            height: ElsaSize.controlLg,
+            child: replying
+                ? ElsaIconButton(
+                    icon: ElsaIcons.stop,
+                    semanticLabel: stopLabel,
+                    onPressed: onStop,
+                  )
+                : ElsaIconButton(
+                    icon: ElsaIcons.paperPlaneTilt,
+                    semanticLabel: sendLabel,
+                    color: onSend == null ? c.textSecondary : c.textPrimary,
+                    onPressed: onSend,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Respuestas rápidas bajo un mensaje del coach (propuesto: no están en
+/// Penpot). Chips de `Componentes / Chip`; tocar uno lo envía.
+class ElsaChatSuggestions extends StatelessWidget {
+  const ElsaChatSuggestions({
+    super.key,
+    required this.suggestions,
+    required this.onSelected,
+  });
+
+  final List<String> suggestions;
+
+  /// `null` deshabilita los chips (p. ej. mientras el coach responde).
+  final ValueChanged<String>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: ElsaSize.iconLg + ElsaSpace.space2),
+      child: Wrap(
+        spacing: ElsaSpace.space2,
+        runSpacing: ElsaSpace.space2,
+        children: [
+          for (final s in suggestions)
+            ElsaChip(
+              label: s,
+              selected: false,
+              dense: true,
+              onSelected: onSelected == null ? null : (_) => onSelected!(s),
+            ),
+        ],
+      ),
     );
   }
 }

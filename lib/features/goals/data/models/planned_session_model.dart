@@ -65,8 +65,11 @@ class PlannedSessionModel {
 
   Map<String, dynamic> toJson() => _$PlannedSessionModelToJson(this);
 
+  /// Con [minutes] el bloque principal absorbe la diferencia.
   PlannedSessionModel copyWith({
     DateTime? date,
+    int? tss,
+    int? minutes,
     SessionStatus? status,
     SessionStatus? Function()? previousStatus,
     DateTime? Function()? doneAt,
@@ -75,9 +78,9 @@ class PlannedSessionModel {
     id: id,
     sport: sport,
     date: date ?? this.date,
-    minutes: minutes,
-    tss: tss,
-    blocks: blocks,
+    minutes: minutes ?? this.minutes,
+    tss: tss ?? this.tss,
+    blocks: minutes == null ? blocks : _resized(minutes),
     modes: modes,
     status: status ?? this.status,
     previousStatus: previousStatus != null
@@ -88,6 +91,24 @@ class PlannedSessionModel {
     name: name,
     distanceKm: distanceKm,
   );
+
+  List<SessionBlockModel> _resized(int total) {
+    final main = blocks.indexWhere((b) => b.kind == SessionBlockKind.main);
+    if (main < 0) return blocks;
+    final b = blocks[main];
+    final rest = minutes - b.minutes;
+    return [
+      for (var i = 0; i < blocks.length; i++)
+        if (i == main)
+          SessionBlockModel(
+            kind: b.kind,
+            minutes: (total - rest).clamp(5, total),
+            zone: b.zone,
+          )
+        else
+          blocks[i],
+    ];
+  }
 
   PlannedSession toEntity() => PlannedSession(
     id: id,

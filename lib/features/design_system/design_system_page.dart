@@ -33,10 +33,14 @@ class _DesignSystemPageState extends State<DesignSystemPage> {
   DateTime? _birth;
   String? _document = 'Cédula de ciudadanía';
   final _startTime = TextEditingController();
+  int? _coachStyle;
+  bool _coachReplying = false;
+  final _coachInput = TextEditingController();
 
   @override
   void dispose() {
     _startTime.dispose();
+    _coachInput.dispose();
     super.dispose();
   }
 
@@ -1031,6 +1035,96 @@ class _Gallery extends StatelessWidget {
                   onSecondary: () => Navigator.of(dialog).pop(),
                 ),
               ),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Coach IA (COA-003 a COA-007 y propuestos)',
+          children: [
+            ElsaAgentRow(
+              name: 'Mateo Restrepo',
+              role: 'Coach IA',
+              onTap: () {},
+            ),
+            // Propuesto: texto con formato mínimo (negrita y viñetas).
+            const ElsaChatBubble(
+              author: ElsaChatAuthor.coach,
+              title: 'Mateo Restrepo',
+              text: 'Para recuperar hoy:\n- **Arepa** con huevo\n- Jugo de guayaba',
+              time: '6:13',
+              animateIn: false,
+            ),
+            // Propuesto: respuestas rápidas.
+            ElsaChatSuggestions(
+              suggestions: const ['¿Cómo voy esta semana?', 'Dormí mal'],
+              onSelected: (_) {},
+            ),
+            ElsaChatOptionCard(
+              title: 'Elige tu estilo de coaching',
+              subtitle: 'Tu coach se adapta a ti',
+              options: const [
+                ElsaChatOption(
+                  title: 'Motivador',
+                  body: 'Te celebro cada logro',
+                ),
+                ElsaChatOption(
+                  title: 'Técnico',
+                  body: 'Datos y métricas, sin rodeos',
+                ),
+              ],
+              selected: s._coachStyle,
+              onSelected: (i) => _set(() => s._coachStyle = i),
+              confirmLabel: 'Confirmar estilo',
+              onConfirm: s._coachStyle == null ? null : () {},
+            ),
+            for (final st in ElsaProposalState.values)
+              ElsaProposalCard(
+                title: 'Suavizar · ${st.name}',
+                rows: const [
+                  ElsaDataRow('Carga planificada', 'TSS 68'),
+                  ElsaDataRow('Carga propuesta', 'TSS 52'),
+                ],
+                explanation:
+                    'Bajamos la intensidad de esta sesión. Nada cambia sin '
+                    'confirmar.',
+                state: st,
+                confirmLabel: 'Confirmar',
+                cancelLabel: 'Cancelar',
+                appliedLabel: 'Cambio ya aplicado',
+                rejectedLabel: 'Propuesta descartada',
+                errorText: 'No se pudo aplicar la acción. Inténtalo de nuevo.',
+                onConfirm: () {},
+                onCancel: () {},
+              ),
+            // Propuesto: resumen de sesión o métricas.
+            const ElsaChatDataCard(
+              title: 'Tus métricas',
+              rows: [
+                ElsaDataRow('FTP', '250 W'),
+                ElsaDataRow('Carga semanal', 'TSS 420'),
+              ],
+            ),
+            ElsaQuotaCard(
+              title: 'Usaste tu mensaje de hoy',
+              body: 'Vuelves a tener mañana a las 12:00 a. m.',
+              actionLabel: 'Quiero ser Premium',
+              onAction: () {},
+            ),
+            const ElsaNotice(
+              message: 'No pudimos enviar tu mensaje.',
+              kind: ElsaNoticeKind.danger,
+            ),
+            const ElsaNotice(
+              message: 'El coach no está disponible ahora.',
+              kind: ElsaNoticeKind.info,
+            ),
+            // «Detener» es propuesto: tócalo para alternar.
+            ElsaChatInput(
+              controller: s._coachInput,
+              placeholder: 'Pregúntale a Mateo Restrepo...',
+              replying: s._coachReplying,
+              onStop: () => _set(() => s._coachReplying = false),
+              onSend: () => _set(() => s._coachReplying = true),
             ),
           ],
         ),

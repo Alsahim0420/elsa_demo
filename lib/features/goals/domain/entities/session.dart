@@ -76,3 +76,13 @@ class PlannedSession {
       doneAt != null &&
       now.difference(doneAt!) < undoWindow;
 }
+
+/// Cambio de una sesión que propone el coach y la persona confirma: carga
+/// ([tss]), duración ([minutes]) o día ([date]). Lo que es `null` no cambia.
+class SessionAdjustment {
+  const SessionAdjustment({this.tss, this.minutes, this.date});
+
+  final int? tss;
+  final int? minutes;
+  final DateTime? date;
+}

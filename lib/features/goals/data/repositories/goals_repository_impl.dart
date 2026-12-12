@@ -222,6 +222,19 @@ class GoalsRepositoryImpl implements GoalsRepository {
       _changeSession(() => _remote.reschedule(id, date));
 
   @override
+  Future<Result<PlannedSession>> adjustSession(
+    String id,
+    SessionAdjustment adjustment,
+  ) => _changeSession(
+    () => _remote.adjust(
+      id,
+      tss: adjustment.tss,
+      minutes: adjustment.minutes,
+      date: adjustment.date,
+    ),
+  );
+
+  @override
   Future<Result<void>> sendSessionToDevice(String id, SessionMode mode) =>
       _save(() => _remote.sendToDevice(id, mode));
 

@@ -774,6 +774,20 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
   }
 
   @override
+  Future<PlannedSessionModel> adjust(
+    String id, {
+    int? tss,
+    int? minutes,
+    DateTime? date,
+  }) async {
+    await _save();
+    final adjusted = _session(id)
+        .copyWith(tss: tss, minutes: minutes, date: date);
+    _sessions[id] = adjusted;
+    return adjusted;
+  }
+
+  @override
   Future<void> sendToDevice(String id, SessionMode mode) async {
     await _save();
     _session(id);

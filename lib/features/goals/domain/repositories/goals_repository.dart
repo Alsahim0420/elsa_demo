@@ -76,6 +76,13 @@ abstract interface class GoalsRepository {
   /// Mueve la sesión a [date] (solo Premium).
   Future<Result<PlannedSession>> rescheduleSession(String id, DateTime date);
 
+  /// Ajusta carga, duración o día de la sesión (propuesta del coach
+  /// aceptada). No pide Premium.
+  Future<Result<PlannedSession>> adjustSession(
+    String id,
+    SessionAdjustment adjustment,
+  );
+
   Future<Result<void>> sendSessionToDevice(String id, SessionMode mode);
 
   Future<Result<SubscriptionTier>> getSubscriptionTier();

@@ -27,14 +27,15 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 12. [Entrenamiento](#entrenamiento)
 13. [Actividades e integraciones](#actividades-e-integraciones)
 14. [Perfil, datos y zonas](#perfil-datos-y-zonas)
-15. [Errores](#errores)
-16. [Tema y componentes](#tema-y-componentes)
-17. [Textos y localización](#textos-y-localización)
-18. [Generación de código](#generación-de-código)
-19. [Pruebas](#pruebas)
-20. [Cómo agregar un feature](#cómo-agregar-un-feature)
-21. [Comandos](#comandos)
-22. [Simulado y pendiente](#simulado-y-pendiente)
+15. [Coach IA](#coach-ia)
+16. [Errores](#errores)
+17. [Tema y componentes](#tema-y-componentes)
+18. [Textos y localización](#textos-y-localización)
+19. [Generación de código](#generación-de-código)
+20. [Pruebas](#pruebas)
+21. [Cómo agregar un feature](#cómo-agregar-un-feature)
+22. [Comandos](#comandos)
+23. [Simulado y pendiente](#simulado-y-pendiente)
 
 ---
 
@@ -81,6 +82,7 @@ lib/
     integrations/           Dispositivos, vuelta de OAuth y permiso de salud (Penpot · 06, solo móvil)
     live_tracking/          Compartir mi ubicación y seguimiento activo (Penpot · 06, solo móvil)
     profile/                Perfil: fuente única de los datos de la persona, Mi Perfil, datos y zonas (Penpot · 07, solo móvil)
+    coach/                  Coach IA: equipo, conversación por partes y propuestas de ajuste (Penpot · 08, solo móvil)
     design_system/          Galería de componentes (ruta /sistema-de-diseno)
 test/
   features/<feature>/       Pruebas unitarias y de widget por feature
@@ -202,8 +204,8 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 
 ## Rutas y redirección
 
-- Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion`, y de integraciones `/integraciones` (Dispositivos, ACT-003), `/integraciones/vuelta` (vuelta de OAuth, ACT-004), `/integraciones/salud` (permiso de salud, ACT-006) y `/compartir-ubicacion` (ACT-007/008), y de perfil `/perfil/editar` (PER-006), `/perfil/datos` (PER-007), `/perfil/zonas` (PER-012), `/perfil/disponibilidad` (PER-013), `/perfil/nutricion` (PER-016), `/perfil/preferencias` (PER-014) y `/perfil/privacidad` (PER-015) (todas en `AppRoutes.signedIn`). Mi Perfil (PER-004/005) no es ruta: es la pestaña Perfil de `/inicio`. `/dispositivos` sigue siendo la pantalla de dispositivos del onboarding.
-- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`, `OAuthReturnArgs(provider, linkedElsewhere:)`, `ZonesArgs(sport:, metric:)`). `/perfil/zonas` sin argumentos abre Ciclismo · Potencia. Una ruta de objetivos sin sus argumentos abre Inicio; `/integraciones/vuelta` sin argumentos abre Dispositivos.
+- Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion`, y de integraciones `/integraciones` (Dispositivos, ACT-003), `/integraciones/vuelta` (vuelta de OAuth, ACT-004), `/integraciones/salud` (permiso de salud, ACT-006) y `/compartir-ubicacion` (ACT-007/008), y de perfil `/perfil/editar` (PER-006), `/perfil/datos` (PER-007), `/perfil/zonas` (PER-012), `/perfil/disponibilidad` (PER-013), `/perfil/nutricion` (PER-016), `/perfil/preferencias` (PER-014) y `/perfil/privacidad` (PER-015), y del coach `/coach/conversacion` (COA-004 fuera del shell, para entrar desde `/sesion`) (todas en `AppRoutes.signedIn`). Mi Perfil (PER-004/005) no es ruta: es la pestaña Perfil de `/inicio`; «Tu equipo» y la conversación del coach tampoco: son la pestaña Coach. `/dispositivos` sigue siendo la pantalla de dispositivos del onboarding.
+- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`, `OAuthReturnArgs(provider, linkedElsewhere:)`, `ZonesArgs(sport:, metric:)`, `CoachChatArgs(agentId:, origin:, sessionId:)`). `/perfil/zonas` sin argumentos abre Ciclismo · Potencia. Una ruta de objetivos sin sus argumentos abre Inicio; `/integraciones/vuelta` sin argumentos abre Dispositivos.
 - `/inicio` es el contenedor de la app con sesión (`HomeShellPage`): barra superior, navegación inferior y un `IndexedStack` con las cinco pestañas (`HomeTab`: Inicio, Entreno, Coach, Comunidad, Perfil). `HomeArgs(tab:)` abre una pestaña concreta. Las pestañas no son rutas: cada una conserva su estado al cambiar, y las pantallas de detalle (`/sesion`, `/objetivo`…) se abren encima con el `Navigator` principal. No hay `Navigator` por pestaña ni go_router.
 - Entreno tiene secciones con chips (`TrainingSection`: Hoy, Semana, Histórico, Nutrición, Bienestar) que tampoco son rutas: las guarda el contenedor. `HomeArgs(tab: HomeTab.training, trainingSection: TrainingSection.week)` abre Entreno en Semana; el calendario de la barra superior hace lo mismo.
 - [`authRedirect(status, location)`](../lib/app/router/auth_redirect.dart) es **pura y probada** (no cambió con el perfil: desactivar la cuenta deja `deactivated` y eliminarla o cerrar sesión, `unauthenticated`). Devuelve la ruta destino o `null` si se permite:
@@ -387,6 +389,30 @@ Feature `features/profile/` (Penpot · «07 · Perfil, datos y zonas», solo mó
 - **Cuenta (propuesto)**: grupo «Cuenta» en Editar perfil. «Cerrar sesión», «Desactivar cuenta» y «Eliminar cuenta» piden confirmación y pasan por los casos de uso de auth (`SignOut`, `DeactivateAccount`, `DeleteAccount`): la sesión cambia y la redirección lleva a `/login` o `/cuenta-desactivada`. «Términos y Privacidad» dice «Muy pronto» hasta tener la URL.
 - **Tema**: `ElsaThemeToggle` en la `TitleBar` de cada pantalla del perfil (oscuro por defecto).
 
+## Coach IA
+
+Feature `features/coach/` (Penpot · «08 · Coach IA», solo móvil). Se descartaron COA-001 (escritorio, dos variantes), COA-011 (panel de uso del coach) y COA-012, 014, 015, 016 y 017 (capa Coach humano y pupilos, requerimiento 07), todos de escritorio.
+
+| Tablero (Penpot) | Dónde | Tipo | Bloc |
+|---|---|---|---|
+| COA-003 Tu equipo (oscuro y claro) | pestaña Coach de `/inicio` (`CoachTab` → `CoachTeamView`) | sección | `CoachTeamBloc` |
+| COA-004 Conversación (en curso, final, error y reenviar, rechazado, no disponible) | pestaña Coach (`CoachChatView`, con la navegación inferior) o `/coach/conversacion` | pantalla + variantes de estado | `CoachChatBloc` |
+| COA-005 Selector de estilo (sin elegir, elegido) | tarjeta en el hilo | variante | `CoachChatBloc` |
+| COA-006 Tarjeta de propuesta (pendiente, error, aplicada + toast) | tarjeta en el hilo | variante | `CoachChatBloc` |
+| COA-007 Cupo agotado (Free, Premium) | tarjeta al final del hilo | variante | `CoachChatBloc` |
+| COA-008 Borrar historial (confirmar, error) | diálogo desde el menú ⋯ | diálogo | `CoachChatBloc` |
+| COA-010 Receta solo Premium | diálogo al pedir una receta sin Premium | diálogo | `CoachChatBloc` |
+
+- **Sin IA en la app**: el modelo vive en el backend, detrás de `CoachRemoteDataSource`. No hay SDKs de IA, claves ni paquetes nuevos. `FakeCoachRemoteDataSource` simula el backend (ver la lista de mensajes de prueba en el archivo).
+- **Contrato de la respuesta** (`sendMessage`): flujo de `CoachReplyChunkModel` en snake_case: `started {message_id, sent_at}` → `delta {text}` (varios) → opcional `suggestions {items}` → opcional `card {card: {type: proposal | session_summary | metrics | premium_required, …}}` → `done {quota: {used, limit, resets_at}}`. Los errores cortan el flujo con `CoachException`: `offline`, `rejected`, `interrupted` y `quota_exceeded` (con el cupo). Lo que se manda: `CoachSendRequestModel {agent_id, message_id, text, origin, premium, first_name, session}`. Reenviar usa el mismo `message_id`. Tipos desconocidos se ignoran.
+- **Repositorio**: `CoachRepositoryImpl.send` convierte cada excepción del flujo en `CoachReplyFailed(CoachFailure)`; nada se escapa hacia arriba. El contexto (`ReadCoachContext`) se arma con los dominios de perfil (`ProfileRepository.current`) y plan (`GetSubscriptionTier`, `GetSession`, `GetWeekSessions`): nombre, Premium y la sesión abierta, la de hoy o la siguiente planeada. El coach no importa capas de datos de otras features.
+- **Bloc**: `CoachChatBloc` (solo eventos, estado único). El mensaje de la persona aparece al instante (`sending`); los trozos llegan como eventos privados `_ReplyChunkReceived`, `_ReplyCompleted` y `_ReplyFailed`, marcados con una generación para ignorar los de una respuesta cancelada. «Detener» y `close()` cancelan la suscripción (y avisan al backend). `CoachReplyPhase`: `waiting` (tres puntos), `streaming` e `idle`.
+- **Propuestas**: nunca se aplican solas. «Confirmar» llama a `AcceptPlanProposal`, que usa el dominio de objetivos: suavizar y mover con `AdjustSession` (nuevo; mover **no** pide Premium cuando lo propone el coach) y descansar con `SkipSession`. Todos publican en `sessionChanges`, así que Hoy, Semana e Inicio se actualizan sin recargar.
+- **Cupo**: 1 mensaje al día en Free y 15 en Premium; vuelve a medianoche. Con el cupo agotado no se puede enviar. «Quiero ser Premium» usa `StartPremium` (simulado).
+- **Validación**: `CoachValidators.message` (vacío o más de 1000 caracteres).
+- **Chat**: lista que baja sola al último mensaje solo si la persona ya estaba abajo (o si acaba de enviar). Con el teclado abierto se oculta la navegación inferior (propuesto) y el campo queda sobre el teclado. Enviar se deshabilita sin texto válido, mientras responde o con el cupo agotado; mientras responde se ve «Detener» (propuesto). El aviso de salud (propuesto) es el primer elemento del hilo.
+- **Entradas**: pestaña Coach; «Hablar con coach» de Inicio y de Entreno · Hoy abren la conversación con el coach dentro de la pestaña (`origin` home/training); `/sesion` (sesión omitida) abre `/coach/conversacion` con la sesión como contexto. El botón atrás del sistema en la conversación vuelve a «Tu equipo».
+
 ## Errores
 
 - `Failure` (base) → cada feature define el suyo (p. ej. `AuthFailure` con `AuthFailureType`).
@@ -405,6 +431,7 @@ Feature `features/profile/` (Penpot · «07 · Perfil, datos y zonas», solo mó
 - Componentes de Entreno: `ElsaLoadCalendar` («Calendario de carga», SD 11.18), `ElsaTrackColumns` («Columnas con pista · Lun a Dom», SD 11.18, apiladas: realizado, planificado y no realizado, con leyenda), `ElsaChartNotice` + `showElsaChartNotice` («Aviso de la gráfica», SD 11.18) y `ElsaPageIndicator` con `onSelected` (dots que se tocan). Propuestos: `ElsaLineChart` (gráfica de líneas con las reglas de `ChartCard`, eje secundario para ACWR), `ElsaCarousel` (tarjetas que se deslizan con el alto de la visible), `ElsaReadinessScale` (escala de 4 tramos del estado del día), `ElsaWeekSwitcher` (‹ semana ›) y `ElsaChipTabs` (fila de chips que cambia de sección).
 - Componentes de integraciones: `ElsaDeviceItem` + `ElsaDeviceAction` (`Ítem de dispositivo (SD 11.14)`), `ElsaPageScaffold` (TitleBar SD 11.8 + `CTA fijo inferior (SD 8.2)`; `GoalsPageScaffold` es ahora un alias), `ElsaScreenState` con segunda acción (`secondaryLabel`/`onSecondary`, ACT-004) y `ElsaInfoCard` con `body` opcional (`Card informativa (SD 11.10)` de ACT-007).
 - Componentes del perfil: `ElsaZoneList` + `ElsaZoneItem` («Mis zonas (SD 11.18)», con campo opcional por zona) y el token `color.data.zone.6` (propuesto: Penpot define cinco colores de zona; es un tono más intenso de la 5). Propuestos: `ElsaSelectField` (campo con hoja de opciones) y `ElsaUnsavedChangesScope` (diálogo «¿Salir sin guardar?»). `ElsaAvatar.small`/`.large` (24 y 84). `ElsaMetric` deja que el label baje de línea en columnas estrechas.
+- Componentes del coach (`elsa_coach.dart`, `elsa_chat.dart`): `ElsaAgentRow` (COA-003), `ElsaChatOptionCard` + `ElsaChatOption` (COA-005, con `ElsaSelectableCard`), `ElsaProposalCard` + `ElsaProposalState` (COA-006), `ElsaQuotaCard` (COA-007) y `ElsaChatInput` (`Campo (SD 11.2)` con PaperPlaneTilt). Propuestos: «Detener» en `ElsaChatInput` (icono `ElsaIcons.stop`), `ElsaChatSuggestions` (respuestas rápidas con `ElsaChip`), `ElsaChatDataCard` + `ElsaDataRow` (resumen de sesión o métricas) y `ElsaRichText` (negrita `**…**`, viñetas «- » y saltos de línea, sin paquetes; lo usa `ElsaChatBubble`). `ElsaTypingIndicator` queda quieto con movimiento reducido.
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
 - Marca: el logo oficial está en `assets/logos/` (SVG y PNG en blanco, negro y verde); `ElsaLogo` usa el SVG verde teñido con `color.logo`. Los originales de Illustrator (`assets/vectores-ai/`) son fuente de diseño y **no** se empaquetan en la app.
@@ -435,7 +462,7 @@ Los `.g.dart` se versionan. Convención de modelos: `fieldRename: FieldRename.sn
 | Unitarias de dominio | validadores, redirección, zonas y unidades | `auth_validators_test.dart`, `auth_redirect_test.dart`, `profile_domain_test.dart` |
 | Unitarias de bloc | transiciones de estado con el repositorio real + fuentes simuladas | `auth_bloc_test.dart` |
 | Unitarias de datos | Cognito con `MockClient` de `http/testing.dart` y navegador simulado | `cognito_social_auth_data_source_test.dart` |
-| Widget | pantallas y flujos completos sobre `ElsaApp` | `login_page_test.dart`, `register_page_test.dart`, `onboarding_flow_test.dart`, `profile_flow_test.dart` |
+| Widget | pantallas y flujos completos sobre `ElsaApp` | `login_page_test.dart`, `register_page_test.dart`, `onboarding_flow_test.dart`, `profile_flow_test.dart`, `coach_flow_test.dart` |
 
 Pautas:
 - `initTestDependencies()` (en `auth_test_helpers.dart`) registra fuentes simuladas sin latencia.
@@ -445,6 +472,8 @@ Pautas:
 - En tests de bloc, crear la espera (`stream.firstWhere`) **antes** de despachar el evento.
 - Entreno: `TrainingWorld` (en `training_test_helpers.dart`) arma los repositorios reales de objetivos y Entreno con fuentes sin latencia y hoy = `testNow` (jueves 10 de diciembre de 2026). El flujo de widget (`training_flow_test.dart`) usa teléfono de 390 × 844 y de 360 × 640, y prueba el tema claro.
 - Integraciones: `IntegrationsWorld` (en `integrations_test_helpers.dart`) arma el repositorio real de integraciones y el de objetivos con fuentes sin latencia. `integrations_flow_test.dart` prueba en teléfono conectar Strava (y la sesión de hoy hecha en Entreno), desconectar con confirmación, permiso de salud negado, cuenta ligada a otro perfil, tema claro a 360 × 640 y compartir la ubicación. `live_tracking_test.dart` cubre validadores, casos de uso y `TrackingBloc`.
+
+- Coach: `coach_domain_test.dart` (validadores, simulador, repositorio, contexto, propuestas y modelos), `coach_bloc_test.dart` (respuesta completa, error a mitad y reenviar, sin conexión, rechazado, detener, cerrar, cupo, propuestas, receta, borrar historial) con el repositorio real y el simulador sin pausas (detener usa 20 ms entre trozos). `coach_flow_test.dart` prueba en teléfono abrir el coach, enviar, sugerencias, aceptar una propuesta y verla en Entreno, reenviar tras un error, cupo, receta, borrar historial, entrar desde `/sesion` y el tema claro. Sin `pumpAndSettle` mientras se ven los tres puntos o esqueletos.
 
 ## Cómo agregar un feature
 
@@ -472,10 +501,10 @@ flutter build apk --dart-define-from-file=.env.prod
 
 - **Simulado**: correo/contraseña, registro, verificación, recuperación, términos y reactivar cuenta (`FakeAuthRemoteDataSource`); backend de onboarding, conexión de dispositivos y permiso de salud (`FakeOnboardingRemoteDataSource`, `FakeHealthPermissionService`). Inicio: periodo de Premium, notificaciones, próximo evento, mensaje del coach y feed social (`FakeHomeRemoteDataSource`, con banderas para hacer fallar cada parte). En la app la persona ya está unida a «Maratón de Medellín» con el 40 % del plan (`FakeGoalsRemoteDataSource(activeGoalId:)`).
 - **Simulado en objetivos y plan** (`FakeGoalsRemoteDataSource`): catálogo (5 objetivos), búsqueda, sugerencias y 409; ranking (lleno, vacío y con estadísticas apagadas); unirse y plan actual; rutas propuestas por nombre; generación del plan (fórmula de ritmo, tramos, hitos, hidratación y nutrición por hora) con 1,5 s de espera; regeneraciones (3); cambio de fecha; sesiones de la semana relativas a hoy (hecha, saltada, hoy, mañana), marcar como hecha, deshacer en 72 h, mover y enviar al dispositivo; suscripción Free y «Quiero ser Premium» sin pagos. Lo único real es elegir y leer el GPX.
-- **Pendiente en objetivos y plan**: backend real; pagos de Premium; «Ver todo lo que incluye Premium», «Hablar con coach» (muestran «Muy pronto»); diseño de escritorio (se ve la versión móvil centrada); el gráfico de cada bloque de la sesión (hoy el hueco de SD 11.18); puente de mantenimiento si el objetivo está a más de 24 semanas; desde dónde se entra a objetivos (hoy, la tarjeta provisional de Entreno). En macOS se añadió `com.apple.security.files.user-selected.read-only` para el selector de archivos.
+- **Pendiente en objetivos y plan**: backend real; pagos de Premium; «Ver todo lo que incluye Premium» (muestra «Muy pronto»); diseño de escritorio (se ve la versión móvil centrada); el gráfico de cada bloque de la sesión (hoy el hueco de SD 11.18); puente de mantenimiento si el objetivo está a más de 24 semanas; desde dónde se entra a objetivos (hoy, la tarjeta provisional de Entreno). En macOS se añadió `com.apple.security.files.user-selected.read-only` para el selector de archivos.
 - **Simulado en Entreno** (`FakeTrainingRemoteDataSource`): rendimiento de hoy como en Penpot (Fitness 56, Fatiga 57, Forma -1, ACWR 0,59, ramp-up +0, «Óptimo») y una curva suave para los demás días; mensaje del coach; recuperación con Garmin Health (HRV 62 ms, FC en reposo 58 ppm, sueño 7 h 20 min) o sin dispositivo hasta guardarla a mano; zonas de FC con FC máx 192; banderas para hacer fallar cada parte. Las sesiones vienen del simulado de objetivos: la semana actual (hecha, saltada, hoy, mañana), 4 semanas atrás y la siguiente.
-- **Pendiente en Entreno**: escritorio y tableta (ENT-001 a ENT-005, incluido el límite de 4 semanas hacia adelante, que solo aparece en escritorio); Histórico, Nutrición y Bienestar («Muy pronto»); zonas de potencia; las gráficas de líneas son propuestas (Penpot solo tiene columnas); «Hablar con coach» lleva a la pestaña Coach («Muy pronto»); pagos reales de Premium.
-- **Pendiente en Inicio**: escritorio y tableta (INI-001, se acordó solo móvil); el contenido del feed social (esqueletos hasta «09 · Feed social»); las pestañas Coach y Comunidad («Muy pronto»); campana, Configuración, fila del evento y chip de Premium activo («Muy pronto»); pagos reales.
+- **Pendiente en Entreno**: escritorio y tableta (ENT-001 a ENT-005, incluido el límite de 4 semanas hacia adelante, que solo aparece en escritorio); Histórico, Nutrición y Bienestar («Muy pronto»); zonas de potencia; las gráficas de líneas son propuestas (Penpot solo tiene columnas); «Hablar con coach» abre la conversación con el coach; pagos reales de Premium.
+- **Pendiente en Inicio**: escritorio y tableta (INI-001, se acordó solo móvil); el contenido del feed social (esqueletos hasta «09 · Feed social»); la pestaña Comunidad («Muy pronto»); campana, Configuración, fila del evento y chip de Premium activo («Muy pronto»); pagos reales.
 - **Simulado en integraciones** (`FakeIntegrationsRemoteDataSource`, `FakeProviderAuthDataSource`, `FakeHealthDataSource`): Strava conectado (última sincronización hoy, 6:12 a. m.), Garmin con reconexión necesaria, Polar con error y el resto desconectado; banderas para cuenta ligada a otro perfil, sincronización fallida, autorización cancelada y permiso negado. La primera sincronización de cada proveedor trae una salida en bici de hoy y un rodaje de hace dos días; Apple Health, una salida en bici de hoy.
 - **Simulado en compartir mi ubicación** (`FakeLiveTrackingRemoteDataSource`, `FakeLocationDataSource`): contacto «Marta Gómez · 300 123 4567» y estatura 1,74 m solo sin perfil (en la app salen del perfil), seguimiento abierto en otro lado, números sin WhatsApp y permiso de ubicación que se concede al abrir Ajustes.
 - **Pendiente en integraciones**: historial, filtros, detalle y registro manual de actividades (no hay diseño); Health Connect en Android; escritorio (ACT-001), «Próximamente» de ACT-003 y la página web pública del seguimiento (ACT-009); logos de Hammerhead y Apple Health. Las integraciones del onboarding (`features/onboarding`, `/dispositivos`) son otra fuente de verdad: falta unificarlas. Paquetes y permisos por decidir (no se agregó ninguno):
@@ -490,5 +519,7 @@ flutter build apk --dart-define-from-file=.env.prod
 
 - **Simulado en perfil** (`FakeProfileRemoteDataSource`, `FakeProfilePhotoSource`, 500 ms de espera): Laura Gómez (`laura.gomez@ejemplo.co` y las cuentas sociales) con los datos de PER-007, la disponibilidad de PER-013, zonas estimadas del 2 dic 2026 (FTP 240 W, umbral de FC 168 lpm), objetivo 60 kg; resumen de Mi Perfil (racha 12 días, 128 / 214, 30 días como Penpot y los demás periodos escalados, actividad reciente, 3 clubes). `u-laura` ya trae fecha, peso (62 kg) y estatura (168 cm), no sexo ni nivel, para que el onboarding siga pidiéndolos. Banderas `noActivities`, `failLoads`, `failSaves`, `failSummary`. Desactivar (30 días para reactivar) y eliminar la cuenta están simulados en `FakeAuthRemoteDataSource`.
 - **Pendiente en perfil**: escritorio (PER-001); elegir y subir la foto (paquete de cámara o galería por decidir); URL de Términos y Privacidad; «Mis QRs», «Ver todo» de actividad y objetivos, «Deporte principal» y «Zona de privacidad del mapa» («Muy pronto»); zonas de carrera y natación; «Mis objetivos» y «Mi plan» con esqueletos como en Penpot. Falta que diseño valide lo propuesto: zonas de FC, edición por zona, «Restablecer», grupo «Cuenta», fila «Nutrición», campo «Nivel», «Recordatorios de entreno», `ElsaSelectField`, el diálogo de cambios sin guardar y el color de la zona 6.
+- **Simulado en el coach** (`FakeCoachRemoteDataSource`, 60 ms entre trozos y 400 ms al abrir): equipo de tres agentes sin historial ni estilo; respuestas por palabras clave («suavizar», «dormí mal» o «cansado» → propuesta Suavizar al 75 %; «mover» o «cambiar» → mover al día siguiente; «descansar» → omitir; «hola» o «ideas» → sugerencias; «resumen»; «métricas» o «ftp»; «receta» → solo Premium o receta en viñetas; «error» → se corta a la mitad y al reenviar llega completa; «sin conexión» u «offline» → no disponible; «prohibido» → rechazado); cupo 1 / 15 al día; banderas `offline`, `failDelete` y `usedToday`. El estilo cambia el comienzo de las respuestas.
+- **Pendiente en el coach**: backend real (contrato arriba); escritorio (COA-001, COA-011 y la capa Coach humano, COA-012 a COA-017); Analizar comida (COA-009, necesita paquete de cámara o galería, por decidir como la foto de perfil); la lista de «Conversaciones» (esqueleto como en Penpot); «Ver todo lo que incluye Premium» («Muy pronto»); pagos reales. Falta que diseño valide lo propuesto: sugerencias rápidas, «Detener», tarjetas de resumen y métricas, el aviso de salud y su lugar, el menú ⋯ («Cambiar estilo», «Borrar historial»), «Propuesta descartada», mover y descansar como propuestas, ocultar la navegación con el teclado y el texto con formato.
 - **Cognito QA**: Google funciona con `elsa360://elsa360.com/grant`; **Apple** falta habilitarlo en el App Client.
 - **Pendiente**: abrir Términos y Privacidad (faltan URL y paquete), `/logout` de la Hosted UI, configuración de macOS (Keychain) y web (página de callback), backend para términos y perfil tras el acceso social.

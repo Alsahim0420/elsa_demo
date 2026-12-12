@@ -115,16 +115,19 @@ void main() {
     expect(find.text(s.homeDoneActivities.toUpperCase()), findsOneWidget);
 
     await tapText(tester, s.navCoach);
-    expect(find.text(s.homeSoonTitle), findsOneWidget);
+    expect(find.text(s.coachTeamTitle), findsOneWidget);
     expect(find.text('Maratón de Medellín'), findsNothing);
+
+    await tapText(tester, s.navCommunity);
+    expect(find.text(s.homeSoonTitle), findsOneWidget);
 
     await tapText(tester, s.navTraining);
     expect(find.text(s.trainingCardTitle), findsOneWidget);
 
-    // «Hablar con coach» lleva a la pestaña Coach.
+    // «Hablar con coach» abre la conversación con el coach.
     await tapText(tester, s.navHome);
     await tapText(tester, s.homeTalkToCoach);
-    expect(find.text(s.homeSoonTitle), findsOneWidget);
+    expect(find.text('Mateo Restrepo · Coach IA'), findsOneWidget);
   });
 
   testWidgets('cuenta nueva: «Primeros pasos» y «Definir objetivo» abre la '

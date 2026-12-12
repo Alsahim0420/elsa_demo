@@ -59,7 +59,7 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   carrera…». Escritorio pendiente.
 
 - Inicio (`features/home/`, solo móvil): el feed social se ve con
-  esqueletos; Coach y Comunidad dicen «Muy pronto»; «Ver mi plan» y el
+  esqueletos; Comunidad dice «Muy pronto»; «Ver mi plan» y el
   calendario llevan a Entreno (propuesto); deslizar para refrescar
   (`ElsaRefresh`) es propuesto. Escritorio y tableta no se hacen.
 
@@ -96,6 +96,17 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   pronto»: falta decidir con Pablo el paquete de cámara o galería.
   Términos y Privacidad: falta la URL. Mis QRs, Ver todo, Deporte principal
   y Zona de privacidad del mapa dicen «Muy pronto».
+
+- Coach IA (`features/coach/`, solo móvil): el modelo vive en el backend
+  (`CoachRemoteDataSource`, contrato en la guía); hoy responde
+  `FakeCoachRemoteDataSource` (mensajes de prueba en el archivo). Las
+  propuestas solo cambian el plan al confirmar (`AdjustSession` y
+  `SkipSession` de objetivos; mover no pide Premium). Cupo 1 (Free) / 15
+  (Premium) al día. Falta que diseño valide lo propuesto: sugerencias,
+  «Detener», tarjetas de resumen y métricas, aviso de salud (primero del
+  hilo), menú ⋯, «Propuesta descartada», mover y descansar, ocultar la
+  navegación con el teclado y el texto con formato. Analizar comida espera
+  el paquete de cámara; escritorio y capa Coach humano pendientes.
 
 ## Entorno
 

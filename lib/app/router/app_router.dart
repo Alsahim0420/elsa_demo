@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/coach/presentation/pages/coach_chat_page.dart';
 import '../../features/auth/domain/entities/auth_session.dart';
 import '../../features/auth/presentation/pages/account_deactivated_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
@@ -114,6 +115,10 @@ class AppRouter {
     AppRoutes.nutrition => NutritionPage(onToggleTheme: onToggleTheme),
     AppRoutes.preferences => PreferencesPage(onToggleTheme: onToggleTheme),
     AppRoutes.privacy => PrivacyPage(onToggleTheme: onToggleTheme),
+    AppRoutes.coachChat => CoachChatPage(
+      args: args is CoachChatArgs ? args : const CoachChatArgs(),
+      onToggleTheme: onToggleTheme,
+    ),
     // Sin argumentos (p. ej. enlace roto): a Inicio.
     AppRoutes.goal ||
     AppRoutes.racePlanSetup ||

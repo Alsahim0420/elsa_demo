@@ -85,6 +85,14 @@ abstract interface class GoalsRemoteDataSource {
 
   Future<PlannedSessionModel> reschedule(String id, DateTime date);
 
+  /// Ajusta carga, duración o día (propuesta del coach aceptada).
+  Future<PlannedSessionModel> adjust(
+    String id, {
+    int? tss,
+    int? minutes,
+    DateTime? date,
+  });
+
   Future<void> sendToDevice(String id, SessionMode mode);
 
   Future<SubscriptionTier> fetchTier();

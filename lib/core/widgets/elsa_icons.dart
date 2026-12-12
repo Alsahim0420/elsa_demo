@@ -67,6 +67,7 @@ abstract final class ElsaIcons {
     matchTextDirection: true,
   );
   static const star = IconData(0xe46a, fontFamily: _family);
+  static const stop = IconData(0xe46c, fontFamily: _family);
   static const sun = IconData(0xe472, fontFamily: _family);
   static const tray = IconData(0xe4aa, fontFamily: _family);
   static const usersThree = IconData(0xe68e, fontFamily: _family);

@@ -6,6 +6,8 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../coach/domain/entities/coach_agent.dart';
+import '../../../coach/presentation/pages/coach_tab.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
 import '../../../profile/presentation/bloc/profile/profile_bloc.dart';
 import '../../../profile/presentation/pages/profile_tab.dart';
@@ -73,7 +75,33 @@ class _HomeShellState extends State<_HomeShell> {
   late HomeTab _tab = widget.initialTab;
   late TrainingSection _section = widget.initialSection;
 
-  void _open(HomeTab tab) => setState(() => _tab = tab);
+  /// Conversación abierta en la pestaña Coach (`null`: «Tu equipo»).
+  String? _coachAgent;
+  CoachOrigin _coachOrigin = CoachOrigin.tab;
+
+  bool get _inCoachChat => _tab == HomeTab.coach && _coachAgent != null;
+
+  /// Navegación inferior.
+  void _select(HomeTab tab) => setState(() => _tab = tab);
+
+  /// Desde Inicio o Entreno: abrir Coach es «Hablar con coach», que entra
+  /// directo a la conversación con el coach.
+  void _open(HomeTab tab) => setState(() {
+    if (tab == HomeTab.coach) {
+      _coachOrigin = _tab == HomeTab.home
+          ? CoachOrigin.home
+          : CoachOrigin.training;
+      _coachAgent = CoachAgent.coachId;
+    }
+    _tab = tab;
+  });
+
+  void _openAgent(String id) => setState(() {
+    _coachOrigin = CoachOrigin.tab;
+    _coachAgent = id;
+  });
+
+  void _closeCoachChat() => setState(() => _coachAgent = null);
 
   /// Calendario de la barra superior: Entreno · Semana.
   void _openCalendar() => setState(() {
@@ -86,40 +114,71 @@ class _HomeShellState extends State<_HomeShell> {
     final s = context.strings;
     final name = watchPersonName(context);
 
-    return Scaffold(
-      backgroundColor: context.elsaColors.bgCanvas,
-      appBar: HomeTopBar(
-        onOpenTab: _open,
-        onOpenCalendar: _openCalendar,
-        onToggleTheme: widget.onToggleTheme,
-      ),
-      body: IndexedStack(
-        index: _tab.index,
-        children: [
-          HomeView(onOpenTab: _open),
-          TrainingTab(
-            section: _section,
-            onSectionChanged: (x) => setState(() => _section = x),
-            onOpenTab: _open,
-          ),
-          const ComingSoonTab(),
-          const ComingSoonTab(),
-          ProfileTab(onReopened: () => _open(HomeTab.home)),
-        ],
-      ),
-      bottomNavigationBar: ElsaBottomNav(
-        destinations: [
-          ElsaNavDestination(label: s.navHome, icon: ElsaIcons.house),
-          ElsaNavDestination(label: s.navTraining, icon: ElsaIcons.bicycle),
-          ElsaNavDestination(label: s.navCoach, icon: ElsaIcons.chatCircleDots),
-          ElsaNavDestination(label: s.navCommunity, icon: ElsaIcons.usersThree),
-          ElsaNavDestination(
-            label: s.navProfile,
-            iconBuilder: (_, _) => ElsaAvatar(name: name),
-          ),
-        ],
-        selectedIndex: _tab.index,
-        onSelected: (i) => _open(HomeTab.values[i]),
+    // Con el teclado abierto se oculta la navegación inferior (propuesto)
+    // para que el campo del chat quede justo sobre el teclado.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+
+    return PopScope(
+      canPop: !_inCoachChat,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _inCoachChat) _closeCoachChat();
+      },
+      child: Scaffold(
+        backgroundColor: context.elsaColors.bgCanvas,
+        // La conversación del coach trae su propia barra (COA-004).
+        appBar: _inCoachChat
+            ? null
+            : HomeTopBar(
+                onOpenTab: _open,
+                onOpenCalendar: _openCalendar,
+                onToggleTheme: widget.onToggleTheme,
+              ),
+        body: IndexedStack(
+          index: _tab.index,
+          children: [
+            HomeView(onOpenTab: _open),
+            TrainingTab(
+              section: _section,
+              onSectionChanged: (x) => setState(() => _section = x),
+              onOpenTab: _open,
+            ),
+            CoachTab(
+              active: _tab == HomeTab.coach,
+              agentId: _coachAgent,
+              origin: _coachOrigin,
+              onOpenAgent: _openAgent,
+              onClose: _closeCoachChat,
+              onToggleTheme: widget.onToggleTheme,
+            ),
+            const ComingSoonTab(),
+            ProfileTab(onReopened: () => _open(HomeTab.home)),
+          ],
+        ),
+        bottomNavigationBar: keyboard
+            ? null
+            : ElsaBottomNav(
+                destinations: [
+                  ElsaNavDestination(label: s.navHome, icon: ElsaIcons.house),
+                  ElsaNavDestination(
+                    label: s.navTraining,
+                    icon: ElsaIcons.bicycle,
+                  ),
+                  ElsaNavDestination(
+                    label: s.navCoach,
+                    icon: ElsaIcons.chatCircleDots,
+                  ),
+                  ElsaNavDestination(
+                    label: s.navCommunity,
+                    icon: ElsaIcons.usersThree,
+                  ),
+                  ElsaNavDestination(
+                    label: s.navProfile,
+                    iconBuilder: (_, _) => ElsaAvatar(name: name),
+                  ),
+                ],
+                selectedIndex: _tab.index,
+                onSelected: (i) => _select(HomeTab.values[i]),
+              ),
       ),
     );
   }
