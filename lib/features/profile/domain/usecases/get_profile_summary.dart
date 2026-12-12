@@ -12,8 +12,8 @@ class SummaryQuery {
   final StatsSport sport;
 }
 
-/// Racha, contadores, estadísticas del periodo y deporte, actividad
-/// reciente y clubes (Mi Perfil).
+/// Racha, contadores, estadísticas del periodo y deporte, y actividad
+/// reciente (Mi Perfil).
 class GetProfileSummary extends UseCase<ProfileSummary, SummaryQuery> {
   const GetProfileSummary(this._repository);
   final ProfileRepository _repository;

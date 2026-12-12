@@ -1196,6 +1196,81 @@ class _Gallery extends StatelessWidget {
             ),
           ],
         ),
+        const _Section(
+          title: 'Clubes',
+          children: [
+            ElsaClubHeader(
+              name: 'Elsa Club',
+              detail: 'Público · 184 miembros · Miembro',
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ElsaClubTile(name: 'Elsa Club', onTap: _noop),
+                SizedBox(width: ElsaSpace.space3),
+                ElsaClubTile(name: 'Grupeta La Calera', onTap: _noop),
+              ],
+            ),
+            ElsaMediaListItem(
+              title: 'Elsa Club',
+              detail: 'Ciclismo · 184 miembros · Miembro',
+              onTap: _noop,
+            ),
+            ElsaRequestsCard(
+              title: 'Solicitudes pendientes (2)',
+              acceptLabel: 'Aceptar',
+              rejectLabel: 'Rechazar',
+              rows: [
+                ElsaRequestRow(
+                  name: 'Carlos Mejía',
+                  onAccept: _noop,
+                  onReject: _noop,
+                ),
+                ElsaRequestRow(
+                  name: 'Valentina Cárdenas',
+                  onAccept: _noop,
+                  onReject: _noop,
+                ),
+              ],
+            ),
+            ElsaHighlightCard.text(
+              text: 'Este domingo salimos 6:00 a. m. en punto.',
+              pinned: 'Fijado',
+            ),
+            ElsaHighlightCard.photo(
+              text: 'Así cerramos la rodada del domingo.',
+              panelLabel: 'Foto del club',
+            ),
+            ElsaHighlightCard.route(
+              text: 'Ruta al Alto de Patios · 42 km · 1.100 m D+',
+              panelLabel: 'Mapa de ruta',
+            ),
+            ElsaFactLine(
+              icon: ElsaIcons.calendarDots,
+              text: 'dom 13 dic, 6:00 a. m.',
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ElsaAvatarStack(names: ['Ana', 'Beto', 'Caro'], total: 8),
+            ),
+            ElsaProgressBar(
+              value: 0.7,
+              label: 'Tiempo transcurrido',
+              muted: true,
+            ),
+            ElsaChatBubble.person(
+              person: 'Ana Restrepo',
+              text: '¿Quién se apunta el domingo?',
+              time: '6:10',
+            ),
+            ElsaCtaCard(
+              icon: ElsaIcons.medal,
+              title: '20% en tienda',
+              body: 'Por tus 3 eventos con el club · vence el 7 mar 2027',
+            ),
+            Center(child: ElsaCodePanel(label: 'QR de redención')),
+          ],
+        ),
       ],
     );
   }

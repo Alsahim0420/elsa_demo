@@ -68,28 +68,12 @@ class RecentActivityModel {
   );
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake)
-class ClubMembershipModel {
-  const ClubMembershipModel({required this.name, required this.role});
-
-  factory ClubMembershipModel.fromJson(Map<String, dynamic> json) =>
-      _$ClubMembershipModelFromJson(json);
-
-  final String name;
-  final ClubRole role;
-
-  Map<String, dynamic> toJson() => _$ClubMembershipModelToJson(this);
-
-  ClubMembership toEntity() => ClubMembership(name: name, role: role);
-}
-
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class ProfileSummaryModel {
   const ProfileSummaryModel({
     this.streakDays = 0,
     this.stats = const ProfileStatsModel(),
     this.recent = const [],
-    this.clubs = const [],
   });
 
   factory ProfileSummaryModel.fromJson(Map<String, dynamic> json) =>
@@ -98,7 +82,6 @@ class ProfileSummaryModel {
   final int streakDays;
   final ProfileStatsModel stats;
   final List<RecentActivityModel> recent;
-  final List<ClubMembershipModel> clubs;
 
   Map<String, dynamic> toJson() => _$ProfileSummaryModelToJson(this);
 
@@ -106,6 +89,5 @@ class ProfileSummaryModel {
     streakDays: streakDays,
     stats: stats.toEntity(),
     recent: [for (final r in recent) r.toEntity()],
-    clubs: [for (final c in clubs) c.toEntity()],
   );
 }

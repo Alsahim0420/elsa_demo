@@ -251,11 +251,6 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
                         (r.sport == ProfileSport.cycling))
                   r,
             ],
-      clubs: const [
-        ClubMembershipModel(name: 'Elsa Club', role: ClubRole.member),
-        ClubMembershipModel(name: 'Club Gran Fondo', role: ClubRole.admin),
-        ClubMembershipModel(name: 'Grupeta La Calera', role: ClubRole.member),
-      ],
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:app_elsa_360/core/domain/person_ref.dart';
 import 'package:app_elsa_360/core/error/result.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
@@ -10,7 +11,6 @@ import 'package:app_elsa_360/features/profile/domain/usecases/get_profile.dart';
 import 'package:app_elsa_360/features/social/data/datasources/fake_social_remote_data_source.dart';
 import 'package:app_elsa_360/features/social/data/datasources/post_photo_source.dart';
 import 'package:app_elsa_360/features/social/data/repositories/social_repository_impl.dart';
-import 'package:app_elsa_360/features/social/domain/entities/social_post.dart';
 import 'package:app_elsa_360/features/social/domain/usecases/add_comment.dart';
 import 'package:app_elsa_360/features/social/domain/usecases/block_athlete.dart';
 import 'package:app_elsa_360/features/social/domain/usecases/change_post_visibility.dart';
@@ -61,7 +61,7 @@ class SocialWorld {
   late final repository = SocialRepositoryImpl(
     remote: remote,
     photos: const UnavailablePostPhotoSource(),
-    viewer: () => const PostAuthor(id: 'u-laura', name: 'Laura Gómez'),
+    viewer: () => const PersonRef(id: 'u-laura', name: 'Laura Gómez'),
   );
   late final profiles = ProfileRepositoryImpl(
     remote: FakeProfileRemoteDataSource(latency: Duration.zero),

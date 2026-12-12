@@ -1,3 +1,7 @@
+import '../../features/clubs/presentation/bloc/club_content_form/club_content_form_bloc.dart'
+    show ClubContentKind;
+import '../../features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart'
+    show ClubSection;
 import '../../features/coach/domain/entities/coach_agent.dart';
 import '../../features/integrations/domain/entities/integration_provider.dart';
 import '../../features/profile/domain/entities/profile.dart';
@@ -52,6 +56,18 @@ abstract final class AppRoutes {
   static const composePost = '/publicar';
   static const postVisibility = '/publicacion/visibilidad';
 
+  /// Clubes (Penpot · 10).
+  static const clubSearch = '/clubes';
+  static const club = '/club';
+  static const clubForm = '/club/datos';
+  static const clubMembers = '/club/miembros';
+  static const clubChat = '/club/chat';
+  static const clubBenefit = '/club/beneficio';
+  static const clubBenefitCode = '/club/beneficio/codigo';
+  static const clubEvent = '/club/evento';
+  static const clubChallenge = '/club/reto';
+  static const clubContentForm = '/club/publicar';
+
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
 
@@ -82,6 +98,16 @@ abstract final class AppRoutes {
     athlete,
     composePost,
     postVisibility,
+    clubSearch,
+    club,
+    clubForm,
+    clubMembers,
+    clubChat,
+    clubBenefit,
+    clubBenefitCode,
+    clubEvent,
+    clubChallenge,
+    clubContentForm,
   };
 
   /// Accesibles con cualquier estado (herramientas internas).
@@ -205,4 +231,52 @@ class PostVisibilityArgs {
   const PostVisibilityArgs({required this.title, required this.selected});
   final String title;
   final ActivityVisibility selected;
+}
+
+/// Argumentos de las pantallas de un club: [AppRoutes.club],
+/// [AppRoutes.clubMembers], [AppRoutes.clubChat] y [AppRoutes.clubBenefit].
+class ClubArgs {
+  const ClubArgs(this.clubId, {this.name = '', this.section});
+  final String clubId;
+
+  /// Título de la pantalla.
+  final String name;
+
+  /// Sección que se abre (solo [AppRoutes.club]).
+  final ClubSection? section;
+}
+
+/// Argumentos de [AppRoutes.clubForm]: el club que se edita, o `null` para
+/// crear uno.
+class ClubFormArgs {
+  const ClubFormArgs({this.clubId});
+  final String? clubId;
+}
+
+/// Argumentos de [AppRoutes.clubEvent].
+class ClubEventArgs {
+  const ClubEventArgs(this.eventId);
+  final String eventId;
+}
+
+/// Argumentos de [AppRoutes.clubChallenge].
+class ClubChallengeArgs {
+  const ClubChallengeArgs(this.challengeId);
+  final String challengeId;
+}
+
+/// Argumentos de [AppRoutes.clubContentForm]: crear evento, reto o
+/// destacado.
+class ClubContentFormArgs {
+  const ClubContentFormArgs(this.kind, this.clubId);
+  final ClubContentKind kind;
+  final String clubId;
+}
+
+/// Argumentos de [AppRoutes.clubBenefitCode].
+class ClubBenefitCodeArgs {
+  const ClubBenefitCodeArgs(this.title);
+
+  /// «20% en tienda».
+  final String title;
 }

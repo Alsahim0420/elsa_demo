@@ -327,11 +327,10 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(setUpWorld);
-    tester.platformDispatcher
-      ..textScaleFactorTestValue = 1.3
-      ..platformBrightnessTestValue = Brightness.light;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await signIn(tester, size: const Size(320, 568));
+    await tap(tester, find.byType(ElsaThemeToggle));
     await scrollTo(tester, find.text('1.000 km en el año'));
     await openCard(tester, 'Subida a Patios');
     await tap(tester, iconButton(s.moreOptions));

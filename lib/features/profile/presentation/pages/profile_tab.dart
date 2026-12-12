@@ -5,6 +5,9 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../clubs/presentation/bloc/my_clubs/my_clubs_bloc.dart';
+import '../../../clubs/presentation/widgets/club_actions.dart';
+import '../../../clubs/presentation/widgets/club_texts.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
 import '../../../onboarding/presentation/widgets/getting_started_section.dart';
 import '../../domain/entities/profile.dart';
@@ -15,7 +18,7 @@ import '../widgets/profile_texts.dart';
 /// `PER-004/005 · Mi Perfil` (pestaña Perfil de Inicio), con sus variantes
 /// «Sin actividades», «Sin Strava» y «Zonas con 90 días».
 ///
-/// Necesita [ProfileBloc] y [GettingStartedBloc] arriba (los da
+/// Necesita [ProfileBloc], [MyClubsBloc] y [GettingStartedBloc] arriba (los da
 /// `HomeShellPage`). «Mis objetivos» y «Mi plan» se ven con esqueletos,
 /// como en Penpot.
 class ProfileTab extends StatelessWidget {
@@ -134,7 +137,7 @@ class _ProfileContent extends StatelessWidget {
           const SizedBox(height: ElsaSpace.space2),
           const ElsaSkeletonListItem(),
           gap,
-          _Community(state: state),
+          const _Community(),
           gap,
           _SectionTitle(title: s.profilePlanTitle),
           const SizedBox(height: ElsaSpace.space2),
@@ -195,6 +198,7 @@ class _Header extends StatelessWidget {
       profile.personal.country,
     );
     final url = profile.photoUrl;
+    final clubs = context.watch<MyClubsBloc>().state;
     String count(int? v) => v == null ? '—' : s.profileCount(v);
 
     return ElsaCard(
@@ -320,7 +324,11 @@ class _Header extends StatelessWidget {
                 Expanded(
                   child: ElsaMetric(
                     label: s.profileClubs,
-                    value: s.profileCount(summary.clubs.length),
+                    value: count(
+                      clubs.status == MyClubsStatus.ready
+                          ? clubs.mine.length
+                          : null,
+                    ),
                   ),
                 ),
               ],
@@ -498,22 +506,25 @@ class _Recent extends StatelessWidget {
   }
 }
 
-/// «Presencia en comunidad»: clubes y rol.
+/// «Presencia en comunidad»: mis clubes y mi rol. Tocar uno lo abre
+/// (propuesto).
 class _Community extends StatelessWidget {
-  const _Community({required this.state});
-
-  final ProfileState state;
+  const _Community();
 
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
-    final clubs = state.summary?.clubs ?? const <ClubMembership>[];
+    final clubs = context.watch<MyClubsBloc>().state.mine;
     if (clubs.isEmpty) return const SizedBox.shrink();
     return ElsaListGroup(
       title: s.profileCommunityTitle,
       rows: [
         for (final c in clubs)
-          ElsaListRow(label: c.name, value: clubRoleLabel(s, c.role)),
+          ElsaListRow(
+            label: c.name,
+            value: clubRoleLabel(s, c.role, short: true),
+            onTap: () => openClub(context, c),
+          ),
       ],
     );
   }

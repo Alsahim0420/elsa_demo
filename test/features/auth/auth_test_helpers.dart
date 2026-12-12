@@ -4,6 +4,7 @@ import 'package:app_elsa_360/features/auth/data/datasources/fake_auth_remote_dat
 import 'package:app_elsa_360/features/auth/data/datasources/fake_social_auth_data_source.dart';
 import 'package:app_elsa_360/features/auth/domain/entities/social_provider.dart';
 import 'package:app_elsa_360/features/auth/presentation/bloc/auth/auth_bloc.dart';
+import 'package:app_elsa_360/features/clubs/data/datasources/fake_clubs_remote_data_source.dart';
 import 'package:app_elsa_360/features/coach/data/datasources/fake_coach_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
@@ -44,6 +45,7 @@ Future<void> initTestDependencies({
   FakeProfilePhotoSource? profilePhotos,
   FakeCoachRemoteDataSource? coachRemote,
   FakeSocialRemoteDataSource? socialRemote,
+  FakeClubsRemoteDataSource? clubsRemote,
 }) => initDependencies(
   authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
   socialAuth: FakeSocialAuthDataSource(
@@ -86,6 +88,8 @@ Future<void> initTestDependencies({
   socialRemote:
       socialRemote ?? FakeSocialRemoteDataSource(latency: Duration.zero),
   socialDebounce: Duration.zero,
+  clubsRemote: clubsRemote ?? FakeClubsRemoteDataSource(latency: Duration.zero),
+  clubsDebounce: Duration.zero,
 );
 
 /// Pantalla alta para que el formulario entero quepa sin desplazar.

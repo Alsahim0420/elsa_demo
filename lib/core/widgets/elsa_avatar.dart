@@ -104,12 +104,20 @@ class ElsaAvatar extends StatelessWidget {
 ///
 /// Avatares de 24 con solape −6 y borde 2 del color del canvas; «+N» al final.
 class ElsaAvatarStack extends StatelessWidget {
-  const ElsaAvatarStack({super.key, required this.names, this.max = 3});
+  const ElsaAvatarStack({
+    super.key,
+    required this.names,
+    this.max = 3,
+    this.total,
+  });
 
   final List<String> names;
 
   /// Cuántos avatares mostrar antes del «+N».
   final int max;
+
+  /// Cuántas personas son en total, si [names] trae solo las primeras.
+  final int? total;
 
   static const double _size = 24;
   static const double _overlap = 6;
@@ -118,7 +126,7 @@ class ElsaAvatarStack extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.elsaColors;
     final shown = names.take(max).toList();
-    final rest = names.length - shown.length;
+    final rest = (total ?? names.length) - shown.length;
     final items = <Widget>[
       for (final n in shown) ElsaAvatar(name: n, borderColor: c.bgCanvas),
       if (rest > 0)
@@ -142,7 +150,7 @@ class ElsaAvatarStack extends StatelessWidget {
     ];
 
     return Semantics(
-      label: names.join(', '),
+      label: [...shown, if (rest > 0) '+$rest'].join(', '),
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,

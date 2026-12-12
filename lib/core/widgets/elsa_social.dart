@@ -736,3 +736,27 @@ class ElsaListFooter extends StatelessWidget {
     );
   }
 }
+
+/// Final de una lista por páginas: al construirse pide la siguiente una vez.
+/// Dale una `key` con el cursor para que cada página lo vuelva a pedir.
+class ElsaLoadMore extends StatefulWidget {
+  const ElsaLoadMore({super.key, required this.onVisible});
+
+  final VoidCallback onVisible;
+
+  @override
+  State<ElsaLoadMore> createState() => _ElsaLoadMoreState();
+}
+
+class _ElsaLoadMoreState extends State<ElsaLoadMore> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onVisible();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const ElsaListFooter.loading();
+}

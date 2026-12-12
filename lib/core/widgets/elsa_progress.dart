@@ -15,6 +15,7 @@ class ElsaProgressBar extends StatelessWidget {
     required this.value,
     this.label,
     this.valueLabel,
+    this.muted = false,
   });
 
   /// De 0 a 1.
@@ -23,6 +24,9 @@ class ElsaProgressBar extends StatelessWidget {
 
   /// Por defecto, «78 %».
   final String? valueLabel;
+
+  /// Barra gris sin el valor a la vista («Tiempo transcurrido», RET-010).
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +49,16 @@ class ElsaProgressBar extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Flexible(child: Text(label!, style: t.label)),
-                  Text(
-                    percent,
-                    style: t.label.copyWith(color: c.textSecondary),
-                  ),
+                  if (!muted) ...[
+                    const SizedBox(width: ElsaSpace.space2),
+                    Flexible(
+                      child: Text(
+                        percent,
+                        textAlign: TextAlign.end,
+                        style: t.label.copyWith(color: c.textSecondary),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -68,7 +78,7 @@ class ElsaProgressBar extends StatelessWidget {
                     widthFactor: animated,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: c.bgBrand,
+                        color: muted ? c.textSecondary : c.bgBrand,
                         borderRadius: ElsaRadius.fullAll,
                       ),
                     ),

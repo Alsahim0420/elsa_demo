@@ -83,7 +83,7 @@ class PostListSliver<B extends PostListBloc> extends StatelessWidget {
               actionLabel: s.retry,
               onAction: more,
             ),
-            _ when state.hasMore => _LoadMore(
+            _ when state.hasMore => ElsaLoadMore(
               key: ValueKey('more-${state.cursor}-${state.refreshing}'),
               onVisible: more,
             ),
@@ -105,30 +105,6 @@ class PostListSliver<B extends PostListBloc> extends StatelessWidget {
       },
     );
   }
-}
-
-/// Esqueleto del final: al aparecer pide la página siguiente (una vez por
-/// cursor, y otra al terminar un refresco, que descarta la anterior).
-class _LoadMore extends StatefulWidget {
-  const _LoadMore({super.key, required this.onVisible});
-
-  final VoidCallback onVisible;
-
-  @override
-  State<_LoadMore> createState() => _LoadMoreState();
-}
-
-class _LoadMoreState extends State<_LoadMore> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onVisible();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => const ElsaListFooter.loading();
 }
 
 /// Vacío de FEED-004: estado con UsersThree y, debajo, una acción.

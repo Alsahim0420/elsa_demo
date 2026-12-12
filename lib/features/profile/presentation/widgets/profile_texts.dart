@@ -99,11 +99,6 @@ String slotLabel(AppStrings s, DaySlot slot) => switch (slot) {
 
 String levelLabel(AppStrings s, SportLevel level) => levelOptions(s)[level]!;
 
-String clubRoleLabel(AppStrings s, ClubRole role) => switch (role) {
-  ClubRole.member => s.profileClubMember,
-  ClubRole.admin => s.profileClubAdmin,
-};
-
 String zoneUnit(AppStrings s, ZoneMetric metric) => switch (metric) {
   ZoneMetric.power => s.unitWatts,
   ZoneMetric.heartRate => s.unitBpm,

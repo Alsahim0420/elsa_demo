@@ -137,14 +137,16 @@ class ElsaCtaCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.body,
-    required this.actionLabel,
-    required this.onAction,
+    this.actionLabel,
+    this.onAction,
     this.icon = ElsaIcons.bicycle,
   });
 
   final String title;
   final String body;
-  final String actionLabel;
+
+  /// Sin ella la tarjeta solo informa (beneficio bloqueado, CLUB-034).
+  final String? actionLabel;
   final VoidCallback? onAction;
   final IconData icon;
 
@@ -180,13 +182,15 @@ class ElsaCtaCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: ElsaSpace.space3),
-          ElsaButton(
-            label: actionLabel,
-            onPressed: onAction,
-            variant: ElsaButtonVariant.primarySm,
-            expand: true,
-          ),
+          if (actionLabel != null) ...[
+            const SizedBox(height: ElsaSpace.space3),
+            ElsaButton(
+              label: actionLabel!,
+              onPressed: onAction,
+              variant: ElsaButtonVariant.primarySm,
+              expand: true,
+            ),
+          ],
         ],
       ),
     );

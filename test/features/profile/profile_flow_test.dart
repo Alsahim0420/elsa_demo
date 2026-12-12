@@ -151,8 +151,8 @@ void main() {
     expect(find.text(s.profileStreak(12)), findsOneWidget);
     expect(find.text('412 km'), findsOneWidget);
     expect(find.text('21 h 30 min'), findsOneWidget);
-    await tester.ensureVisible(find.text('Club Gran Fondo'));
-    expect(find.text(s.profileClubAdmin), findsOneWidget);
+    await tester.ensureVisible(find.text('Club Ciclístico Sabana'));
+    expect(find.text(s.profileClubAdmin), findsNWidgets(2));
   });
 
   testWidgets('editar el peso en Nutrición: lo usa el plan de carrera', (

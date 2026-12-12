@@ -5,6 +5,8 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../clubs/presentation/bloc/my_clubs/my_clubs_bloc.dart';
+import '../../../clubs/presentation/widgets/clubs_home_section.dart';
 import '../../../profile/presentation/widgets/person_name.dart';
 import '../../../goals/presentation/pages/goal_gate_sheet.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
@@ -15,7 +17,7 @@ import '../widgets/home_cards.dart';
 import '../widgets/home_feed_section.dart';
 
 /// Pestaña Inicio (INI-002): fecha y saludo, «Primeros pasos», cuenta
-/// regresiva, hoy, evento, coach y feed. Se refresca deslizando hacia abajo.
+/// regresiva, hoy, evento, coach, clubes y feed. Se refresca deslizando hacia abajo.
 class HomeView extends StatelessWidget {
   const HomeView({super.key, required this.onOpenTab});
 
@@ -46,10 +48,15 @@ class HomeView extends StatelessWidget {
             ),
     ];
     reload(context);
+    final clubs = context.read<MyClubsBloc>();
+    final clubsDone = clubs.stream
+        .firstWhere((s) => s.refreshing)
+        .then((_) => clubs.stream.firstWhere((s) => !s.refreshing));
+    clubs.add(const MyClubsRefreshed());
     for (final f in feeds) {
       f.add(const PostListRefreshed());
     }
-    await Future.wait<Object>([home, ...lists]);
+    await Future.wait<Object>([home, clubsDone, ...lists]);
   }
 
   /// Abre [route] y al volver recarga Inicio (pudo cambiar el plan o la
@@ -185,6 +192,10 @@ class HomeView extends StatelessWidget {
                     card,
                     const SizedBox(height: ElsaSpace.space4),
                   ],
+                  if (!state.contentLoading)
+                    ClubsHomeSection(
+                      onOpenCommunity: () => onOpenTab(HomeTab.community),
+                    ),
                 ],
               ),
             ),

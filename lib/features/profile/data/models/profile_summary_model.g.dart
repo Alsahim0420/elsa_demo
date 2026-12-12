@@ -51,39 +51,20 @@ const _$ProfileSportEnumMap = {
   ProfileSport.swimming: 'swimming',
 };
 
-ClubMembershipModel _$ClubMembershipModelFromJson(Map<String, dynamic> json) =>
-    ClubMembershipModel(
-      name: json['name'] as String,
-      role: $enumDecode(_$ClubRoleEnumMap, json['role']),
+ProfileSummaryModel _$ProfileSummaryModelFromJson(Map<String, dynamic> json) =>
+    ProfileSummaryModel(
+      streakDays: (json['streak_days'] as num?)?.toInt() ?? 0,
+      stats: json['stats'] == null
+          ? const ProfileStatsModel()
+          : ProfileStatsModel.fromJson(json['stats'] as Map<String, dynamic>),
+      recent:
+          (json['recent'] as List<dynamic>?)
+              ?.map(
+                (e) => RecentActivityModel.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          const [],
     );
-
-Map<String, dynamic> _$ClubMembershipModelToJson(
-  ClubMembershipModel instance,
-) => <String, dynamic>{
-  'name': instance.name,
-  'role': _$ClubRoleEnumMap[instance.role]!,
-};
-
-const _$ClubRoleEnumMap = {ClubRole.member: 'member', ClubRole.admin: 'admin'};
-
-ProfileSummaryModel _$ProfileSummaryModelFromJson(
-  Map<String, dynamic> json,
-) => ProfileSummaryModel(
-  streakDays: (json['streak_days'] as num?)?.toInt() ?? 0,
-  stats: json['stats'] == null
-      ? const ProfileStatsModel()
-      : ProfileStatsModel.fromJson(json['stats'] as Map<String, dynamic>),
-  recent:
-      (json['recent'] as List<dynamic>?)
-          ?.map((e) => RecentActivityModel.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
-  clubs:
-      (json['clubs'] as List<dynamic>?)
-          ?.map((e) => ClubMembershipModel.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
-);
 
 Map<String, dynamic> _$ProfileSummaryModelToJson(
   ProfileSummaryModel instance,
@@ -91,5 +72,4 @@ Map<String, dynamic> _$ProfileSummaryModelToJson(
   'streak_days': instance.streakDays,
   'stats': instance.stats.toJson(),
   'recent': instance.recent.map((e) => e.toJson()).toList(),
-  'clubs': instance.clubs.map((e) => e.toJson()).toList(),
 };

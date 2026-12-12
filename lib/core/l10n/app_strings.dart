@@ -690,7 +690,6 @@ abstract class AppStrings {
   String get profileSeeAllGoals;
   String get profileAddGoal;
   String get profileCommunityTitle;
-  String get profileClubMember;
   String get profileClubAdmin;
   String get profilePlanTitle;
   String get profileNoActivitiesTitle;
@@ -1006,6 +1005,212 @@ abstract class AppStrings {
   String get composeEntry;
   String tooLong(int max);
   String socialWhen(DateTime at, DateTime now);
+
+  // ── Clubes (Penpot · 10) ──────────────────────────────────────────────
+  String get homeClubsTitle;
+  String get homeClubsAll;
+  String get homeChallengesTitle;
+  String get homeNoClubs;
+  String get homeSuggestedClubs;
+  String get clubsMine;
+  String get clubsSuggested;
+  String get clubsSearch;
+  String get clubsCreate;
+  String get clubsError;
+  String get clubsErrorBody;
+  String get clubsSearchHint;
+  String get clubsSearchEmpty;
+  String get clubsSearchEmptyBody;
+  String get clubsMoreError;
+  String get clubPublic;
+  String get clubPrivate;
+  String get clubMember;
+  String get clubAdmin;
+  String get clubEvents;
+  String get clubChallenges;
+  String get clubChat;
+  String get clubHighlights;
+  String get clubSections;
+  String get clubLeave;
+  String get clubJoin;
+  String get clubRequest;
+  String get clubSoleAdminBody;
+  String get clubAssignAdmin;
+  String get clubErrorTitle;
+  String get clubErrorBody;
+  String get clubGoneTitle;
+  String get clubGoneBody;
+  String get clubSectionError;
+  String get clubNoEvents;
+  String get clubNoEventsBody;
+  String get clubNoEventsAdmin;
+  String get clubNoChallenges;
+  String get clubNoChallengesBody;
+  String get clubNoChallengesAdmin;
+  String get clubNoHighlights;
+  String get clubNoHighlightsBody;
+  String get clubNoHighlightsAdmin;
+  String get clubCreateEvent;
+  String get clubCreateChallenge;
+  String get clubNewHighlight;
+  String get clubPinned;
+  String get clubPhoto;
+  String get clubRouteMap;
+  String get clubAccept;
+  String get clubReject;
+  String get clubCancelRequest;
+  String get clubChatMembersOnly;
+  String get clubMembersTitle;
+  String get clubInvite;
+  String get clubEdit;
+  String get clubDelete;
+  String get clubLeaveBody;
+  String get clubLeaveConfirm;
+  String get clubRejectConfirm;
+  String get clubDeleteBody;
+  String get clubDeleteConfirm;
+  String get clubMembersSearch;
+  String get clubMembersError;
+  String get clubMembersEmpty;
+  String get clubMembersEmptyBody;
+  String get clubYou;
+  String get clubMakeAdmin;
+  String get clubRemoveAdmin;
+  String get clubRemoveMember;
+  String get clubMakeAdminBody;
+  String get clubRemoveAdminBody;
+  String get clubRemoveBody;
+  String get clubConfirm;
+  String get clubRemoveConfirm;
+  String get clubRequestCancelled;
+  String get clubDeleted;
+  String get clubInvited;
+  String get clubOffline;
+  String get clubForbidden;
+  String get clubActionFailed;
+  String get clubEditTitle;
+  String get clubName;
+  String get clubNameHint;
+  String get clubDescription;
+  String get clubDescriptionHint;
+  String get clubCity;
+  String get clubCityHint;
+  String get clubSportLabel;
+  String get clubAccess;
+  String get clubAccessPublicBody;
+  String get clubAccessPrivateBody;
+  String get clubAddLogo;
+  String get clubChangeLogo;
+  String get clubCreateSubmit;
+  String get clubCreated;
+  String get clubSaved;
+  String get clubFormFailed;
+  String get clubNameTaken;
+  String get clubGoing;
+  String get clubNotGoing;
+  String get clubAttendance;
+  String get clubFinished;
+  String get clubEventTitle;
+  String get clubChallengeTitle;
+  String get clubItemGone;
+  String get clubItemError;
+  String get clubChallengeDates;
+  String get clubChallengeGoal;
+  String get clubChallengeLeft;
+  String get clubChallengeElapsed;
+  String get clubChallengeMine;
+  String get clubChallengeGroup;
+  String get clubParticipate;
+  String get clubTime;
+  String get clubDistance;
+  String get clubElevation;
+  String get clubChatHint;
+  String get clubChatEmpty;
+  String get clubChatEmptyBody;
+  String get clubChatError;
+  String get clubChatLeft;
+  String get clubMessageFailed;
+  String get clubMessageSending;
+  String get clubEventNameHint;
+  String get clubDate;
+  String get clubDateHint;
+  String get clubPlace;
+  String get clubPlaceHint;
+  String get clubEventDescriptionHint;
+  String get clubChallengeDescriptionHint;
+  String get clubRange;
+  String get clubRangeHint;
+  String get clubMetricLabel;
+  String get clubText;
+  String get clubPhotoKind;
+  String get clubRouteKind;
+  String get clubHighlightKindLabel;
+  String get clubTextHint;
+  String get clubPinTop;
+  String get clubPinOrder;
+  String get clubPublish;
+  String get clubPickPhoto;
+  String get clubPickRoute;
+  String get clubEventCreated;
+  String get clubChallengeCreated;
+  String get clubHighlightPublished;
+  String get clubContentFailed;
+  String get clubBenefitOpen;
+  String get clubBenefitUnlocked;
+  String get clubBenefitLocked;
+  String get clubBenefitRedeemed;
+  String get clubBenefitSoldOut;
+  String get clubBenefitError;
+  String get clubQr;
+  String get clubQrBody;
+  String get clubInvalidDate;
+  String get clubPastDate;
+  String get clubEndBeforeStart;
+  String get clubInvalidGoal;
+  String get clubPickPhotoError;
+  String get clubPickRouteError;
+  String get premiumClubsTitle;
+  String get premiumClubsMessage;
+  String get tierFreeClubsBody;
+  String get tierPremiumClubsBody;
+  String clubSport({required bool running});
+  String clubMembers(int count);
+  String clubRequestSent(String club);
+  String clubRequestRejected(String club);
+  String clubRequests(int count);
+  String clubRejectTitle(String name);
+  String get clubRejectBody;
+  String clubLeaveTitle(String club);
+  String clubDeleteTitle(String club);
+  String clubMakeAdminTitle(String name);
+  String clubRemoveAdminTitle(String name);
+  String clubRemoveTitle(String name);
+  String clubMemberOptions(String name);
+  String clubJoined(String club);
+  String clubLeft(String club);
+  String clubMadeAdmin(String name);
+  String clubMadeMember(String name);
+  String clubMemberRemoved(String name);
+  String clubRequestAccepted(String name);
+  String clubRequestDeclined(String name);
+  String tooShort(int min);
+  String clubEventRow(DateTime at, String place);
+  String clubEventMoment(DateTime at);
+  String clubDateRange(DateTime from, DateTime to);
+  String clubAmount(int value, {required bool hours, required bool meters});
+  String clubChallengeName(
+    String amount, {
+    required bool climb,
+    required bool running,
+  });
+  String clubGoal(String amount);
+  String clubGoalDetail(String metric, String amount);
+  String clubDaysLeft(int days, {required bool over});
+  String clubProgress(int value, String goal);
+  String clubParticipationRow(int events, int benefits);
+  String clubParticipation(int events, String club);
+  String clubBenefitBody(int events, DateTime until);
+  String clubGoalHint({required bool hours, required bool meters});
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -2603,8 +2808,6 @@ class AppStringsEs extends AppStrings {
   @override
   String get profileCommunityTitle => 'Presencia en comunidad';
   @override
-  String get profileClubMember => 'Miembro';
-  @override
   String get profileClubAdmin => 'Admin';
   @override
   String get profilePlanTitle => 'Mi plan';
@@ -3336,6 +3539,455 @@ class AppStringsEs extends AppStrings {
     final day = '${at.day} ${_monthsShort[at.month - 1]}';
     return at.year == now.year ? day : '$day ${at.year}';
   }
+
+  // ── Clubes (Penpot · 10) ──────────────────────────────────────────────
+  @override
+  String get homeClubsTitle => 'Tus clubes';
+  @override
+  String get homeClubsAll => 'Ver todos los clubes';
+  @override
+  String get homeChallengesTitle => 'Retos';
+  @override
+  String get homeNoClubs => 'Aún no estás en un club';
+  @override
+  String get homeSuggestedClubs => 'Ver clubes sugeridos';
+  @override
+  String get clubsMine => 'Mis clubes';
+  @override
+  String get clubsSuggested => 'Clubes sugeridos';
+  @override
+  String get clubsSearch => 'Buscar clubes'; // propuesto
+  @override
+  String get clubsCreate => 'Crear club'; // propuesto
+  @override
+  String get clubsError => 'No se pudieron cargar los clubes'; // propuesto
+  @override
+  String get clubsErrorBody => 'Revisa tu conexión e inténtalo de nuevo.'; // propuesto
+  @override
+  String get clubsSearchHint => 'Busca por nombre o ciudad'; // propuesto
+  @override
+  String get clubsSearchEmpty => 'Sin resultados'; // propuesto
+  @override
+  String get clubsSearchEmptyBody => 'Prueba con otro nombre u otro deporte.'; // propuesto
+  @override
+  String get clubsMoreError => 'No pudimos cargar más.'; // propuesto
+  @override
+  String get clubPublic => 'Público';
+  @override
+  String get clubPrivate => 'Privado';
+  @override
+  String get clubMember => 'Miembro';
+  @override
+  String get clubAdmin => 'Administrador';
+  @override
+  String get clubEvents => 'Eventos';
+  @override
+  String get clubChallenges => 'Retos';
+  @override
+  String get clubChat => 'Chat';
+  @override
+  String get clubHighlights => 'Destacados';
+  @override
+  String get clubSections => 'Secciones del club'; // propuesto
+  @override
+  String get clubLeave => 'Salir del Club';
+  @override
+  String get clubJoin => 'Unirme';
+  @override
+  String get clubRequest => 'Solicitar';
+  @override
+  String get clubSoleAdminBody =>
+      'Eres el único administrador. Asigna a otra persona antes de salir.';
+  @override
+  String get clubAssignAdmin => 'Asignar administrador';
+  @override
+  String get clubErrorTitle => 'Algo salió mal';
+  @override
+  String get clubErrorBody => 'No pudimos cargar el club. Inténtalo de nuevo.';
+  @override
+  String get clubGoneTitle => 'Este club ya no está disponible'; // propuesto
+  @override
+  String get clubGoneBody => 'Puede que lo hayan eliminado.'; // propuesto
+  @override
+  String get clubSectionError => 'No se pudo cargar esta sección'; // propuesto
+  @override
+  String get clubNoEvents => 'No hay eventos del club aún';
+  @override
+  String get clubNoEventsBody =>
+      'Cuando el administrador cree uno, aparecerá aquí.';
+  @override
+  String get clubNoEventsAdmin => 'Crea el primer evento para tu club.';
+  @override
+  String get clubNoChallenges => 'No hay retos del club aún';
+  @override
+  String get clubNoChallengesBody =>
+      'Cuando el administrador cree uno, aparecerá aquí.';
+  @override
+  String get clubNoChallengesAdmin => 'Crea el primer reto para tu club.';
+  @override
+  String get clubNoHighlights => 'No hay destacados aún'; // propuesto
+  @override
+  String get clubNoHighlightsBody =>
+      'Cuando el administrador publique uno, aparecerá aquí.'; // propuesto
+  @override
+  String get clubNoHighlightsAdmin => 'Publica el primero para tu club.'; // propuesto
+  @override
+  String get clubCreateEvent => 'Crear evento';
+  @override
+  String get clubCreateChallenge => 'Crear reto';
+  @override
+  String get clubNewHighlight => 'Nuevo destacado';
+  @override
+  String get clubPinned => 'Fijado';
+  @override
+  String get clubPhoto => 'Foto del club'; // propuesto
+  @override
+  String get clubRouteMap => 'Mapa de ruta';
+  @override
+  String get clubAccept => 'Aceptar';
+  @override
+  String get clubReject => 'Rechazar';
+  @override
+  String get clubCancelRequest => 'Cancelar solicitud'; // propuesto
+  @override
+  String get clubChatMembersOnly => 'El chat es solo para miembros del club.'; // propuesto
+  @override
+  String get clubMembersTitle => 'Miembros'; // propuesto
+  @override
+  String get clubInvite => 'Invitar'; // propuesto
+  @override
+  String get clubEdit => 'Editar club'; // propuesto
+  @override
+  String get clubDelete => 'Eliminar club'; // propuesto
+  @override
+  String get clubLeaveBody => 'Dejarás de ver su chat y sus beneficios.'; // propuesto
+  @override
+  String get clubLeaveConfirm => 'Salir'; // propuesto
+  @override
+  String get clubRejectConfirm => 'Rechazar';
+  @override
+  String get clubDeleteBody =>
+      'Se borran sus eventos, retos y chat para todos. No se puede deshacer.'; // propuesto
+  @override
+  String get clubDeleteConfirm => 'Eliminar'; // propuesto
+  @override
+  String get clubMembersSearch => 'Buscar miembros'; // propuesto
+  @override
+  String get clubMembersError => 'No se pudieron cargar los miembros'; // propuesto
+  @override
+  String get clubMembersEmpty => 'Nadie con ese nombre'; // propuesto
+  @override
+  String get clubMembersEmptyBody => 'Revisa cómo lo escribiste.'; // propuesto
+  @override
+  String get clubYou => 'Tú'; // propuesto
+  @override
+  String get clubMakeAdmin => 'Hacer administrador'; // propuesto
+  @override
+  String get clubRemoveAdmin => 'Quitar rol de administrador'; // propuesto
+  @override
+  String get clubRemoveMember => 'Expulsar del club'; // propuesto
+  @override
+  String get clubMakeAdminBody =>
+      'Podrá aceptar solicitudes, crear eventos y retos, y editar el club.'; // propuesto
+  @override
+  String get clubRemoveAdminBody => 'Seguirá en el club como miembro.'; // propuesto
+  @override
+  String get clubRemoveBody => 'Dejará de ver el contenido del club.'; // propuesto
+  @override
+  String get clubConfirm => 'Confirmar'; // propuesto
+  @override
+  String get clubRemoveConfirm => 'Expulsar'; // propuesto
+  @override
+  String get clubRequestCancelled => 'Solicitud cancelada'; // propuesto
+  @override
+  String get clubDeleted => 'Club eliminado'; // propuesto
+  @override
+  String get clubInvited => 'Enlace de invitación copiado'; // propuesto
+  @override
+  String get clubOffline => 'Sin conexión. No se guardó el cambio.'; // propuesto
+  @override
+  String get clubForbidden => 'Tu rol no permite hacer esto.'; // propuesto
+  @override
+  String get clubActionFailed =>
+      'No pudimos guardar el cambio. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get clubEditTitle => 'Editar club'; // propuesto
+  @override
+  String get clubName => 'Nombre';
+  @override
+  String get clubNameHint => 'Ej.: Grupeta La Calera'; // propuesto
+  @override
+  String get clubDescription => 'Descripción';
+  @override
+  String get clubDescriptionHint =>
+      'Ej.: Rodamos los domingos desde el Parque Simón Bolívar.'; // propuesto
+  @override
+  String get clubCity => 'Ciudad'; // propuesto
+  @override
+  String get clubCityHint => 'Ej.: Bogotá'; // propuesto
+  @override
+  String get clubSportLabel => 'Deporte'; // propuesto
+  @override
+  String get clubAccess => 'Acceso'; // propuesto
+  @override
+  String get clubAccessPublicBody =>
+      'Cualquiera puede unirse y ver lo que publica el club.'; // propuesto
+  @override
+  String get clubAccessPrivateBody =>
+      'Un administrador aprueba cada solicitud.'; // propuesto
+  @override
+  String get clubAddLogo => 'Agregar logo'; // propuesto
+  @override
+  String get clubChangeLogo => 'Cambiar logo'; // propuesto
+  @override
+  String get clubCreateSubmit => 'Crear';
+  @override
+  String get clubCreated => 'Club creado'; // propuesto
+  @override
+  String get clubSaved => 'Cambios guardados'; // propuesto
+  @override
+  String get clubFormFailed =>
+      'No pudimos guardar el club. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get clubNameTaken => 'Ya hay un club con ese nombre.'; // propuesto
+  @override
+  String get clubGoing => 'Voy';
+  @override
+  String get clubNotGoing => 'No voy';
+  @override
+  String get clubAttendance => 'Tu respuesta'; // propuesto
+  @override
+  String get clubFinished => 'Terminado';
+  @override
+  String get clubEventTitle => 'Evento'; // propuesto
+  @override
+  String get clubChallengeTitle => 'Reto'; // propuesto
+  @override
+  String get clubItemGone => 'Ya no está disponible'; // propuesto
+  @override
+  String get clubItemError => 'No se pudo abrir'; // propuesto
+  @override
+  String get clubChallengeDates => 'Fechas';
+  @override
+  String get clubChallengeGoal => 'Meta';
+  @override
+  String get clubChallengeLeft => 'Días restantes';
+  @override
+  String get clubChallengeElapsed => 'Tiempo transcurrido';
+  @override
+  String get clubChallengeMine => 'Tu avance';
+  @override
+  String get clubChallengeGroup => 'Avance del grupo';
+  @override
+  String get clubParticipate => 'Participar';
+  @override
+  String get clubTime => 'Tiempo';
+  @override
+  String get clubDistance => 'Distancia';
+  @override
+  String get clubElevation => 'Elevación';
+  @override
+  String get clubChatHint => 'Escribe un mensaje...';
+  @override
+  String get clubChatEmpty => 'Aún no hay mensajes'; // propuesto
+  @override
+  String get clubChatEmptyBody => 'Escribe el primero.'; // propuesto
+  @override
+  String get clubChatError => 'No se pudo cargar el chat'; // propuesto
+  @override
+  String get clubChatLeft => 'Saliste del club';
+  @override
+  String get clubMessageFailed => 'No se envió'; // propuesto
+  @override
+  String get clubMessageSending => 'Enviando'; // propuesto
+  @override
+  String get clubEventNameHint => 'Ej.: Rodada de los domingos';
+  @override
+  String get clubDate => 'Fecha';
+  @override
+  String get clubDateHint => 'DD/MM/AAAA, HH:MM';
+  @override
+  String get clubPlace => 'Lugar';
+  @override
+  String get clubPlaceHint => 'Ej.: Parque Simón Bolívar, Bogotá';
+  @override
+  String get clubEventDescriptionHint =>
+      'Ej.: Salida en grupo a ritmo controlado.';
+  @override
+  String get clubChallengeDescriptionHint =>
+      'Ej.: Sumemos 5.000 km entre todos antes de fin de año.';
+  @override
+  String get clubRange => 'Inicio y fin';
+  @override
+  String get clubRangeHint => 'DD/MM/AAAA a DD/MM/AAAA';
+  @override
+  String get clubMetricLabel => 'Qué se suma'; // propuesto
+  @override
+  String get clubText => 'Texto';
+  @override
+  String get clubPhotoKind => 'Foto';
+  @override
+  String get clubRouteKind => 'Ruta';
+  @override
+  String get clubHighlightKindLabel => 'Tipo de destacado'; // propuesto
+  @override
+  String get clubTextHint => 'Ej.: Este domingo salimos 6:00 a. m. en punto.';
+  @override
+  String get clubPinTop => 'Fijar arriba';
+  @override
+  String get clubPinOrder => 'Orden de los fijos: el más reciente arriba';
+  @override
+  String get clubPublish => 'Publicar';
+  @override
+  String get clubPickPhoto => 'Elegir foto'; // propuesto
+  @override
+  String get clubPickRoute => 'Elegir ruta'; // propuesto
+  @override
+  String get clubEventCreated => 'Evento creado'; // propuesto
+  @override
+  String get clubChallengeCreated => 'Reto creado'; // propuesto
+  @override
+  String get clubHighlightPublished => 'Destacado publicado'; // propuesto
+  @override
+  String get clubContentFailed => 'No pudimos publicarlo. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get clubBenefitOpen => 'Abrir beneficio';
+  @override
+  String get clubBenefitUnlocked => 'Desbloqueado';
+  @override
+  String get clubBenefitLocked => 'Bloqueado';
+  @override
+  String get clubBenefitRedeemed => 'Redimido';
+  @override
+  String get clubBenefitSoldOut => 'cupo agotado';
+  @override
+  String get clubBenefitError => 'No se pudo cargar tu participación'; // propuesto
+  @override
+  String get clubQr => 'QR de redención';
+  @override
+  String get clubQrBody => 'Muestra este código en la tienda';
+  @override
+  String get clubInvalidDate => 'Esa fecha no existe. Revisa el formato.'; // propuesto
+  @override
+  String get clubPastDate => 'Elige una fecha que no haya pasado.'; // propuesto
+  @override
+  String get clubEndBeforeStart => 'El fin debe ser después del inicio.'; // propuesto
+  @override
+  String get clubInvalidGoal => 'Escribe un número mayor que 0.'; // propuesto
+  @override
+  String get clubPickPhotoError => 'Elige una foto.'; // propuesto
+  @override
+  String get clubPickRouteError => 'Elige una ruta.'; // propuesto
+  @override
+  String get premiumClubsTitle => 'Únete a todos los clubes'; // propuesto
+  @override
+  String get premiumClubsMessage =>
+      'Con el plan Free puedes estar en 5 clubes, contando las solicitudes pendientes.'; // propuesto
+  @override
+  String get tierFreeClubsBody => 'Hasta 5 clubes'; // propuesto
+  @override
+  String get tierPremiumClubsBody => 'Clubes sin límite'; // propuesto
+  @override
+  String clubSport({required bool running}) =>
+      running ? feedFilterRunning : feedFilterCycling;
+  @override
+  String clubMembers(int count) =>
+      count == 1 ? '1 miembro' : '${_thousands(count)} miembros';
+  @override
+  String clubRequestSent(String club) =>
+      'El administrador debe aprobar tu solicitud para unirte a $club.';
+  @override
+  String clubRequestRejected(String club) =>
+      'El administrador no aprobó tu solicitud para unirte a $club. '
+      'Puedes volver a solicitar.'; // propuesto
+  @override
+  String clubRequests(int count) => 'Solicitudes pendientes ($count)';
+  @override
+  String clubRejectTitle(String name) => '¿Rechazar a $name?'; // propuesto
+  @override
+  String get clubRejectBody => 'Podrá volver a solicitar más adelante.'; // propuesto
+  @override
+  String clubLeaveTitle(String club) => '¿Salir de $club?'; // propuesto
+  @override
+  String clubDeleteTitle(String club) => '¿Eliminar $club?'; // propuesto
+  @override
+  String clubMakeAdminTitle(String name) => '¿Hacer administrador a $name?'; // propuesto
+  @override
+  String clubRemoveAdminTitle(String name) => '¿Quitar el rol a $name?'; // propuesto
+  @override
+  String clubRemoveTitle(String name) => '¿Expulsar a $name?'; // propuesto
+  @override
+  String clubMemberOptions(String name) => 'Opciones de $name'; // propuesto
+  @override
+  String clubJoined(String club) => 'Ya haces parte de $club'; // propuesto
+  @override
+  String clubLeft(String club) => 'Saliste de $club'; // propuesto
+  @override
+  String clubMadeAdmin(String name) => '$name ahora es administrador'; // propuesto
+  @override
+  String clubMadeMember(String name) => '$name ahora es miembro'; // propuesto
+  @override
+  String clubMemberRemoved(String name) => '$name ya no está en el club'; // propuesto
+  @override
+  String clubRequestAccepted(String name) => '$name ya hace parte del club'; // propuesto
+  @override
+  String clubRequestDeclined(String name) => 'Rechazaste a $name'; // propuesto
+  @override
+  String tooShort(int min) => 'Mínimo $min caracteres.'; // propuesto
+  @override
+  String clubEventRow(DateTime at, String place) =>
+      '${_clubDay(at)} · ${place.split(',').first}';
+  @override
+  String clubEventMoment(DateTime at) =>
+      '${_clubDay(at)}, ${coachTime(at)} ${at.hour < 12 ? 'a. m.' : 'p. m.'}';
+  @override
+  String clubDateRange(DateTime from, DateTime to) =>
+      '${from.day} ${_monthsShort[from.month - 1]} – '
+      '${to.day} ${_monthsShort[to.month - 1]}';
+  @override
+  String clubAmount(int value, {required bool hours, required bool meters}) =>
+      '${_thousands(value)} ${hours ? 'h' : (meters ? 'm' : 'km')}';
+  @override
+  String clubChallengeName(
+    String amount, {
+    required bool climb,
+    required bool running,
+  }) => '${climb ? 'Subir' : (running ? 'Correr' : 'Rodar')} $amount';
+  @override
+  String clubGoal(String amount) => 'Meta: $amount';
+  @override
+  String clubGoalDetail(String metric, String amount) => '$metric · $amount';
+  @override
+  String clubDaysLeft(int days, {required bool over}) =>
+      over ? '0 d' : 'Termina en $days d';
+  @override
+  String clubProgress(int value, String goal) =>
+      '${_thousands(value)} de $goal';
+  @override
+  String clubParticipationRow(int events, int benefits) => [
+    events == 1 ? '1 evento' : '$events eventos',
+    if (benefits > 0)
+      benefits == 1
+          ? '1 beneficio disponible'
+          : '$benefits beneficios disponibles',
+  ].join(' · ');
+  @override
+  String clubParticipation(int events, String club) => switch (events) {
+    0 => 'Aún no has participado en eventos del $club',
+    1 => 'Has participado en 1 evento del $club',
+    _ => 'Has participado en $events eventos del $club',
+  };
+  @override
+  String clubBenefitBody(int events, DateTime until) =>
+      'Por tus ${events == 1 ? '1 evento' : '$events eventos'} con el club · '
+      'vence el ${mediumDate(until)}';
+  @override
+  String clubGoalHint({required bool hours, required bool meters}) =>
+      'Ej.: ${clubAmount(hours ? 200 : 5000, hours: hours, meters: meters)}';
+
+  /// «dom 13 dic».
+  static String _clubDay(DateTime d) =>
+      '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}';
 
   static String _signed(int v) => v >= 0 ? '+$v' : '$v';
 }

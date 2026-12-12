@@ -6,8 +6,6 @@ enum StatsPeriod { days7, days30, year, total }
 /// Deporte de las estadísticas (chips Todos · Ciclismo · Running).
 enum StatsSport { all, cycling, running }
 
-enum ClubRole { member, admin }
-
 class ProfileStats {
   const ProfileStats({
     this.distanceKm = 0,
@@ -44,23 +42,16 @@ class RecentActivity {
   final DateTime date;
 }
 
-class ClubMembership {
-  const ClubMembership({required this.name, required this.role});
-  final String name;
-  final ClubRole role;
-}
-
-/// Lo que muestra Mi Perfil (PER-004/005) además del perfil.
+/// Lo que muestra Mi Perfil (PER-004/005) además del perfil. Los clubes
+/// salen del feature de clubes.
 class ProfileSummary {
   const ProfileSummary({
     this.streakDays = 0,
     this.stats = const ProfileStats(),
     this.recent = const [],
-    this.clubs = const [],
   });
 
   final int streakDays;
   final ProfileStats stats;
   final List<RecentActivity> recent;
-  final List<ClubMembership> clubs;
 }

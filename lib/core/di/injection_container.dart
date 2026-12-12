@@ -1,3 +1,5 @@
+import '../domain/person_ref.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
@@ -59,6 +61,56 @@ import '../../features/profile/presentation/bloc/preferences/preferences_bloc.da
 import '../../features/profile/presentation/bloc/privacy/privacy_bloc.dart';
 import '../../features/profile/presentation/bloc/profile/profile_bloc.dart';
 import '../../features/profile/presentation/bloc/zones/zones_bloc.dart';
+import '../../features/clubs/data/datasources/club_media_source.dart';
+import '../../features/clubs/data/datasources/clubs_remote_data_source.dart';
+import '../../features/clubs/data/datasources/fake_clubs_remote_data_source.dart';
+import '../../features/clubs/data/repositories/clubs_repository_impl.dart';
+import '../../features/clubs/domain/repositories/club_content_repository.dart';
+import '../../features/clubs/domain/repositories/clubs_repository.dart';
+import '../../features/clubs/domain/usecases/answer_join_request.dart';
+import '../../features/clubs/domain/usecases/cancel_join_request.dart';
+import '../../features/clubs/domain/usecases/change_member_role.dart';
+import '../../features/clubs/domain/usecases/create_club.dart';
+import '../../features/clubs/domain/usecases/create_club_challenge.dart';
+import '../../features/clubs/domain/usecases/create_club_event.dart';
+import '../../features/clubs/domain/usecases/delete_club.dart';
+import '../../features/clubs/domain/usecases/get_active_club_challenge.dart';
+import '../../features/clubs/domain/usecases/get_club.dart';
+import '../../features/clubs/domain/usecases/get_club_challenge.dart';
+import '../../features/clubs/domain/usecases/get_club_challenges.dart';
+import '../../features/clubs/domain/usecases/get_club_event.dart';
+import '../../features/clubs/domain/usecases/get_club_events.dart';
+import '../../features/clubs/domain/usecases/get_club_highlights.dart';
+import '../../features/clubs/domain/usecases/get_club_members.dart';
+import '../../features/clubs/domain/usecases/get_club_messages.dart';
+import '../../features/clubs/domain/usecases/get_club_participation.dart';
+import '../../features/clubs/domain/usecases/get_join_requests.dart';
+import '../../features/clubs/domain/usecases/get_my_clubs.dart';
+import '../../features/clubs/domain/usecases/get_suggested_clubs.dart';
+import '../../features/clubs/domain/usecases/invite_to_club.dart';
+import '../../features/clubs/domain/usecases/join_club.dart';
+import '../../features/clubs/domain/usecases/join_club_challenge.dart';
+import '../../features/clubs/domain/usecases/leave_club.dart';
+import '../../features/clubs/domain/usecases/pick_club_logo.dart';
+import '../../features/clubs/domain/usecases/pick_club_media.dart';
+import '../../features/clubs/domain/usecases/publish_club_highlight.dart';
+import '../../features/clubs/domain/usecases/remove_club_member.dart';
+import '../../features/clubs/domain/usecases/search_clubs.dart';
+import '../../features/clubs/domain/usecases/send_club_message.dart';
+import '../../features/clubs/domain/usecases/set_attendance.dart';
+import '../../features/clubs/domain/usecases/update_club.dart';
+import '../../features/clubs/domain/usecases/watch_clubs.dart';
+import '../../features/clubs/presentation/bloc/club_actions/club_actions_bloc.dart';
+import '../../features/clubs/presentation/bloc/club_benefit/club_benefit_bloc.dart';
+import '../../features/clubs/presentation/bloc/club_challenge/club_challenge_bloc.dart';
+import '../../features/clubs/presentation/bloc/club_chat/club_chat_bloc.dart';
+import '../../features/clubs/presentation/bloc/club_content_form/club_content_form_bloc.dart';
+import '../../features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart';
+import '../../features/clubs/presentation/bloc/club_event/club_event_bloc.dart';
+import '../../features/clubs/presentation/bloc/club_form/club_form_bloc.dart';
+import '../../features/clubs/presentation/bloc/club_members/club_members_bloc.dart';
+import '../../features/clubs/presentation/bloc/club_search/club_search_bloc.dart';
+import '../../features/clubs/presentation/bloc/my_clubs/my_clubs_bloc.dart';
 import '../../features/coach/data/datasources/coach_remote_data_source.dart';
 import '../../features/coach/data/datasources/fake_coach_remote_data_source.dart';
 import '../../features/coach/data/repositories/coach_repository_impl.dart';
@@ -186,7 +238,6 @@ import '../../features/social/data/datasources/fake_social_remote_data_source.da
 import '../../features/social/data/datasources/post_photo_source.dart';
 import '../../features/social/data/datasources/social_remote_data_source.dart';
 import '../../features/social/data/repositories/social_repository_impl.dart';
-import '../../features/social/domain/entities/social_post.dart';
 import '../../features/social/domain/repositories/social_repository.dart';
 import '../../features/social/domain/usecases/add_comment.dart';
 import '../../features/social/domain/usecases/block_athlete.dart';
@@ -266,6 +317,9 @@ Future<void> initDependencies({
   SocialRemoteDataSource? socialRemote,
   PostPhotoSource? postPhotos,
   Duration socialDebounce = const Duration(milliseconds: 350),
+  ClubsRemoteDataSource? clubsRemote,
+  ClubMediaSource? clubMedia,
+  Duration clubsDebounce = const Duration(milliseconds: 350),
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -756,20 +810,7 @@ Future<void> initDependencies({
       () => postPhotos ?? const UnavailablePostPhotoSource(),
     )
     ..registerLazySingleton<SocialRepository>(
-      () => SocialRepositoryImpl(
-        remote: sl(),
-        photos: sl(),
-        viewer: () {
-          final p = sl<ProfileRepository>().current;
-          return p == null
-              ? null
-              : PostAuthor(
-                  id: p.userId,
-                  name: p.personal.fullName,
-                  photoUrl: p.photoUrl,
-                );
-        },
-      ),
+      () => SocialRepositoryImpl(remote: sl(), photos: sl(), viewer: _viewer),
     )
     ..registerLazySingleton(() => AddComment(sl()))
     ..registerLazySingleton(() => BlockAthlete(sl()))
@@ -829,4 +870,149 @@ Future<void> initDependencies({
       ),
       dispose: (bloc) => bloc.close(),
     );
+
+  // ── Clubes ────────────────────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<ClubsRemoteDataSource>(
+      () => clubsRemote ?? FakeClubsRemoteDataSource(),
+    )
+    ..registerLazySingleton<ClubMediaSource>(
+      () => clubMedia ?? const UnavailableClubMediaSource(),
+    )
+    // Un solo repositorio con los dos contratos: comparten los cambios.
+    ..registerLazySingleton(
+      () => ClubsRepositoryImpl(remote: sl(), media: sl(), viewer: _viewer),
+    )
+    ..registerLazySingleton<ClubsRepository>(() => sl<ClubsRepositoryImpl>())
+    ..registerLazySingleton<ClubContentRepository>(
+      () => sl<ClubsRepositoryImpl>(),
+    )
+    ..registerLazySingleton(() => AnswerJoinRequest(sl()))
+    ..registerLazySingleton(() => CancelJoinRequest(sl()))
+    ..registerLazySingleton(() => ChangeMemberRole(sl()))
+    ..registerLazySingleton(() => CreateClub(sl()))
+    ..registerLazySingleton(() => CreateClubChallenge(sl()))
+    ..registerLazySingleton(() => CreateClubEvent(sl()))
+    ..registerLazySingleton(() => DeleteClub(sl()))
+    ..registerLazySingleton(() => GetActiveClubChallenge(sl()))
+    ..registerLazySingleton(() => GetClub(sl()))
+    ..registerLazySingleton(() => GetClubChallenge(sl()))
+    ..registerLazySingleton(() => GetClubChallenges(sl()))
+    ..registerLazySingleton(() => GetClubEvent(sl()))
+    ..registerLazySingleton(() => GetClubEvents(sl()))
+    ..registerLazySingleton(() => GetClubHighlights(sl()))
+    ..registerLazySingleton(() => GetClubMembers(sl()))
+    ..registerLazySingleton(() => GetClubMessages(sl()))
+    ..registerLazySingleton(() => GetClubParticipation(sl()))
+    ..registerLazySingleton(() => GetJoinRequests(sl()))
+    ..registerLazySingleton(() => GetMyClubs(sl()))
+    ..registerLazySingleton(() => GetSuggestedClubs(sl()))
+    ..registerLazySingleton(() => InviteToClub(sl()))
+    ..registerLazySingleton(() => JoinClub(sl(), sl()))
+    ..registerLazySingleton(() => JoinClubChallenge(sl()))
+    ..registerLazySingleton(() => LeaveClub(sl()))
+    ..registerLazySingleton(() => PickClubLogo(sl()))
+    ..registerLazySingleton(() => PickClubMedia(sl()))
+    ..registerLazySingleton(() => PublishClubHighlight(sl()))
+    ..registerLazySingleton(() => RemoveClubMember(sl()))
+    ..registerLazySingleton(() => SearchClubs(sl()))
+    ..registerLazySingleton(() => SendClubMessage(sl()))
+    ..registerLazySingleton(() => SetAttendance(sl()))
+    ..registerLazySingleton(() => UpdateClub(sl()))
+    ..registerLazySingleton(() => WatchClubs(sl()))
+    ..registerFactory(
+      () => MyClubsBloc(
+        getMine: sl(),
+        getSuggested: sl(),
+        getChallenge: sl(),
+        watchClubs: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => ClubSearchBloc(
+        search: sl(),
+        watchClubs: sl(),
+        debounce: clubsDebounce,
+      ),
+    )
+    ..registerFactory(
+      () => ClubDetailBloc(
+        getClub: sl(),
+        getEvents: sl(),
+        getChallenges: sl(),
+        getHighlights: sl(),
+        getRequests: sl(),
+        watchClubs: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => ClubMembersBloc(
+        getClub: sl(),
+        getMembers: sl(),
+        watch: sl(),
+        debounce: clubsDebounce,
+      ),
+    )
+    ..registerFactory(
+      () => ClubFormBloc(
+        getClub: sl(),
+        create: sl(),
+        update: sl(),
+        pickLogo: sl(),
+      ),
+    )
+    ..registerFactory(
+      () =>
+          ClubEventDetailBloc(getEvent: sl(), getClub: sl(), watchClubs: sl()),
+    )
+    ..registerFactory(
+      () => ClubChallengeDetailBloc(
+        getChallenge: sl(),
+        getClub: sl(),
+        watchClubs: sl(),
+      ),
+    )
+    ..registerFactory(() => ClubBenefitBloc(getParticipation: sl()))
+    ..registerFactory(
+      () => ClubChatBloc(getMessages: sl(), send: sl(), watch: sl()),
+    )
+    ..registerFactory(
+      () => ClubContentFormBloc(
+        getClub: sl(),
+        createEvent: sl(),
+        createChallenge: sl(),
+        publish: sl(),
+        pickMedia: sl(),
+      ),
+    )
+    // Uno solo: su aviso debe verse aunque se cierre la pantalla que lo
+    // pidió (p. ej. al eliminar el club).
+    ..registerLazySingleton(
+      () => ClubActionsBloc(
+        join: sl(),
+        cancelRequest: sl(),
+        leave: sl(),
+        delete: sl(),
+        changeRole: sl(),
+        removeMember: sl(),
+        answerRequest: sl(),
+        invite: sl(),
+        setAttendance: sl(),
+        joinChallenge: sl(),
+        startPremium: sl(),
+      ),
+      dispose: (bloc) => bloc.close(),
+    );
+}
+
+/// Quien tiene la sesión, como autor o miembro en el feed y los clubes.
+PersonRef? _viewer() {
+  final p = sl<ProfileRepository>().current;
+  return p == null
+      ? null
+      : PersonRef(
+          id: p.userId,
+          name: p.personal.fullName,
+          photoUrl: p.photoUrl,
+        );
 }

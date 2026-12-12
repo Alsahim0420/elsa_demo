@@ -1,3 +1,4 @@
+import 'package:app_elsa_360/core/domain/person_ref.dart';
 import 'package:app_elsa_360/core/di/injection_container.dart';
 import 'package:app_elsa_360/core/error/result.dart';
 import 'package:app_elsa_360/features/auth/domain/entities/auth_session.dart';
@@ -45,7 +46,6 @@ import 'package:app_elsa_360/features/profile/presentation/bloc/zones/zones_bloc
 import 'package:app_elsa_360/features/social/data/datasources/fake_social_remote_data_source.dart';
 import 'package:app_elsa_360/features/social/data/datasources/post_photo_source.dart';
 import 'package:app_elsa_360/features/social/data/repositories/social_repository_impl.dart';
-import 'package:app_elsa_360/features/social/domain/entities/social_post.dart';
 import 'package:app_elsa_360/features/social/domain/usecases/get_my_social_counts.dart';
 import 'package:app_elsa_360/features/social/domain/usecases/watch_social.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,7 +82,7 @@ class ProfileWorld {
   late final social = SocialRepositoryImpl(
     remote: FakeSocialRemoteDataSource(latency: Duration.zero),
     photos: const UnavailablePostPhotoSource(),
-    viewer: () => PostAuthor(id: current.userId, name: 'Laura Gómez'),
+    viewer: () => PersonRef(id: current.userId, name: 'Laura Gómez'),
   );
 
   Future<Profile> signIn([String userId = 'u-laura']) async =>
@@ -158,7 +158,6 @@ void main() {
       expect(s.profile?.personal.fullName, 'Laura Gómez');
       expect(s.summary?.stats.distanceKm, 412);
       expect(s.summary?.streakDays, 12);
-      expect(s.summary?.clubs, hasLength(3));
       expect(s.stravaLinked, isTrue);
       expect(s.hasNoActivities, isFalse);
     });

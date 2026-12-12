@@ -25,11 +25,23 @@ class ElsaChatBubble extends StatelessWidget {
     this.title,
     this.time,
     this.animateIn = true,
-  });
+  }) : person = null;
+
+  /// Mensaje de otra persona en un chat de grupo (CLUB-029): como el del
+  /// coach, con avatar `bg.surface-third`, su nombre y el texto tal cual.
+  const ElsaChatBubble.person({
+    super.key,
+    required String this.person,
+    required this.text,
+    this.time,
+    this.animateIn = true,
+  }) : author = ElsaChatAuthor.coach,
+       title = person;
 
   final ElsaChatAuthor author;
   final String text;
   final String? title;
+  final String? person;
 
   /// Hora ya formateada («9:41»).
   final String? time;
@@ -77,7 +89,10 @@ class ElsaChatBubble extends StatelessWidget {
             ),
             SizedBox(height: isCoach ? ElsaSpace.space2 : ElsaSpace.space1),
           ],
-          ElsaRichText(text, style: t.bodySm),
+          if (person == null)
+            ElsaRichText(text, style: t.bodySm)
+          else
+            Text(text, style: t.bodySm),
           if (time != null) ...[
             SizedBox(height: isCoach ? ElsaSpace.space2 : ElsaSpace.space1),
             Text(time!, style: t.label),
@@ -87,7 +102,7 @@ class ElsaChatBubble extends StatelessWidget {
     );
 
     final row = Semantics(
-      label: isCoach ? 'Coach' : 'Tú',
+      label: person ?? (isCoach ? 'Coach' : 'Tú'),
       child: Row(
         mainAxisAlignment: isCoach
             ? MainAxisAlignment.start
@@ -99,7 +114,7 @@ class ElsaChatBubble extends StatelessWidget {
               width: ElsaSize.iconLg,
               height: ElsaSize.iconLg,
               decoration: BoxDecoration(
-                color: c.bgBrand,
+                color: person == null ? c.bgBrand : c.bgSurfaceThird,
                 shape: BoxShape.circle,
               ),
             ),

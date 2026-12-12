@@ -6,6 +6,10 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../clubs/presentation/bloc/club_actions/club_actions_bloc.dart';
+import '../../../clubs/presentation/bloc/my_clubs/my_clubs_bloc.dart';
+import '../../../clubs/presentation/pages/clubs_tab.dart';
+import '../../../clubs/presentation/widgets/club_actions.dart';
 import '../../../coach/domain/entities/coach_agent.dart';
 import '../../../coach/presentation/pages/coach_tab.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
@@ -19,7 +23,6 @@ import '../../../training/presentation/pages/training_tab.dart';
 import '../bloc/home/home_bloc.dart';
 import '../widgets/home_top_bar.dart';
 import 'home_view.dart';
-import 'placeholder_tabs.dart';
 
 /// Contenedor de la app con sesión (`/inicio`): barra superior, las cinco
 /// pestañas de la navegación inferior (SD 11.9) y su contenido. Cada
@@ -47,6 +50,11 @@ class HomeShellPage extends StatelessWidget {
       ),
       // Único para toda la app: ver [PostActionsListener].
       BlocProvider.value(value: sl<PostActionsBloc>()),
+      // La misma lista en Inicio, Comunidad y Mi Perfil.
+      BlocProvider(
+        create: (_) => sl<MyClubsBloc>()..add(const MyClubsStarted()),
+      ),
+      BlocProvider.value(value: sl<ClubActionsBloc>()),
       BlocProvider(
         create: (_) =>
             sl<GettingStartedBloc>()..add(const GettingStartedStarted()),
@@ -56,10 +64,12 @@ class HomeShellPage extends StatelessWidget {
       ),
     ],
     child: PostActionsListener(
-      child: _HomeShell(
-        initialTab: args.tab,
-        initialSection: args.trainingSection,
-        onToggleTheme: onToggleTheme,
+      child: ClubActionsListener(
+        child: _HomeShell(
+          initialTab: args.tab,
+          initialSection: args.trainingSection,
+          onToggleTheme: onToggleTheme,
+        ),
       ),
     ),
   );
@@ -159,7 +169,7 @@ class _HomeShellState extends State<_HomeShell> {
               onClose: _closeCoachChat,
               onToggleTheme: widget.onToggleTheme,
             ),
-            const ComingSoonTab(),
+            const ClubsTab(),
             ProfileTab(onReopened: () => _open(HomeTab.home)),
           ],
         ),

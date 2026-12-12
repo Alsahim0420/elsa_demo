@@ -125,7 +125,7 @@ void main() {
     expect(find.text('Maratón de Medellín'), findsNothing);
 
     await tapText(tester, s.navCommunity);
-    expect(find.text(s.homeSoonTitle), findsOneWidget);
+    expect(find.text(s.clubsMine), findsOneWidget);
 
     await tapText(tester, s.navTraining);
     expect(find.text(s.trainingCardTitle), findsOneWidget);

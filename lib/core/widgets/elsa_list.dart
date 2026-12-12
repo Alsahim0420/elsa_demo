@@ -51,7 +51,9 @@ class ElsaListGroup extends StatelessWidget {
                   onTap: rows[i].onTap,
                   dimWhenDisabled: false,
                   borderRadius: BorderRadius.zero,
-                  semanticLabel: '${rows[i].label}: ${rows[i].value}',
+                  semanticLabel: rows[i].value.isEmpty
+                      ? rows[i].label
+                      : '${rows[i].label}: ${rows[i].value}',
                   builder: (context, states) => AnimatedContainer(
                     duration: ElsaMotion.instant,
                     height: ElsaSize.controlMd,
@@ -128,6 +130,8 @@ class ElsaMediaListItem extends StatelessWidget {
     super.key,
     required this.title,
     this.date,
+    this.detail,
+    this.titleMaxLines = 2,
     this.image,
     this.metric,
     this.onTap,
@@ -137,6 +141,10 @@ class ElsaMediaListItem extends StatelessWidget {
 
   /// Fecha ya formateada («7 dic 2026»).
   final String? date;
+
+  /// Segunda línea sin icono («Ciclismo · 184 miembros», CLUB-022).
+  final String? detail;
+  final int titleMaxLines;
   final ImageProvider? image;
   final ElsaMetric? metric;
   final VoidCallback? onTap;
@@ -149,7 +157,7 @@ class ElsaMediaListItem extends StatelessWidget {
     return ElsaPressable(
       onTap: onTap,
       dimWhenDisabled: false,
-      semanticLabel: [title, ?date].join(', '),
+      semanticLabel: [title, ?date, ?detail].join(', '),
       builder: (context, states) => AnimatedContainer(
         duration: ElsaMotion.instant,
         padding: const EdgeInsets.all(ElsaSpace.space3),
@@ -185,7 +193,7 @@ class ElsaMediaListItem extends StatelessWidget {
                       style: t.bodyMd.copyWith(
                         fontWeight: ElsaFontWeight.semibold,
                       ),
-                      maxLines: 2,
+                      maxLines: titleMaxLines,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (date != null) ...[
@@ -205,6 +213,13 @@ class ElsaMediaListItem extends StatelessWidget {
                             ),
                           ),
                         ],
+                      ),
+                    ],
+                    if (detail != null) ...[
+                      const SizedBox(height: ElsaSpace.space2),
+                      Text(
+                        detail!,
+                        style: t.bodySm.copyWith(color: c.textSecondary),
                       ),
                     ],
                   ],

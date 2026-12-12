@@ -1,5 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/clubs/presentation/pages/club_benefit_page.dart';
+import '../../features/clubs/presentation/pages/club_challenge_page.dart';
+import '../../features/clubs/presentation/pages/club_chat_page.dart';
+import '../../features/clubs/presentation/pages/club_content_form_page.dart';
+import '../../features/clubs/presentation/pages/club_event_page.dart';
+import '../../features/clubs/presentation/pages/club_form_page.dart';
+import '../../features/clubs/presentation/pages/club_members_page.dart';
+import '../../features/clubs/presentation/pages/club_page.dart';
+import '../../features/clubs/presentation/pages/club_search_page.dart';
 import '../../features/coach/presentation/pages/coach_chat_page.dart';
 import '../../features/auth/domain/entities/auth_session.dart';
 import '../../features/auth/presentation/pages/account_deactivated_page.dart';
@@ -132,7 +141,47 @@ class AppRouter {
     ),
     AppRoutes.postVisibility when args is PostVisibilityArgs =>
       PostVisibilityPage(args: args),
+    AppRoutes.clubSearch => ClubSearchPage(onToggleTheme: onToggleTheme),
+    AppRoutes.club when args is ClubArgs => ClubPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.clubForm => ClubFormPage(
+      args: args is ClubFormArgs ? args : const ClubFormArgs(),
+    ),
+    AppRoutes.clubMembers when args is ClubArgs => ClubMembersPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.clubChat when args is ClubArgs => ClubChatPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.clubBenefit when args is ClubArgs => ClubBenefitPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.clubBenefitCode when args is ClubBenefitCodeArgs =>
+      ClubBenefitCodePage(args: args, onToggleTheme: onToggleTheme),
+    AppRoutes.clubEvent when args is ClubEventArgs => ClubEventPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.clubChallenge when args is ClubChallengeArgs => ClubChallengePage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.clubContentForm when args is ClubContentFormArgs =>
+      ClubContentFormPage(args: args),
     // Sin argumentos (p. ej. enlace roto): a Inicio.
+    AppRoutes.club ||
+    AppRoutes.clubMembers ||
+    AppRoutes.clubChat ||
+    AppRoutes.clubBenefit ||
+    AppRoutes.clubBenefitCode ||
+    AppRoutes.clubEvent ||
+    AppRoutes.clubChallenge ||
+    AppRoutes.clubContentForm ||
     AppRoutes.post ||
     AppRoutes.athlete ||
     AppRoutes.postVisibility ||

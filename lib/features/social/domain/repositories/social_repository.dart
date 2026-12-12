@@ -1,3 +1,5 @@
+import '../../../../core/domain/person_ref.dart';
+import '../../../../core/domain/cursor_page.dart';
 import '../../../../core/error/result.dart';
 import '../../../profile/domain/entities/profile.dart';
 import '../entities/athlete.dart';
@@ -16,7 +18,7 @@ abstract interface class SocialRepository {
   Stream<SocialChange> get changes;
 
   /// La persona con sesión (`null` sin perfil cargado).
-  PostAuthor? get me;
+  PersonRef? get me;
 
   Future<Result<PostPage>> getFeed({
     FeedFilter filter = FeedFilter.all,
@@ -35,7 +37,7 @@ abstract interface class SocialRepository {
   /// Elige una foto para publicar; devuelve su dirección.
   Future<Result<String>> pickPhoto();
 
-  Future<Result<SocialPage<PostComment>>> getComments(
+  Future<Result<CursorPage<PostComment>>> getComments(
     String postId, {
     String? cursor,
   });

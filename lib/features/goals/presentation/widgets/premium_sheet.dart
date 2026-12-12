@@ -11,6 +11,9 @@ enum PremiumReason {
 
   /// «Envía tus entrenos al dispositivo» (ACT-005).
   sendToDevice,
+
+  /// Entrar a más clubes de los que deja el plan Free.
+  joinClubs,
 }
 
 /// Hoja Premium. Devuelve `true` con «Quiero ser Premium»; «Quizás luego» o
@@ -37,9 +40,28 @@ class PremiumSheet extends StatelessWidget {
     final t = context.elsaText;
     final c = context.elsaColors;
     final nav = Navigator.of(context);
-    final send = reason == PremiumReason.sendToDevice;
+    final (title, message, free, premium) = switch (reason) {
+      PremiumReason.move => (
+        s.premiumTitle,
+        s.premiumMessage,
+        s.tierFreeBody,
+        s.tierPremiumBody,
+      ),
+      PremiumReason.sendToDevice => (
+        s.premiumSendTitle,
+        s.premiumSendMessage,
+        s.tierFreeSendBody,
+        s.tierPremiumSendBody,
+      ),
+      PremiumReason.joinClubs => (
+        s.premiumClubsTitle,
+        s.premiumClubsMessage,
+        s.tierFreeClubsBody,
+        s.tierPremiumClubsBody,
+      ),
+    };
     return ElsaModal(
-      title: send ? s.premiumSendTitle : s.premiumTitle,
+      title: title,
       closeLabel: s.close,
       onClose: () => nav.pop(false),
       body: Column(
@@ -47,21 +69,12 @@ class PremiumSheet extends StatelessWidget {
         children: [
           ElsaBadge(label: s.badgePremium, status: ElsaStatus.success),
           const SizedBox(height: ElsaSpace.space3),
-          Text(
-            send ? s.premiumSendMessage : s.premiumMessage,
-            style: t.bodySm.copyWith(color: c.textSecondary),
-          ),
+          Text(message, style: t.bodySm.copyWith(color: c.textSecondary)),
           const SizedBox(height: ElsaSpace.space4),
           ElsaListGroup(
             rows: [
-              ElsaListRow(
-                label: s.tierFree,
-                value: send ? s.tierFreeSendBody : s.tierFreeBody,
-              ),
-              ElsaListRow(
-                label: s.tierPremium,
-                value: send ? s.tierPremiumSendBody : s.tierPremiumBody,
-              ),
+              ElsaListRow(label: s.tierFree, value: free),
+              ElsaListRow(label: s.tierPremium, value: premium),
             ],
           ),
         ],

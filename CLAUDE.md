@@ -58,8 +58,7 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   «Reprogramar» (pasados deshabilitados) y el aviso «No encontramos esta
   carrera…». Escritorio pendiente.
 
-- Inicio (`features/home/`, solo móvil): Comunidad dice «Muy pronto»;
-  «Ver mi plan» y el calendario llevan a Entreno (propuesto); deslizar para
+- Inicio (`features/home/`, solo móvil): «Ver mi plan» y el calendario llevan a Entreno (propuesto); deslizar para
   refrescar (`ElsaRefresh`) es propuesto. Escritorio y tableta no se hacen.
 
 - Entreno (`features/training/`, solo móvil, Hoy y Semana): falta que
@@ -117,6 +116,18 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   hilo), menú ⋯, «Propuesta descartada», mover y descansar, ocultar la
   navegación con el teclado y el texto con formato. Analizar comida espera
   el paquete de cámara; escritorio y capa Coach humano pendientes.
+
+- Clubes (`features/clubs/`, solo móvil): Comunidad, «Tus clubes» de Inicio
+  y «Clubes» de Mi Perfil comparten `MyClubsBloc`. Todo pasa por
+  `ClubChange`: no guardar conteos ni roles en otra parte. Permisos en
+  `ClubPermissions` (tabla en la guía); roles solo Miembro y Administrador.
+  Free: 5 clubes contando solicitudes. Retos (11), eventos (12) y chat (16)
+  amplían `club_content.dart`, no lo duplican. Falta que diseño valide lo
+  propuesto: buscar, crear y editar club, miembros y roles, menú ⋯, textos,
+  vacíos y errores. Por decidir con Pablo: paquetes para el QR
+  (`qr_flutter`), la cámara (escaneo CLUB-036), el logo y las fotos
+  (`image_picker`) y compartir la invitación (`share_plus`; hoy copia el
+  enlace).
 
 ## Entorno
 

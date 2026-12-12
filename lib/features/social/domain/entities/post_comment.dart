@@ -1,4 +1,4 @@
-import 'social_post.dart';
+import '../../../../core/domain/person_ref.dart';
 
 /// Comentario de una publicación. Con [sending] aún no lo confirmó el
 /// servidor.
@@ -12,7 +12,7 @@ class PostComment {
   });
 
   final String id;
-  final PostAuthor author;
+  final PersonRef author;
   final String text;
   final DateTime createdAt;
   final bool sending;

@@ -1,3 +1,6 @@
+import '../../../../core/domain/person_ref.dart';
+import '../../../../core/domain/cursor_page.dart';
+
 import 'dart:async';
 
 import '../../../../core/error/result.dart';
@@ -27,7 +30,7 @@ class SocialRepositoryImpl implements SocialRepository {
 
   final SocialRemoteDataSource _remote;
   final PostPhotoSource _photos;
-  final PostAuthor? Function() _viewer;
+  final PersonRef? Function() _viewer;
   final _changes = StreamController<SocialChange>.broadcast();
 
   String? _owner;
@@ -45,9 +48,9 @@ class SocialRepositoryImpl implements SocialRepository {
   Stream<SocialChange> get changes => _changes.stream;
 
   @override
-  PostAuthor? get me => _viewer();
+  PersonRef? get me => _viewer();
 
-  PostAuthor _me() {
+  PersonRef _me() {
     final me = _viewer();
     if (me == null) throw const SocialFailure(SocialFailureType.notLoaded);
     if (_owner != me.id) {
@@ -76,7 +79,7 @@ class SocialRepositoryImpl implements SocialRepository {
       };
 
   Future<Result<T>> _run<T>(
-    Future<T> Function(PostAuthor me) action,
+    Future<T> Function(PersonRef me) action,
     SocialFailureType fallback,
   ) async {
     try {
@@ -281,7 +284,7 @@ class SocialRepositoryImpl implements SocialRepository {
       _run((_) => _photos.pickAndUpload(), SocialFailureType.saveFailed);
 
   @override
-  Future<Result<SocialPage<PostComment>>> getComments(
+  Future<Result<CursorPage<PostComment>>> getComments(
     String postId, {
     String? cursor,
   }) => _run((_) async {
@@ -289,7 +292,7 @@ class SocialRepositoryImpl implements SocialRepository {
       postId,
       cursor: cursor,
     )).toEntity();
-    return SocialPage(
+    return CursorPage(
       items: [
         for (final c in page.items)
           if (!_blocked.contains(c.author.id)) c,

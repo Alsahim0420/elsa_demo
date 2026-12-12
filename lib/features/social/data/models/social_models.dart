@@ -1,9 +1,11 @@
+import '../../../../core/domain/person_ref.dart';
+import '../../../../core/domain/cursor_page.dart';
+
 import 'package:json_annotation/json_annotation.dart';
 
 import '../../../profile/domain/entities/profile.dart';
 import '../../domain/entities/athlete.dart';
 import '../../domain/entities/post_comment.dart';
-import '../../domain/entities/social_page.dart';
 import '../../domain/entities/social_post.dart';
 
 part 'social_models.g.dart';
@@ -15,7 +17,7 @@ class PostAuthorModel {
   factory PostAuthorModel.fromJson(Map<String, dynamic> json) =>
       _$PostAuthorModelFromJson(json);
 
-  factory PostAuthorModel.fromEntity(PostAuthor a) =>
+  factory PostAuthorModel.fromEntity(PersonRef a) =>
       PostAuthorModel(id: a.id, name: a.name, photoUrl: a.photoUrl);
 
   final String id;
@@ -24,7 +26,7 @@ class PostAuthorModel {
 
   Map<String, dynamic> toJson() => _$PostAuthorModelToJson(this);
 
-  PostAuthor toEntity() => PostAuthor(id: id, name: name, photoUrl: photoUrl);
+  PersonRef toEntity() => PersonRef(id: id, name: name, photoUrl: photoUrl);
 }
 
 @JsonSerializable(fieldRename: FieldRename.snake)
@@ -221,7 +223,7 @@ class CommentPageModel {
 
   Map<String, dynamic> toJson() => _$CommentPageModelToJson(this);
 
-  SocialPage<PostComment> toEntity() => SocialPage(
+  CursorPage<PostComment> toEntity() => CursorPage(
     items: [for (final c in items) c.toEntity()],
     nextCursor: nextCursor,
   );

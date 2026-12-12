@@ -1,3 +1,4 @@
+import '../../../../core/domain/person_ref.dart';
 import '../../../profile/domain/entities/profile.dart';
 
 /// Deporte de una actividad publicada.
@@ -10,15 +11,6 @@ enum PostKind { activity, text, achievement }
 /// Qué se ve en el panel de la tarjeta (FEED-003): mapa, frecuencia
 /// cardiaca o nada («Solo con cifras»).
 enum PostVisual { none, route, heartRate }
-
-/// Quien publica o comenta.
-class PostAuthor {
-  const PostAuthor({required this.id, required this.name, this.photoUrl});
-
-  final String id;
-  final String name;
-  final String? photoUrl;
-}
 
 /// Cifras de una actividad. Solo las que se conocen; nada se inventa.
 class ActivityFigures {
@@ -62,7 +54,7 @@ class SocialPost {
   });
 
   final String id;
-  final PostAuthor author;
+  final PersonRef author;
   final PostKind kind;
   final DateTime createdAt;
   final String title;
