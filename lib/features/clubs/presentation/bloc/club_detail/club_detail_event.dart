@@ -33,3 +33,8 @@ final class _ClubDetailChanged extends ClubDetailEvent {
 final class _ClubDetailUnlocked extends ClubDetailEvent {
   const _ClubDetailUnlocked();
 }
+
+final class _ClubChallengeChanged extends ClubDetailEvent {
+  const _ClubChallengeChanged(this.challenge);
+  final Challenge challenge;
+}

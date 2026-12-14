@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/challenges/presentation/pages/challenge_form_page.dart';
+import '../../features/challenges/presentation/pages/challenge_page.dart';
 import '../../features/clubs/presentation/pages/club_benefit_page.dart';
-import '../../features/clubs/presentation/pages/club_challenge_page.dart';
 import '../../features/clubs/presentation/pages/club_chat_page.dart';
 import '../../features/clubs/presentation/pages/club_content_form_page.dart';
 import '../../features/clubs/presentation/pages/club_event_page.dart';
@@ -167,12 +168,15 @@ class AppRouter {
       args: args,
       onToggleTheme: onToggleTheme,
     ),
-    AppRoutes.clubChallenge when args is ClubChallengeArgs => ClubChallengePage(
+    AppRoutes.clubContentForm when args is ClubContentFormArgs =>
+      ClubContentFormPage(args: args),
+    AppRoutes.challenge when args is ChallengeArgs => ChallengePage(
       args: args,
       onToggleTheme: onToggleTheme,
     ),
-    AppRoutes.clubContentForm when args is ClubContentFormArgs =>
-      ClubContentFormPage(args: args),
+    AppRoutes.challengeForm when args is ChallengeFormArgs => ChallengeFormPage(
+      args: args,
+    ),
     // Sin argumentos (p. ej. enlace roto): a Inicio.
     AppRoutes.club ||
     AppRoutes.clubMembers ||
@@ -180,8 +184,9 @@ class AppRouter {
     AppRoutes.clubBenefit ||
     AppRoutes.clubBenefitCode ||
     AppRoutes.clubEvent ||
-    AppRoutes.clubChallenge ||
     AppRoutes.clubContentForm ||
+    AppRoutes.challenge ||
+    AppRoutes.challengeForm ||
     AppRoutes.post ||
     AppRoutes.athlete ||
     AppRoutes.postVisibility ||

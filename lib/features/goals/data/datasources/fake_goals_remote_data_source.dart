@@ -222,6 +222,18 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
       SessionBlockModel(kind: SessionBlockKind.coolDown, minutes: 10, zone: 1),
     ];
     return [
+      // Primero la de hoy: los lunes las pasadas caen el mismo día y los
+      // domingos, la de mañana.
+      PlannedSessionModel(
+        id: 'sesion-hoy',
+        name: 'Tempo en bici',
+        sport: GoalSport.cycling,
+        date: today,
+        minutes: 60,
+        tss: 210,
+        distanceKm: 27,
+        blocks: blocks,
+      ),
       PlannedSessionModel(
         id: 'sesion-hecha',
         name: 'Rodaje Z2',
@@ -269,16 +281,6 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
           ),
         ],
         status: SessionStatus.skipped,
-      ),
-      PlannedSessionModel(
-        id: 'sesion-hoy',
-        name: 'Tempo en bici',
-        sport: GoalSport.cycling,
-        date: today,
-        minutes: 60,
-        tss: 210,
-        distanceKm: 27,
-        blocks: blocks,
       ),
       PlannedSessionModel(
         id: 'sesion-manana',

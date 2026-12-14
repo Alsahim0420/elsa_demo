@@ -8,10 +8,18 @@ import 'elsa_switch.dart';
 
 /// Fila clave–valor de [ElsaListGroup].
 class ElsaListRow {
-  const ElsaListRow({required this.label, required this.value, this.onTap});
+  const ElsaListRow({
+    required this.label,
+    required this.value,
+    this.maxLines = 1,
+    this.onTap,
+  });
 
   final String label;
   final String value;
+
+  /// Líneas del valor; con más de una, la fila crece (RET-011).
+  final int maxLines;
   final VoidCallback? onTap;
 }
 
@@ -56,9 +64,15 @@ class ElsaListGroup extends StatelessWidget {
                       : '${rows[i].label}: ${rows[i].value}',
                   builder: (context, states) => AnimatedContainer(
                     duration: ElsaMotion.instant,
-                    height: ElsaSize.controlMd,
-                    padding: const EdgeInsets.symmetric(
+                    constraints: BoxConstraints(
+                      minHeight: ElsaSize.controlMd,
+                      maxHeight: rows[i].maxLines == 1
+                          ? ElsaSize.controlMd
+                          : double.infinity,
+                    ),
+                    padding: EdgeInsets.symmetric(
                       horizontal: ElsaSpace.space3,
+                      vertical: rows[i].maxLines == 1 ? 0 : ElsaSpace.space2,
                     ),
                     color:
                         states.contains(WidgetState.pressed) ||
@@ -88,7 +102,7 @@ class ElsaListGroup extends StatelessWidget {
                               ),
                               child: Text(
                                 rows[i].value,
-                                maxLines: 1,
+                                maxLines: rows[i].maxLines,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.end,
                                 style: t.bodySmMedium.copyWith(

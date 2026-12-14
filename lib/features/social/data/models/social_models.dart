@@ -157,6 +157,7 @@ class CreatePostRequestModel {
     required this.text,
     required this.visibility,
     this.sessionId,
+    this.achievementId,
     this.sport,
     this.figures = const ActivityFiguresModel(),
   });
@@ -170,6 +171,7 @@ class CreatePostRequestModel {
         text: d.text,
         visibility: d.visibility,
         sessionId: d.sessionId,
+        achievementId: d.achievementId,
         sport: d.sport,
         figures: ActivityFiguresModel.fromEntity(d.figures),
       );
@@ -178,6 +180,7 @@ class CreatePostRequestModel {
   final String text;
   final ActivityVisibility visibility;
   final String? sessionId;
+  final String? achievementId;
   final PostSport? sport;
   final ActivityFiguresModel figures;
 

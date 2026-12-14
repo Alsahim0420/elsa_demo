@@ -6,6 +6,8 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../challenges/domain/entities/challenge.dart';
+import '../../../challenges/presentation/widgets/challenge_texts.dart';
 import '../../domain/entities/club.dart';
 import '../../domain/entities/club_content.dart';
 import '../../domain/services/club_permissions.dart';
@@ -381,9 +383,13 @@ class _Section extends StatelessWidget {
         break;
     }
 
+    void form(ClubContentKind kind) => Navigator.of(context).pushNamed(
+      AppRoutes.clubContentForm,
+      arguments: ClubContentFormArgs(kind, club.id),
+    );
     final (
       List<Widget> rows,
-      ClubContentKind kind,
+      VoidCallback open,
       ClubAction action,
       String create,
       IconData icon,
@@ -396,7 +402,7 @@ class _Section extends StatelessWidget {
           for (final e in state.events)
             ClubEventRow(key: ValueKey(e.id), event: e),
         ],
-        ClubContentKind.event,
+        () => form(ClubContentKind.event),
         ClubAction.createEvent,
         s.clubCreateEvent,
         ElsaIcons.calendarDots,
@@ -409,7 +415,10 @@ class _Section extends StatelessWidget {
           for (final c in state.challenges)
             _ChallengeRow(key: ValueKey(c.id), challenge: c),
         ],
-        ClubContentKind.challenge,
+        () => Navigator.of(context).pushNamed(
+          AppRoutes.challengeForm,
+          arguments: ChallengeFormArgs(club.id),
+        ),
         ClubAction.createChallenge,
         s.clubCreateChallenge,
         ElsaIcons.flagBanner,
@@ -422,7 +431,7 @@ class _Section extends StatelessWidget {
           for (final h in state.highlights)
             _Highlight(key: ValueKey(h.id), highlight: h),
         ],
-        ClubContentKind.highlight,
+        () => form(ClubContentKind.highlight),
         ClubAction.publishHighlight,
         s.clubNewHighlight,
         ElsaIcons.star,
@@ -432,10 +441,6 @@ class _Section extends StatelessWidget {
       ),
     };
     final canCreate = ClubPermissions.can(club, action);
-    void open() => Navigator.of(context).pushNamed(
-      AppRoutes.clubContentForm,
-      arguments: ClubContentFormArgs(kind, club.id),
-    );
 
     final items = <Widget>[
       if (rows.isEmpty)
@@ -497,7 +502,7 @@ class _CreateButton extends StatelessWidget {
 class _ChallengeRow extends StatelessWidget {
   const _ChallengeRow({super.key, required this.challenge});
 
-  final ClubChallenge challenge;
+  final Challenge challenge;
 
   @override
   Widget build(BuildContext context) {
@@ -507,10 +512,10 @@ class _ChallengeRow extends StatelessWidget {
       title: challengeName(s, c),
       detail:
           '${s.clubDateRange(c.start, c.end)}\n'
-          '${s.clubGoal(challengeAmount(s, c, c.groupGoal))}',
-      onTap: () => Navigator.of(
-        context,
-      ).pushNamed(AppRoutes.clubChallenge, arguments: ClubChallengeArgs(c.id)),
+          '${s.clubGoal(challengeAmount(s, c, c.groupGoal ?? c.goal.amount))}',
+      onTap: () =>
+          Navigator.of(context)
+              .pushNamed(AppRoutes.challenge, arguments: ChallengeArgs(c.id)),
     );
   }
 }

@@ -26,6 +26,7 @@ class IntegrationsRepositoryImpl implements IntegrationsRepository {
   final DateTime Function() _now;
 
   final _changes = StreamController<List<IntegrationConnection>>.broadcast();
+  final _activities = StreamController<SyncedActivity>.broadcast();
   final Map<IntegrationProvider, IntegrationConnection> _cache = {};
 
   /// Lo primero que se lee de salud: los últimos 30 días.
@@ -33,6 +34,9 @@ class IntegrationsRepositoryImpl implements IntegrationsRepository {
 
   @override
   Stream<List<IntegrationConnection>> get connectionChanges => _changes.stream;
+
+  @override
+  Stream<SyncedActivity> get newActivities => _activities.stream;
 
   bool _offered(IntegrationProvider p) => !p.isHealth || _health.isAvailable;
 
@@ -128,7 +132,9 @@ class IntegrationsRepositoryImpl implements IntegrationsRepository {
         response = await _remote.sync(provider);
       }
       _put(response.connection.toEntity());
-      return Ok([for (final a in response.activities) a.toEntity()]);
+      final activities = [for (final a in response.activities) a.toEntity()];
+      activities.forEach(_activities.add);
+      return Ok(activities);
     } catch (e) {
       _put(before.copyWith(status: IntegrationStatus.error));
       return Err(_failure(e, IntegrationFailureType.syncFailed));

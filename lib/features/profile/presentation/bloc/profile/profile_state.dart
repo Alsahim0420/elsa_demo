@@ -12,6 +12,7 @@ final class ProfileState {
     this.sport = StatsSport.all,
     this.strava,
     this.counts,
+    this.challenges,
   });
 
   final ProfileStatus status;
@@ -26,6 +27,32 @@ final class ProfileState {
 
   /// Seguidos y seguidores (`null` hasta que cargan).
   final SocialCounts? counts;
+
+  /// Mis retos, también los terminados (`null` hasta que cargan).
+  final List<Challenge>? challenges;
+
+  /// «Retos» de las estadísticas: en los que participé en el periodo y
+  /// deporte elegidos. «Año» son los últimos 12 meses (propuesto).
+  int? challengeCount(DateTime now) {
+    final from = switch (period) {
+      StatsPeriod.days7 => DateTime(now.year, now.month, now.day - 6),
+      StatsPeriod.days30 => DateTime(now.year, now.month, now.day - 29),
+      StatsPeriod.year => DateTime(now.year - 1, now.month, now.day + 1),
+      StatsPeriod.total => null,
+    };
+    final wanted = switch (sport) {
+      StatsSport.all => null,
+      StatsSport.cycling => GoalSport.cycling,
+      StatsSport.running => GoalSport.running,
+    };
+    return challenges
+        ?.where(
+          (c) =>
+              (wanted == null || c.sport == wanted) &&
+              c.takenPartSince(from, now),
+        )
+        .length;
+  }
 
   bool get stravaLinked => strava?.status.isLinked ?? false;
 
@@ -47,6 +74,7 @@ final class ProfileState {
     StatsSport? sport,
     IntegrationConnection? Function()? strava,
     SocialCounts? counts,
+    List<Challenge>? challenges,
   }) => ProfileState(
     status: status ?? this.status,
     profile: profile ?? this.profile,
@@ -56,5 +84,6 @@ final class ProfileState {
     sport: sport ?? this.sport,
     strava: strava != null ? strava() : this.strava,
     counts: counts ?? this.counts,
+    challenges: challenges ?? this.challenges,
   );
 }

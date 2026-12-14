@@ -4,6 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/error/result.dart';
 import '../../../../../core/usecase/usecase.dart';
+import '../../../../challenges/domain/entities/challenge.dart';
+import '../../../../challenges/domain/entities/challenge_change.dart';
+import '../../../../challenges/domain/services/challenge_period.dart';
+import '../../../../challenges/domain/usecases/get_my_challenges.dart';
+import '../../../../challenges/domain/usecases/watch_challenges.dart';
+import '../../../../goals/domain/entities/goal.dart';
 import '../../../../integrations/domain/entities/integration_connection.dart';
 import '../../../../integrations/domain/entities/integration_provider.dart';
 import '../../../../integrations/domain/usecases/get_connections.dart';
@@ -24,16 +30,19 @@ part 'profile_state.dart';
 /// Mi Perfil (PER-004/005) y el nombre de la persona en Inicio: el perfil
 /// (se actualiza solo cuando cambia), el resumen del periodo y deporte
 /// elegidos, el estado de Strava y los contadores de seguidos y seguidores
-/// (de `social`, para que cambien al seguir a alguien).
+/// (de `social`, para que cambien al seguir a alguien) y mis retos (de
+/// `challenges`, para que cambien al unirme o salir).
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ProfileBloc({
     required this._getProfile,
     required this._getSummary,
     required this._getConnections,
     required this._getCounts,
+    required this._getChallenges,
     required WatchProfile watchProfile,
     required WatchConnections watchConnections,
     required WatchSocial watchSocial,
+    required WatchChallenges watchChallenges,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
        super(const ProfileState()) {
@@ -55,6 +64,22 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<_ProfileCountsChanged>(
       (e, emit) => emit(state.copyWith(counts: e.counts)),
     );
+    on<_ProfileChallengeChanged>((e, emit) {
+      final all = state.challenges;
+      // Sin cargar, ya llegará con la lista.
+      if (all == null) return;
+      emit(
+        state.copyWith(
+          challenges: [
+            ...all.where((c) => c.id != e.challenge.id),
+            if (e.challenge.joined) e.challenge,
+          ],
+        ),
+      );
+    });
+    _challengeChanges = watchChallenges().listen((c) {
+      if (c is ChallengeUpdated) add(_ProfileChallengeChanged(c.challenge));
+    });
     _profileChanges = watchProfile().listen((p) => add(_ProfileChanged(p)));
     _connectionChanges = watchConnections().listen(
       (c) => add(_ProfileConnectionsChanged(c)),
@@ -68,10 +93,12 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final GetProfileSummary _getSummary;
   final GetConnections _getConnections;
   final GetMySocialCounts _getCounts;
+  final GetMyChallenges _getChallenges;
   final DateTime Function() _now;
   late final StreamSubscription<Profile> _profileChanges;
   late final StreamSubscription<List<IntegrationConnection>> _connectionChanges;
   late final StreamSubscription<SocialChange> _socialChanges;
+  late final StreamSubscription<ChallengeChange> _challengeChanges;
 
   /// Para «Sincronizado hace 2 h» y el aviso de 90 días.
   DateTime now() => _now();
@@ -91,7 +118,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     switch (profile) {
       case Ok(:final value):
         emit(state.copyWith(status: ProfileStatus.ready, profile: value));
-        await Future.wait([_loadSummary(emit, state), _loadCounts(emit)]);
+        await Future.wait([
+          _loadSummary(emit, state),
+          _loadCounts(emit),
+          _loadChallenges(emit),
+        ]);
       case Err():
         emit(state.copyWith(status: ProfileStatus.failure));
     }
@@ -100,6 +131,12 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   Future<void> _loadCounts(Emitter<ProfileState> emit) async {
     if (await _getCounts(const NoParams()) case Ok(:final value)) {
       emit(state.copyWith(counts: value));
+    }
+  }
+
+  Future<void> _loadChallenges(Emitter<ProfileState> emit) async {
+    if (await _getChallenges(const NoParams()) case Ok(:final value)) {
+      emit(state.copyWith(challenges: value));
     }
   }
 
@@ -128,6 +165,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     await _profileChanges.cancel();
     await _connectionChanges.cancel();
     await _socialChanges.cancel();
+    await _challengeChanges.cancel();
     return super.close();
   }
 }

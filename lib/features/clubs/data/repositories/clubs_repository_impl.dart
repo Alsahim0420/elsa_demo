@@ -334,42 +334,6 @@ class ClubsRepositoryImpl implements ClubsRepository, ClubContentRepository {
   }
 
   @override
-  Future<Result<List<ClubChallenge>>> getChallenges(String clubId) => _run(
-    () async => [
-      for (final c in await _remote.fetchChallenges(clubId)) c.toEntity(),
-    ],
-  );
-
-  @override
-  Future<Result<ClubChallenge>> getChallenge(String challengeId) =>
-      _run(() async => (await _remote.fetchChallenge(challengeId)).toEntity());
-
-  @override
-  Future<Result<ClubChallenge>> createChallenge(
-    String clubId,
-    ClubChallengeDraft draft,
-  ) => _save(() async {
-    final c = (await _remote.createChallenge(
-      clubId,
-      ClubChallengeRequestModel.fromEntity(draft),
-    )).toEntity();
-    _changes.add(ClubChallengeChanged(c));
-    return c;
-  });
-
-  @override
-  Future<Result<void>> joinChallenge(ClubChallenge challenge) async {
-    _changes.add(ClubChallengeChanged(challenge.withJoined(true)));
-    final r = await _save(() => _remote.joinChallenge(challenge.id));
-    if (r is Err) _changes.add(ClubChallengeChanged(challenge));
-    return r;
-  }
-
-  @override
-  Future<Result<ClubChallenge?>> getActiveChallenge() =>
-      _run(() async => (await _remote.fetchActiveChallenge())?.toEntity());
-
-  @override
   Future<Result<CursorPage<ClubHighlight>>> getHighlights(
     String clubId, {
     String? cursor,

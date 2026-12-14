@@ -210,23 +210,6 @@ void main() {
       expect(left.adminCount, 1);
     });
 
-    test('reto: días, avance del tiempo y fin', () {
-      final c = ClubChallenge(
-        id: 'h',
-        clubId: 'c',
-        metric: ClubChallengeMetric.distance,
-        groupGoal: 5000,
-        start: DateTime(2026, 12),
-        end: DateTime(2026, 12, 31),
-      );
-      expect(c.daysLeft(DateTime(2026, 12, 10, 23)), 21);
-      expect(c.elapsed(DateTime(2026, 12, 16)), closeTo(.5, .01));
-      expect(c.isOver(DateTime(2026, 12, 31, 23)), isFalse);
-      expect(c.isOver(DateTime(2027)), isTrue);
-      expect(c.daysLeft(DateTime(2027, 2)), 0);
-      expect(challengeName(s, c), 'Rodar 5.000 km');
-    });
-
     test('destacados: fijos primero y, entre ellos, el más reciente', () {
       ClubHighlight h(String id, int day, {bool pinned = false}) =>
           ClubHighlight(

@@ -13,7 +13,6 @@ class ProfileStatsModel {
     this.elevationM = 0,
     this.activities = 0,
     this.events = 0,
-    this.challenges = 0,
   });
 
   factory ProfileStatsModel.fromJson(Map<String, dynamic> json) =>
@@ -24,7 +23,6 @@ class ProfileStatsModel {
   final int elevationM;
   final int activities;
   final int events;
-  final int challenges;
 
   Map<String, dynamic> toJson() => _$ProfileStatsModelToJson(this);
 
@@ -34,7 +32,6 @@ class ProfileStatsModel {
     elevationM: elevationM,
     activities: activities,
     events: events,
-    challenges: challenges,
   );
 }
 

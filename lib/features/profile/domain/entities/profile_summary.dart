@@ -13,7 +13,6 @@ class ProfileStats {
     this.elevationM = 0,
     this.activities = 0,
     this.events = 0,
-    this.challenges = 0,
   });
 
   final double distanceKm;
@@ -21,7 +20,6 @@ class ProfileStats {
   final int elevationM;
   final int activities;
   final int events;
-  final int challenges;
 
   bool get isEmpty => activities == 0;
 }
@@ -42,8 +40,8 @@ class RecentActivity {
   final DateTime date;
 }
 
-/// Lo que muestra Mi Perfil (PER-004/005) además del perfil. Los clubes
-/// salen del feature de clubes.
+/// Lo que muestra Mi Perfil (PER-004/005) además del perfil. Los clubes y los
+/// retos salen de sus features.
 class ProfileSummary {
   const ProfileSummary({
     this.streakDays = 0,

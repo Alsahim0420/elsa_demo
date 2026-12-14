@@ -52,12 +52,6 @@ final class ClubEventChanged extends ClubChange {
   final ClubEvent event;
 }
 
-/// Reto nuevo, o en el que empecé (o no pude empezar) a participar.
-final class ClubChallengeChanged extends ClubChange {
-  const ClubChallengeChanged(this.challenge);
-  final ClubChallenge challenge;
-}
-
 final class ClubHighlightAdded extends ClubChange {
   const ClubHighlightAdded(this.highlight);
   final ClubHighlight highlight;

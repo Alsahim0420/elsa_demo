@@ -19,9 +19,14 @@ import '../widgets/home_feed_section.dart';
 /// Pestaña Inicio (INI-002): fecha y saludo, «Primeros pasos», cuenta
 /// regresiva, hoy, evento, coach, clubes y feed. Se refresca deslizando hacia abajo.
 class HomeView extends StatelessWidget {
-  const HomeView({super.key, required this.onOpenTab});
+  const HomeView({
+    super.key,
+    required this.onOpenTab,
+    required this.onOpenCommunity,
+  });
 
   final ValueChanged<HomeTab> onOpenTab;
+  final ValueChanged<CommunitySection> onOpenCommunity;
 
   /// El feed no se recarga al volver de otra pantalla: ya recibe los
   /// cambios y así no se pierde el lugar.
@@ -194,7 +199,10 @@ class HomeView extends StatelessWidget {
                   ],
                   if (!state.contentLoading)
                     ClubsHomeSection(
-                      onOpenCommunity: () => onOpenTab(HomeTab.community),
+                      onOpenCommunity: () =>
+                          onOpenCommunity(CommunitySection.clubs),
+                      onOpenChallenges: () =>
+                          onOpenCommunity(CommunitySection.challenges),
                     ),
                 ],
               ),

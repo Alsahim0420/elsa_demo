@@ -16,6 +16,8 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/accept_terms.dart';
 import '../../features/auth/domain/usecases/confirm_password_reset.dart';
+import '../../features/auth/domain/usecases/deactivate_account.dart';
+import '../../features/auth/domain/usecases/delete_account.dart';
 import '../../features/auth/domain/usecases/get_available_providers.dart';
 import '../../features/auth/domain/usecases/lookup_referral.dart';
 import '../../features/auth/domain/usecases/reactivate_account.dart';
@@ -34,33 +36,32 @@ import '../../features/auth/presentation/bloc/password_reset/password_reset_bloc
 import '../../features/auth/presentation/bloc/register/register_bloc.dart';
 import '../../features/auth/presentation/bloc/terms/terms_bloc.dart';
 import '../../features/auth/presentation/bloc/verify_account/verify_account_bloc.dart';
-import '../../features/auth/domain/usecases/deactivate_account.dart';
-import '../../features/auth/domain/usecases/delete_account.dart';
-import '../../features/profile/data/datasources/fake_profile_remote_data_source.dart';
-import '../../features/profile/data/datasources/profile_photo_source.dart';
-import '../../features/profile/data/datasources/profile_remote_data_source.dart';
-import '../../features/profile/data/repositories/profile_repository_impl.dart';
-import '../../features/profile/domain/entities/training_zones.dart';
-import '../../features/profile/domain/repositories/profile_repository.dart';
-import '../../features/profile/domain/usecases/change_profile_photo.dart';
-import '../../features/profile/domain/usecases/get_profile.dart';
-import '../../features/profile/domain/usecases/get_profile_summary.dart';
-import '../../features/profile/domain/usecases/reset_zones.dart';
-import '../../features/profile/domain/usecases/save_zones.dart';
-import '../../features/profile/domain/usecases/update_availability.dart';
-import '../../features/profile/domain/usecases/update_body_metrics.dart';
-import '../../features/profile/domain/usecases/update_personal_data.dart';
-import '../../features/profile/domain/usecases/update_preferences.dart';
-import '../../features/profile/domain/usecases/update_privacy.dart';
-import '../../features/profile/domain/usecases/watch_profile.dart';
-import '../../features/profile/presentation/bloc/account/account_bloc.dart';
-import '../../features/profile/presentation/bloc/availability/availability_bloc.dart';
-import '../../features/profile/presentation/bloc/nutrition/nutrition_bloc.dart';
-import '../../features/profile/presentation/bloc/personal_data/personal_data_bloc.dart';
-import '../../features/profile/presentation/bloc/preferences/preferences_bloc.dart';
-import '../../features/profile/presentation/bloc/privacy/privacy_bloc.dart';
-import '../../features/profile/presentation/bloc/profile/profile_bloc.dart';
-import '../../features/profile/presentation/bloc/zones/zones_bloc.dart';
+import '../../features/challenges/data/datasources/challenges_local_data_source.dart';
+import '../../features/challenges/data/datasources/challenges_remote_data_source.dart';
+import '../../features/challenges/data/datasources/fake_challenges_remote_data_source.dart';
+import '../../features/challenges/data/repositories/challenges_repository_impl.dart';
+import '../../features/challenges/domain/repositories/challenges_repository.dart';
+import '../../features/challenges/domain/usecases/close_challenge.dart';
+import '../../features/challenges/domain/usecases/enroll_club.dart';
+import '../../features/challenges/domain/usecases/get_active_challenges.dart';
+import '../../features/challenges/domain/usecases/get_challenge.dart';
+import '../../features/challenges/domain/usecases/get_challenge_clubs.dart';
+import '../../features/challenges/domain/usecases/get_challenge_ranking.dart';
+import '../../features/challenges/domain/usecases/get_challenges.dart';
+import '../../features/challenges/domain/usecases/get_club_challenges.dart';
+import '../../features/challenges/domain/usecases/get_my_challenges.dart';
+import '../../features/challenges/domain/usecases/join_challenge.dart';
+import '../../features/challenges/domain/usecases/leave_challenge.dart';
+import '../../features/challenges/domain/usecases/mark_celebrated.dart';
+import '../../features/challenges/domain/usecases/record_activity.dart';
+import '../../features/challenges/domain/usecases/save_challenge.dart';
+import '../../features/challenges/domain/usecases/watch_challenges.dart';
+import '../../features/challenges/presentation/bloc/challenge_actions/challenge_actions_bloc.dart';
+import '../../features/challenges/presentation/bloc/challenge_detail/challenge_detail_bloc.dart';
+import '../../features/challenges/presentation/bloc/challenge_form/challenge_form_bloc.dart';
+import '../../features/challenges/presentation/bloc/challenge_list/challenge_list_bloc.dart';
+import '../../features/challenges/presentation/bloc/challenge_progress/challenge_progress_bloc.dart';
+import '../../features/challenges/presentation/bloc/challenge_ranking/challenge_ranking_bloc.dart';
 import '../../features/clubs/data/datasources/club_media_source.dart';
 import '../../features/clubs/data/datasources/clubs_remote_data_source.dart';
 import '../../features/clubs/data/datasources/fake_clubs_remote_data_source.dart';
@@ -71,13 +72,9 @@ import '../../features/clubs/domain/usecases/answer_join_request.dart';
 import '../../features/clubs/domain/usecases/cancel_join_request.dart';
 import '../../features/clubs/domain/usecases/change_member_role.dart';
 import '../../features/clubs/domain/usecases/create_club.dart';
-import '../../features/clubs/domain/usecases/create_club_challenge.dart';
 import '../../features/clubs/domain/usecases/create_club_event.dart';
 import '../../features/clubs/domain/usecases/delete_club.dart';
-import '../../features/clubs/domain/usecases/get_active_club_challenge.dart';
 import '../../features/clubs/domain/usecases/get_club.dart';
-import '../../features/clubs/domain/usecases/get_club_challenge.dart';
-import '../../features/clubs/domain/usecases/get_club_challenges.dart';
 import '../../features/clubs/domain/usecases/get_club_event.dart';
 import '../../features/clubs/domain/usecases/get_club_events.dart';
 import '../../features/clubs/domain/usecases/get_club_highlights.dart';
@@ -89,7 +86,6 @@ import '../../features/clubs/domain/usecases/get_my_clubs.dart';
 import '../../features/clubs/domain/usecases/get_suggested_clubs.dart';
 import '../../features/clubs/domain/usecases/invite_to_club.dart';
 import '../../features/clubs/domain/usecases/join_club.dart';
-import '../../features/clubs/domain/usecases/join_club_challenge.dart';
 import '../../features/clubs/domain/usecases/leave_club.dart';
 import '../../features/clubs/domain/usecases/pick_club_logo.dart';
 import '../../features/clubs/domain/usecases/pick_club_media.dart';
@@ -102,7 +98,6 @@ import '../../features/clubs/domain/usecases/update_club.dart';
 import '../../features/clubs/domain/usecases/watch_clubs.dart';
 import '../../features/clubs/presentation/bloc/club_actions/club_actions_bloc.dart';
 import '../../features/clubs/presentation/bloc/club_benefit/club_benefit_bloc.dart';
-import '../../features/clubs/presentation/bloc/club_challenge/club_challenge_bloc.dart';
 import '../../features/clubs/presentation/bloc/club_chat/club_chat_bloc.dart';
 import '../../features/clubs/presentation/bloc/club_content_form/club_content_form_bloc.dart';
 import '../../features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart';
@@ -145,6 +140,7 @@ import '../../features/goals/domain/usecases/get_goal.dart';
 import '../../features/goals/domain/usecases/get_goal_ranking.dart';
 import '../../features/goals/domain/usecases/get_race_plan.dart';
 import '../../features/goals/domain/usecases/get_session.dart';
+import '../../features/goals/domain/usecases/get_sessions_between.dart';
 import '../../features/goals/domain/usecases/get_subscription_tier.dart';
 import '../../features/goals/domain/usecases/get_week_sessions.dart';
 import '../../features/goals/domain/usecases/import_gpx.dart';
@@ -156,10 +152,9 @@ import '../../features/goals/domain/usecases/save_own_race.dart';
 import '../../features/goals/domain/usecases/search_goals.dart';
 import '../../features/goals/domain/usecases/search_race_routes.dart';
 import '../../features/goals/domain/usecases/send_session_to_device.dart';
+import '../../features/goals/domain/usecases/skip_session.dart';
 import '../../features/goals/domain/usecases/start_premium.dart';
 import '../../features/goals/domain/usecases/undo_session_done.dart';
-import '../../features/goals/domain/usecases/get_sessions_between.dart';
-import '../../features/goals/domain/usecases/skip_session.dart';
 import '../../features/goals/domain/usecases/watch_session_changes.dart';
 import '../../features/goals/presentation/bloc/goal_detail/goal_detail_bloc.dart';
 import '../../features/goals/presentation/bloc/goal_gate/goal_gate_bloc.dart';
@@ -176,17 +171,6 @@ import '../../features/home/domain/usecases/get_home_header.dart';
 import '../../features/home/domain/usecases/get_home_highlights.dart';
 import '../../features/home/domain/usecases/get_training_snapshot.dart';
 import '../../features/home/presentation/bloc/home/home_bloc.dart';
-import '../../features/training/data/datasources/fake_training_remote_data_source.dart';
-import '../../features/training/data/datasources/training_remote_data_source.dart';
-import '../../features/training/data/repositories/training_repository_impl.dart';
-import '../../features/training/domain/repositories/training_repository.dart';
-import '../../features/training/domain/usecases/get_load_calendar.dart';
-import '../../features/training/domain/usecases/get_performance_trend.dart';
-import '../../features/training/domain/usecases/get_today_overview.dart';
-import '../../features/training/domain/usecases/get_week_analysis.dart';
-import '../../features/training/domain/usecases/save_recovery_metrics.dart';
-import '../../features/training/presentation/bloc/training_today/training_today_bloc.dart';
-import '../../features/training/presentation/bloc/training_week/training_week_bloc.dart';
 import '../../features/integrations/data/datasources/fake_integrations_remote_data_source.dart';
 import '../../features/integrations/data/datasources/health_data_source.dart';
 import '../../features/integrations/data/datasources/integrations_remote_data_source.dart';
@@ -200,6 +184,7 @@ import '../../features/integrations/domain/usecases/get_connections.dart';
 import '../../features/integrations/domain/usecases/open_integration_settings.dart';
 import '../../features/integrations/domain/usecases/sync_integration.dart';
 import '../../features/integrations/domain/usecases/watch_connections.dart';
+import '../../features/integrations/domain/usecases/watch_new_activities.dart';
 import '../../features/integrations/presentation/bloc/devices/devices_bloc.dart';
 import '../../features/integrations/presentation/bloc/health_permission/health_permission_bloc.dart';
 import '../../features/integrations/presentation/bloc/oauth_return/oauth_return_bloc.dart';
@@ -234,6 +219,31 @@ import '../../features/onboarding/presentation/bloc/getting_started/getting_star
 import '../../features/onboarding/presentation/bloc/onboarding_flow/onboarding_flow_bloc.dart';
 import '../../features/onboarding/presentation/bloc/onboarding_gate/onboarding_gate_bloc.dart';
 import '../../features/onboarding/presentation/bloc/training_wizard/training_wizard_bloc.dart';
+import '../../features/profile/data/datasources/fake_profile_remote_data_source.dart';
+import '../../features/profile/data/datasources/profile_photo_source.dart';
+import '../../features/profile/data/datasources/profile_remote_data_source.dart';
+import '../../features/profile/data/repositories/profile_repository_impl.dart';
+import '../../features/profile/domain/entities/training_zones.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
+import '../../features/profile/domain/usecases/change_profile_photo.dart';
+import '../../features/profile/domain/usecases/get_profile.dart';
+import '../../features/profile/domain/usecases/get_profile_summary.dart';
+import '../../features/profile/domain/usecases/reset_zones.dart';
+import '../../features/profile/domain/usecases/save_zones.dart';
+import '../../features/profile/domain/usecases/update_availability.dart';
+import '../../features/profile/domain/usecases/update_body_metrics.dart';
+import '../../features/profile/domain/usecases/update_personal_data.dart';
+import '../../features/profile/domain/usecases/update_preferences.dart';
+import '../../features/profile/domain/usecases/update_privacy.dart';
+import '../../features/profile/domain/usecases/watch_profile.dart';
+import '../../features/profile/presentation/bloc/account/account_bloc.dart';
+import '../../features/profile/presentation/bloc/availability/availability_bloc.dart';
+import '../../features/profile/presentation/bloc/nutrition/nutrition_bloc.dart';
+import '../../features/profile/presentation/bloc/personal_data/personal_data_bloc.dart';
+import '../../features/profile/presentation/bloc/preferences/preferences_bloc.dart';
+import '../../features/profile/presentation/bloc/privacy/privacy_bloc.dart';
+import '../../features/profile/presentation/bloc/profile/profile_bloc.dart';
+import '../../features/profile/presentation/bloc/zones/zones_bloc.dart';
 import '../../features/social/data/datasources/fake_social_remote_data_source.dart';
 import '../../features/social/data/datasources/post_photo_source.dart';
 import '../../features/social/data/datasources/social_remote_data_source.dart';
@@ -266,6 +276,17 @@ import '../../features/social/presentation/bloc/discover/discover_bloc.dart';
 import '../../features/social/presentation/bloc/post_actions/post_actions_bloc.dart';
 import '../../features/social/presentation/bloc/post_detail/post_detail_bloc.dart';
 import '../../features/social/presentation/bloc/post_list/post_list_bloc.dart';
+import '../../features/training/data/datasources/fake_training_remote_data_source.dart';
+import '../../features/training/data/datasources/training_remote_data_source.dart';
+import '../../features/training/data/repositories/training_repository_impl.dart';
+import '../../features/training/domain/repositories/training_repository.dart';
+import '../../features/training/domain/usecases/get_load_calendar.dart';
+import '../../features/training/domain/usecases/get_performance_trend.dart';
+import '../../features/training/domain/usecases/get_today_overview.dart';
+import '../../features/training/domain/usecases/get_week_analysis.dart';
+import '../../features/training/domain/usecases/save_recovery_metrics.dart';
+import '../../features/training/presentation/bloc/training_today/training_today_bloc.dart';
+import '../../features/training/presentation/bloc/training_week/training_week_bloc.dart';
 
 /// Localizador de servicios de la app.
 final sl = GetIt.instance;
@@ -293,6 +314,8 @@ final sl = GetIt.instance;
 /// - Feed social: servidor simulado; lo que se comparte sale de las sesiones
 ///   de objetivos y la visibilidad inicial, del perfil. [socialDebounce] es
 ///   la espera al buscar deportistas.
+/// - Retos: servidor simulado; suma las actividades que traen las
+///   integraciones y las sesiones hechas de objetivos.
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
@@ -320,6 +343,8 @@ Future<void> initDependencies({
   ClubsRemoteDataSource? clubsRemote,
   ClubMediaSource? clubMedia,
   Duration clubsDebounce = const Duration(milliseconds: 350),
+  ChallengesRemoteDataSource? challengesRemote,
+  ChallengesLocalDataSource? challengesLocal,
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -439,6 +464,8 @@ Future<void> initDependencies({
         watchConnections: sl(),
         getCounts: sl(),
         watchSocial: sl(),
+        getChallenges: sl(),
+        watchChallenges: sl(),
       ),
     )
     ..registerFactory(
@@ -714,6 +741,7 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => DisconnectIntegration(sl()))
     ..registerLazySingleton(() => OpenIntegrationSettings(sl()))
     ..registerLazySingleton(() => SyncIntegration(sl(), sl(), sl()))
+    ..registerLazySingleton(() => WatchNewActivities(sl()))
     // ── Integraciones · presentación ────────────────────────────────────
     ..registerFactory(
       () => DevicesBloc(
@@ -891,13 +919,9 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => CancelJoinRequest(sl()))
     ..registerLazySingleton(() => ChangeMemberRole(sl()))
     ..registerLazySingleton(() => CreateClub(sl()))
-    ..registerLazySingleton(() => CreateClubChallenge(sl()))
     ..registerLazySingleton(() => CreateClubEvent(sl()))
     ..registerLazySingleton(() => DeleteClub(sl()))
-    ..registerLazySingleton(() => GetActiveClubChallenge(sl()))
     ..registerLazySingleton(() => GetClub(sl()))
-    ..registerLazySingleton(() => GetClubChallenge(sl()))
-    ..registerLazySingleton(() => GetClubChallenges(sl()))
     ..registerLazySingleton(() => GetClubEvent(sl()))
     ..registerLazySingleton(() => GetClubEvents(sl()))
     ..registerLazySingleton(() => GetClubHighlights(sl()))
@@ -909,7 +933,6 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => GetSuggestedClubs(sl()))
     ..registerLazySingleton(() => InviteToClub(sl()))
     ..registerLazySingleton(() => JoinClub(sl(), sl()))
-    ..registerLazySingleton(() => JoinClubChallenge(sl()))
     ..registerLazySingleton(() => LeaveClub(sl()))
     ..registerLazySingleton(() => PickClubLogo(sl()))
     ..registerLazySingleton(() => PickClubMedia(sl()))
@@ -924,8 +947,9 @@ Future<void> initDependencies({
       () => MyClubsBloc(
         getMine: sl(),
         getSuggested: sl(),
-        getChallenge: sl(),
+        getChallenges: sl(),
         watchClubs: sl(),
+        watchChallenges: sl(),
       ),
     )
     ..registerFactory(
@@ -943,6 +967,7 @@ Future<void> initDependencies({
         getHighlights: sl(),
         getRequests: sl(),
         watchClubs: sl(),
+        watchChallenges: sl(),
       ),
     )
     ..registerFactory(
@@ -965,13 +990,6 @@ Future<void> initDependencies({
       () =>
           ClubEventDetailBloc(getEvent: sl(), getClub: sl(), watchClubs: sl()),
     )
-    ..registerFactory(
-      () => ClubChallengeDetailBloc(
-        getChallenge: sl(),
-        getClub: sl(),
-        watchClubs: sl(),
-      ),
-    )
     ..registerFactory(() => ClubBenefitBloc(getParticipation: sl()))
     ..registerFactory(
       () => ClubChatBloc(getMessages: sl(), send: sl(), watch: sl()),
@@ -980,7 +998,6 @@ Future<void> initDependencies({
       () => ClubContentFormBloc(
         getClub: sl(),
         createEvent: sl(),
-        createChallenge: sl(),
         publish: sl(),
         pickMedia: sl(),
       ),
@@ -998,8 +1015,89 @@ Future<void> initDependencies({
         answerRequest: sl(),
         invite: sl(),
         setAttendance: sl(),
-        joinChallenge: sl(),
         startPremium: sl(),
+      ),
+      dispose: (bloc) => bloc.close(),
+    );
+
+  // ── Retos ─────────────────────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<ChallengesRemoteDataSource>(
+      () =>
+          challengesRemote ??
+          FakeChallengesRemoteDataSource(
+            // El backend ya sabe en qué clubes está la persona; aquí lo dice
+            // el servidor simulado de clubes.
+            myClubs: switch (sl<ClubsRemoteDataSource>()) {
+              final FakeClubsRemoteDataSource clubs => () => clubs.memberIds,
+              _ => null,
+            },
+          ),
+    )
+    ..registerLazySingleton<ChallengesLocalDataSource>(
+      () => challengesLocal ?? SecureChallengesLocalDataSource(),
+    )
+    ..registerLazySingleton<ChallengesRepository>(
+      () =>
+          ChallengesRepositoryImpl(remote: sl(), local: sl(), viewer: _viewer),
+    )
+    ..registerLazySingleton(() => CloseChallenge(sl()))
+    ..registerLazySingleton(() => EnrollClub(sl()))
+    ..registerLazySingleton(() => GetActiveChallenges(sl()))
+    ..registerLazySingleton(() => GetChallenge(sl(), sl()))
+    ..registerLazySingleton(() => GetChallengeClubs(sl(), sl()))
+    ..registerLazySingleton(() => GetChallengeRanking(sl(), sl()))
+    ..registerLazySingleton(() => GetChallenges(sl()))
+    ..registerLazySingleton(() => GetClubChallenges(sl()))
+    ..registerLazySingleton(() => GetMyChallenges(sl()))
+    ..registerLazySingleton(() => JoinChallenge(sl()))
+    ..registerLazySingleton(() => LeaveChallenge(sl()))
+    ..registerLazySingleton(() => MarkCelebrated(sl()))
+    ..registerLazySingleton(() => RecordSessionChange(sl()))
+    ..registerLazySingleton(() => RecordSyncedActivity(sl()))
+    ..registerLazySingleton(() => SaveChallenge(sl(), sl()))
+    ..registerLazySingleton(() => WatchChallenges(sl()))
+    ..registerFactory(
+      () => ChallengeListBloc(getChallenges: sl(), watchChallenges: sl()),
+    )
+    ..registerFactory(
+      () => ChallengeDetailBloc(
+        getChallenge: sl(),
+        getClubs: sl(),
+        getConnections: sl(),
+        sync: sl(),
+        watchChallenges: sl(),
+        watchClubs: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => ChallengeRankingBloc(
+        getRanking: sl(),
+        startPremium: sl(),
+        watchChallenges: sl(),
+      ),
+    )
+    ..registerFactory(() => ChallengeFormBloc(save: sl()))
+    // Uno solo: su aviso debe verse aunque se cierre la pantalla que lo
+    // pidió.
+    ..registerLazySingleton(
+      () => ChallengeActionsBloc(
+        join: sl(),
+        leave: sl(),
+        enroll: sl(),
+        close: sl(),
+      ),
+      dispose: (bloc) => bloc.close(),
+    )
+    // Uno solo: suma las actividades y celebra aunque Retos no esté abierto.
+    ..registerLazySingleton(
+      () => ChallengeProgressBloc(
+        recordActivity: sl(),
+        recordSession: sl(),
+        markCelebrated: sl(),
+        watchActivities: sl(),
+        watchSessions: sl(),
+        watchChallenges: sl(),
       ),
       dispose: (bloc) => bloc.close(),
     );

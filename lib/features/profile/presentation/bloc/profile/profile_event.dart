@@ -34,6 +34,12 @@ final class _ProfileConnectionsChanged extends ProfileEvent {
   final List<IntegrationConnection> connections;
 }
 
+/// Entré a un reto, salí o cambió.
+final class _ProfileChallengeChanged extends ProfileEvent {
+  const _ProfileChallengeChanged(this.challenge);
+  final Challenge challenge;
+}
+
 final class _ProfileCountsChanged extends ProfileEvent {
   const _ProfileCountsChanged(this.counts);
   final SocialCounts counts;

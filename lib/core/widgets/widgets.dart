@@ -9,6 +9,7 @@ export 'elsa_badge.dart';
 export 'elsa_button.dart';
 export 'elsa_card.dart';
 export 'elsa_carousel.dart';
+export 'elsa_challenge.dart';
 export 'elsa_chart.dart';
 export 'elsa_chart_notice.dart';
 export 'elsa_chat.dart';

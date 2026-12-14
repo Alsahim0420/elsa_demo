@@ -210,66 +210,6 @@ Map<String, dynamic> _$ClubEventRequestModelToJson(
   'description': instance.description,
 };
 
-ClubChallengeModel _$ClubChallengeModelFromJson(Map<String, dynamic> json) =>
-    ClubChallengeModel(
-      id: json['id'] as String,
-      clubId: json['club_id'] as String,
-      metric: $enumDecode(_$ClubChallengeMetricEnumMap, json['metric']),
-      groupGoal: (json['group_goal'] as num).toInt(),
-      personalGoal: (json['personal_goal'] as num?)?.toInt(),
-      start: DateTime.parse(json['start'] as String),
-      end: DateTime.parse(json['end'] as String),
-      description: json['description'] as String? ?? '',
-      myProgress: (json['my_progress'] as num?)?.toInt() ?? 0,
-      groupProgress: (json['group_progress'] as num?)?.toInt() ?? 0,
-      joined: json['joined'] as bool? ?? false,
-      sport:
-          $enumDecodeNullable(_$ClubSportEnumMap, json['sport']) ??
-          ClubSport.cycling,
-    );
-
-Map<String, dynamic> _$ClubChallengeModelToJson(ClubChallengeModel instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'club_id': instance.clubId,
-      'metric': _$ClubChallengeMetricEnumMap[instance.metric]!,
-      'group_goal': instance.groupGoal,
-      'personal_goal': instance.personalGoal,
-      'start': instance.start.toIso8601String(),
-      'end': instance.end.toIso8601String(),
-      'description': instance.description,
-      'my_progress': instance.myProgress,
-      'group_progress': instance.groupProgress,
-      'joined': instance.joined,
-      'sport': _$ClubSportEnumMap[instance.sport]!,
-    };
-
-const _$ClubChallengeMetricEnumMap = {
-  ClubChallengeMetric.time: 'time',
-  ClubChallengeMetric.distance: 'distance',
-  ClubChallengeMetric.elevation: 'elevation',
-};
-
-ClubChallengeRequestModel _$ClubChallengeRequestModelFromJson(
-  Map<String, dynamic> json,
-) => ClubChallengeRequestModel(
-  description: json['description'] as String,
-  start: DateTime.parse(json['start'] as String),
-  end: DateTime.parse(json['end'] as String),
-  metric: $enumDecode(_$ClubChallengeMetricEnumMap, json['metric']),
-  goal: (json['goal'] as num).toInt(),
-);
-
-Map<String, dynamic> _$ClubChallengeRequestModelToJson(
-  ClubChallengeRequestModel instance,
-) => <String, dynamic>{
-  'description': instance.description,
-  'start': instance.start.toIso8601String(),
-  'end': instance.end.toIso8601String(),
-  'metric': _$ClubChallengeMetricEnumMap[instance.metric]!,
-  'goal': instance.goal,
-};
-
 ClubHighlightModel _$ClubHighlightModelFromJson(Map<String, dynamic> json) =>
     ClubHighlightModel(
       id: json['id'] as String,

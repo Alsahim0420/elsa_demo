@@ -14,6 +14,9 @@ enum PremiumReason {
 
   /// Entrar a más clubes de los que deja el plan Free.
   joinClubs,
+
+  /// Ver el ranking de un reto completo.
+  fullRanking,
 }
 
 /// Hoja Premium. Devuelve `true` con «Quiero ser Premium»; «Quizás luego» o
@@ -58,6 +61,12 @@ class PremiumSheet extends StatelessWidget {
         s.premiumClubsMessage,
         s.tierFreeClubsBody,
         s.tierPremiumClubsBody,
+      ),
+      PremiumReason.fullRanking => (
+        s.premiumRankingTitle,
+        s.premiumRankingMessage,
+        s.tierFreeRankingBody,
+        s.tierPremiumRankingBody,
       ),
     };
     return ElsaModal(

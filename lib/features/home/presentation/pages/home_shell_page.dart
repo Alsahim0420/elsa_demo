@@ -6,9 +6,12 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../challenges/presentation/bloc/challenge_actions/challenge_actions_bloc.dart';
+import '../../../challenges/presentation/bloc/challenge_list/challenge_list_bloc.dart';
+import '../../../challenges/presentation/bloc/challenge_progress/challenge_progress_bloc.dart';
+import '../../../challenges/presentation/widgets/challenge_actions.dart';
 import '../../../clubs/presentation/bloc/club_actions/club_actions_bloc.dart';
 import '../../../clubs/presentation/bloc/my_clubs/my_clubs_bloc.dart';
-import '../../../clubs/presentation/pages/clubs_tab.dart';
 import '../../../clubs/presentation/widgets/club_actions.dart';
 import '../../../coach/domain/entities/coach_agent.dart';
 import '../../../coach/presentation/pages/coach_tab.dart';
@@ -22,6 +25,7 @@ import '../../../social/presentation/widgets/social_dialogs.dart';
 import '../../../training/presentation/pages/training_tab.dart';
 import '../bloc/home/home_bloc.dart';
 import '../widgets/home_top_bar.dart';
+import 'community_tab.dart';
 import 'home_view.dart';
 
 /// Contenedor de la app con sesión (`/inicio`): barra superior, las cinco
@@ -55,6 +59,14 @@ class HomeShellPage extends StatelessWidget {
         create: (_) => sl<MyClubsBloc>()..add(const MyClubsStarted()),
       ),
       BlocProvider.value(value: sl<ClubActionsBloc>()),
+      BlocProvider.value(value: sl<ChallengeActionsBloc>()),
+      // Suma a los retos cada actividad y sesión, esté donde esté la persona.
+      BlocProvider.value(value: sl<ChallengeProgressBloc>()),
+      // Se carga al abrir Comunidad · Retos por primera vez.
+      BlocProvider(
+        create: (_) =>
+            sl<ChallengeListBloc>()..add(const ChallengeListStarted()),
+      ),
       BlocProvider(
         create: (_) =>
             sl<GettingStartedBloc>()..add(const GettingStartedStarted()),
@@ -65,10 +77,13 @@ class HomeShellPage extends StatelessWidget {
     ],
     child: PostActionsListener(
       child: ClubActionsListener(
-        child: _HomeShell(
-          initialTab: args.tab,
-          initialSection: args.trainingSection,
-          onToggleTheme: onToggleTheme,
+        child: ChallengeActionsListener(
+          child: _HomeShell(
+            initialTab: args.tab,
+            initialSection: args.trainingSection,
+            initialCommunity: args.communitySection,
+            onToggleTheme: onToggleTheme,
+          ),
         ),
       ),
     ),
@@ -79,11 +94,13 @@ class _HomeShell extends StatefulWidget {
   const _HomeShell({
     required this.initialTab,
     required this.initialSection,
+    required this.initialCommunity,
     this.onToggleTheme,
   });
 
   final HomeTab initialTab;
   final TrainingSection initialSection;
+  final CommunitySection initialCommunity;
   final VoidCallback? onToggleTheme;
 
   @override
@@ -93,6 +110,7 @@ class _HomeShell extends StatefulWidget {
 class _HomeShellState extends State<_HomeShell> {
   late HomeTab _tab = widget.initialTab;
   late TrainingSection _section = widget.initialSection;
+  late CommunitySection _community = widget.initialCommunity;
 
   /// Conversación abierta en la pestaña Coach (`null`: «Tu equipo»).
   String? _coachAgent;
@@ -113,6 +131,12 @@ class _HomeShellState extends State<_HomeShell> {
       _coachAgent = CoachAgent.coachId;
     }
     _tab = tab;
+  });
+
+  /// Desde Inicio: «Ver todos los clubes» o «Ver todos los retos».
+  void _openCommunity(CommunitySection section) => setState(() {
+    _tab = HomeTab.community;
+    _community = section;
   });
 
   void _openAgent(String id) => setState(() {
@@ -155,7 +179,7 @@ class _HomeShellState extends State<_HomeShell> {
         body: IndexedStack(
           index: _tab.index,
           children: [
-            HomeView(onOpenTab: _open),
+            HomeView(onOpenTab: _open, onOpenCommunity: _openCommunity),
             TrainingTab(
               section: _section,
               onSectionChanged: (x) => setState(() => _section = x),
@@ -169,7 +193,10 @@ class _HomeShellState extends State<_HomeShell> {
               onClose: _closeCoachChat,
               onToggleTheme: widget.onToggleTheme,
             ),
-            const ClubsTab(),
+            CommunityTab(
+              section: _community,
+              onSectionChanged: (x) => setState(() => _community = x),
+            ),
             ProfileTab(onReopened: () => _open(HomeTab.home)),
           ],
         ),

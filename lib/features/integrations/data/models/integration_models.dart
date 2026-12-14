@@ -49,6 +49,8 @@ class SyncedActivityModel {
     required this.startedAt,
     required this.minutes,
     this.distanceKm,
+    this.elevationM,
+    this.indoor = false,
   });
 
   factory SyncedActivityModel.fromJson(Map<String, dynamic> json) =>
@@ -60,6 +62,8 @@ class SyncedActivityModel {
   final DateTime startedAt;
   final int minutes;
   final double? distanceKm;
+  final int? elevationM;
+  final bool indoor;
 
   Map<String, dynamic> toJson() => _$SyncedActivityModelToJson(this);
 
@@ -70,6 +74,8 @@ class SyncedActivityModel {
     startedAt: startedAt,
     minutes: minutes,
     distanceKm: distanceKm,
+    elevationM: elevationM,
+    indoor: indoor,
   );
 }
 

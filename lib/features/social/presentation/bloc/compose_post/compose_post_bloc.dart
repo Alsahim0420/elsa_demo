@@ -13,7 +13,7 @@ import '../../../domain/validators/social_validators.dart';
 part 'compose_post_event.dart';
 part 'compose_post_state.dart';
 
-/// Compartir una sesión hecha o publicar un texto. Los errores salen de los
+/// Compartir una sesión hecha o un logro, o publicar un texto. Los errores salen de los
 /// validadores y se ven tras el primer intento, como en los formularios de
 /// acceso.
 class ComposePostBloc extends Bloc<ComposePostEvent, ComposePostState> {
@@ -51,13 +51,8 @@ class ComposePostBloc extends Bloc<ComposePostEvent, ComposePostState> {
     ComposePostStarted e,
     Emitter<ComposePostState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        sessionId: () => e.sessionId,
-        status: ComposeStatus.loading,
-      ),
-    );
-    emit(switch (await _prepare(e.sessionId)) {
+    emit(state.copyWith(source: e.source, status: ComposeStatus.loading));
+    emit(switch (await _prepare(e.source)) {
       Ok(:final value) => state.copyWith(
         status: ComposeStatus.editing,
         draft: value,

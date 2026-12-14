@@ -18,3 +18,8 @@ final class _MyClubsChanged extends MyClubsEvent {
   const _MyClubsChanged(this.change);
   final ClubChange change;
 }
+
+final class _MyChallengesChanged extends MyClubsEvent {
+  const _MyChallengesChanged(this.change);
+  final ChallengeChange change;
+}

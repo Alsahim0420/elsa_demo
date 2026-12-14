@@ -135,6 +135,7 @@ class FakeIntegrationsRemoteDataSource implements IntegrationsRemoteDataSource {
         startedAt: today.add(const Duration(hours: 6)),
         minutes: 62,
         distanceKm: 27.4,
+        elevationM: 310,
       ),
       SyncedActivityModel(
         id: '${p.name}-2',

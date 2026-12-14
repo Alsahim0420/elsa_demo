@@ -121,13 +121,27 @@ flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
   y «Clubes» de Mi Perfil comparten `MyClubsBloc`. Todo pasa por
   `ClubChange`: no guardar conteos ni roles en otra parte. Permisos en
   `ClubPermissions` (tabla en la guía); roles solo Miembro y Administrador.
-  Free: 5 clubes contando solicitudes. Retos (11), eventos (12) y chat (16)
-  amplían `club_content.dart`, no lo duplican. Falta que diseño valide lo
+  Free: 5 clubes contando solicitudes. Eventos (12) y chat (16) amplían
+  `club_content.dart`, no lo duplican; los retos del club viven en
+  `features/challenges/`. Falta que diseño valide lo
   propuesto: buscar, crear y editar club, miembros y roles, menú ⋯, textos,
   vacíos y errores. Por decidir con Pablo: paquetes para el QR
   (`qr_flutter`), la cámara (escaneo CLUB-036), el logo y las fotos
   (`image_picker`) y compartir la invitación (`share_plus`; hoy copia el
   enlace).
+
+- Retos (`features/challenges/`, solo móvil): Comunidad · Retos, detalle
+  (`/reto`) y formulario (`/reto/datos`); los de ELSA y los de clubes son la
+  misma entidad. Todo pasa por `ChallengeChange`: no guardar avances en otra
+  parte. Las reglas (qué cuenta, ranking, permisos) están en
+  `domain/services/` y en la guía; el backend debe aplicar las mismas.
+  `ChallengeProgressBloc` suma solo al sincronizar o marcar una sesión y
+  celebra una vez. Falta que diseño valide lo propuesto: selector Clubes |
+  Retos, celebración, compartir, lleno, cerrado y próximo, clubes inscritos,
+  «Tipo de meta», editar y cerrar, confirmación al salir y los límites de
+  «muy exigente». Insignias pendientes (sin diseño). Lo que no
+  se pudo enviar se guarda en el teléfono (`ChallengesLocalDataSource`).
+  «Retos» de Mi Perfil sale de aquí (`GetMyChallenges`).
 
 ## Entorno
 

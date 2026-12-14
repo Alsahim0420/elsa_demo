@@ -30,14 +30,15 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 15. [Coach IA](#coach-ia)
 16. [Feed social](#feed-social)
 17. [Clubes](#clubes)
-18. [Errores](#errores)
-19. [Tema y componentes](#tema-y-componentes)
-20. [Textos y localización](#textos-y-localización)
-21. [Generación de código](#generación-de-código)
-22. [Pruebas](#pruebas)
-23. [Cómo agregar un feature](#cómo-agregar-un-feature)
-24. [Comandos](#comandos)
-25. [Simulado y pendiente](#simulado-y-pendiente)
+18. [Retos](#retos)
+19. [Errores](#errores)
+20. [Tema y componentes](#tema-y-componentes)
+21. [Textos y localización](#textos-y-localización)
+22. [Generación de código](#generación-de-código)
+23. [Pruebas](#pruebas)
+24. [Cómo agregar un feature](#cómo-agregar-un-feature)
+25. [Comandos](#comandos)
+26. [Simulado y pendiente](#simulado-y-pendiente)
 
 ---
 
@@ -88,6 +89,7 @@ lib/
     coach/                  Coach IA: equipo, conversación por partes y propuestas de ajuste (Penpot · 08, solo móvil)
     social/                 Feed, publicaciones, comentarios, seguir y moderación (Penpot · 09, solo móvil)
     clubs/                  Clubes: Comunidad, detalle, miembros y roles, contenido y beneficio (Penpot · 10, solo móvil)
+    challenges/             Retos de ELSA y de los clubes: lista, detalle, ranking, avance y celebración (Penpot · 11, solo móvil)
     design_system/          Galería de componentes (ruta /sistema-de-diseno)
 test/
   features/<feature>/       Pruebas unitarias y de widget por feature
@@ -209,8 +211,8 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 
 ## Rutas y redirección
 
-- Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion`, y de integraciones `/integraciones` (Dispositivos, ACT-003), `/integraciones/vuelta` (vuelta de OAuth, ACT-004), `/integraciones/salud` (permiso de salud, ACT-006) y `/compartir-ubicacion` (ACT-007/008), y de perfil `/perfil/editar` (PER-006), `/perfil/datos` (PER-007), `/perfil/zonas` (PER-012), `/perfil/disponibilidad` (PER-013), `/perfil/nutricion` (PER-016), `/perfil/preferencias` (PER-014) y `/perfil/privacidad` (PER-015), y del coach `/coach/conversacion` (COA-004 fuera del shell, para entrar desde `/sesion`) y del feed social `/deportistas` (FEED-011), `/publicacion` (detalle), `/deportista` (perfil público), `/publicar` y `/publicacion/visibilidad` (FEED-014), y de clubes `/clubes` (buscar), `/club` (CLUB-023), `/club/datos` (crear o editar), `/club/miembros`, `/club/chat` (CLUB-029), `/club/beneficio` (CLUB-034), `/club/beneficio/codigo` (CLUB-035), `/club/evento` (CLUB-024), `/club/reto` (RET-010) y `/club/publicar` (CLUB-030 a CLUB-032) (todas en `AppRoutes.signedIn`). Mi Perfil (PER-004/005) no es ruta: es la pestaña Perfil de `/inicio`; «Tu equipo» y la conversación del coach tampoco: son la pestaña Coach. `/dispositivos` sigue siendo la pantalla de dispositivos del onboarding.
-- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`, `OAuthReturnArgs(provider, linkedElsewhere:)`, `ZonesArgs(sport:, metric:)`, `CoachChatArgs(agentId:, origin:, sessionId:)`, `PostArgs(postId, focusComment:)`, `AthleteArgs(athleteId)`, `ComposePostArgs(sessionId:)`, `PostVisibilityArgs(title:, selected:)`, `ClubArgs(clubId, name:, section:)`, `ClubFormArgs`, `ClubEventArgs`, `ClubChallengeArgs`, `ClubContentFormArgs`, `ClubBenefitCodeArgs`). `/perfil/zonas` sin argumentos abre Ciclismo · Potencia. Una ruta de objetivos o de un club sin sus argumentos abre Inicio; `/integraciones/vuelta` sin argumentos abre Dispositivos.
+- Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion`, y de integraciones `/integraciones` (Dispositivos, ACT-003), `/integraciones/vuelta` (vuelta de OAuth, ACT-004), `/integraciones/salud` (permiso de salud, ACT-006) y `/compartir-ubicacion` (ACT-007/008), y de perfil `/perfil/editar` (PER-006), `/perfil/datos` (PER-007), `/perfil/zonas` (PER-012), `/perfil/disponibilidad` (PER-013), `/perfil/nutricion` (PER-016), `/perfil/preferencias` (PER-014) y `/perfil/privacidad` (PER-015), y del coach `/coach/conversacion` (COA-004 fuera del shell, para entrar desde `/sesion`) y del feed social `/deportistas` (FEED-011), `/publicacion` (detalle), `/deportista` (perfil público), `/publicar` y `/publicacion/visibilidad` (FEED-014), y de clubes `/clubes` (buscar), `/club` (CLUB-023), `/club/datos` (crear o editar), `/club/miembros`, `/club/chat` (CLUB-029), `/club/beneficio` (CLUB-034), `/club/beneficio/codigo` (CLUB-035), `/club/evento` (CLUB-024) y `/club/publicar` (CLUB-030 y CLUB-032), y de retos `/reto` (RET-009 a RET-014; `ChallengeArgs` puede abrir una pestaña) y `/reto/datos` (CLUB-031, crear o editar) (todas en `AppRoutes.signedIn`). Mi Perfil (PER-004/005) no es ruta: es la pestaña Perfil de `/inicio`; «Tu equipo» y la conversación del coach tampoco: son la pestaña Coach. `/dispositivos` sigue siendo la pantalla de dispositivos del onboarding.
+- Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`, `OAuthReturnArgs(provider, linkedElsewhere:)`, `ZonesArgs(sport:, metric:)`, `CoachChatArgs(agentId:, origin:, sessionId:)`, `PostArgs(postId, focusComment:)`, `AthleteArgs(athleteId)`, `ComposePostArgs(sessionId:, achievement:)`, `PostVisibilityArgs(title:, selected:)`, `ClubArgs(clubId, name:, section:)`, `ClubFormArgs`, `ClubEventArgs`, `ChallengeArgs(challengeId, tab:)`, `ChallengeFormArgs(clubId, editing:)`, `ClubContentFormArgs`, `ClubBenefitCodeArgs`). `/perfil/zonas` sin argumentos abre Ciclismo · Potencia. Una ruta de objetivos o de un club sin sus argumentos abre Inicio; `/integraciones/vuelta` sin argumentos abre Dispositivos.
 - `/inicio` es el contenedor de la app con sesión (`HomeShellPage`): barra superior, navegación inferior y un `IndexedStack` con las cinco pestañas (`HomeTab`: Inicio, Entreno, Coach, Comunidad, Perfil). `HomeArgs(tab:)` abre una pestaña concreta. Las pestañas no son rutas: cada una conserva su estado al cambiar, y las pantallas de detalle (`/sesion`, `/objetivo`…) se abren encima con el `Navigator` principal. No hay `Navigator` por pestaña ni go_router.
 - Entreno tiene secciones con chips (`TrainingSection`: Hoy, Semana, Histórico, Nutrición, Bienestar) que tampoco son rutas: las guarda el contenedor. `HomeArgs(tab: HomeTab.training, trainingSection: TrainingSection.week)` abre Entreno en Semana; el calendario de la barra superior hace lo mismo.
 - [`authRedirect(status, location)`](../lib/app/router/auth_redirect.dart) es **pura y probada** (no cambió con el perfil: desactivar la cuenta deja `deactivated` y eliminarla o cerrar sesión, `unauthenticated`). Devuelve la ruta destino o `null` si se permite:
@@ -362,6 +364,7 @@ Features `features/integrations/` y `features/live_tracking/` (Penpot · «06 ·
 - **Entradas (propuestas)**: fila «Dispositivos» del grupo «Cuenta» en Editar perfil (`/perfil/editar`), «Conectar dispositivo» de Recuperación en Entreno y «Conectar →» de la card de ACT-007 llevan a `/integraciones`. «Compartir mi ubicación» está en «Plan de hoy» de Entreno (sesión planeada) y en `/sesion` para la sesión planeada de hoy.
 - **Dominio de integraciones**: `IntegrationProvider` (Garmin, Strava, Polar, Wahoo, Hammerhead con OAuth; Apple Health con permiso del sistema), `IntegrationConnection` con `IntegrationStatus` (incluye `connecting` y `syncing`, de paso), `SyncedActivity`, `SyncResult`, `IntegrationFailure` (`accountLinkedElsewhere`, `cancelled`, `permissionDenied`, `syncFailed`, `loadFailed`, `saveFailed`). Casos de uso: `GetConnections`, `WatchConnections`, `ConnectIntegration`, `DisconnectIntegration`, `OpenIntegrationSettings` y `SyncIntegration`.
 - **Sincronizar completa el plan**: `SyncIntegration` usa los casos de uso de objetivos (`GetSessionsBetween`, `MarkSessionDone`): cada actividad marca como hecha la primera sesión planeada del mismo día y deporte (una vez cada una). Objetivos emite `sessionChanges` y Hoy, Semana e Inicio cambian sin recargar. No importa `data/` de otro feature.
+- **Actividades nuevas para otros features**: `WatchNewActivities` (`IntegrationsRepository.newActivities`) emite cada actividad que llega al sincronizar; hoy lo usa [Retos](#retos). `SyncedActivity` trae también desnivel (`elevationM`) y si fue bajo techo (`indoor`).
 - **Datos de integraciones**: una fuente por responsabilidad, detrás de interfaces: `IntegrationsRemoteDataSource` (servidor: estados, vincular con el código OAuth, sincronizar, subir lo leído de salud), `ProviderAuthDataSource` (autorización en el navegador) y `HealthDataSource` (HealthKit). `IntegrationsRepositoryImpl` guarda la lista en memoria, emite cada cambio (también «Conectando» y «Sincronizando») y traduce `IntegrationException` a `IntegrationFailure`. La primera lectura de salud trae los últimos 30 días.
 - **Flujo OAuth**: «Conectar», «Reconectar» o encender el interruptor → `DevicesBloc` autoriza y vincula → abre `/integraciones/vuelta`. Con éxito sincroniza y vuelve sola a Dispositivos con un aviso (propuesto); con error muestra «Reintentar» y «VOLVER AL PERFIL» (Inicio · Perfil). Cancelar el navegador no muestra nada.
 - **Flujo de salud**: «Conectar» en Apple Health → ACT-006 → «Continuar» pide el permiso. Con permiso sincroniza y vuelve; si lo niega, vuelve con «Permiso denegado» y «Reconectar», que abre Ajustes y lo intenta otra vez.
@@ -438,7 +441,7 @@ Feature `features/social/` (Penpot · «09 · Feed social», solo móvil).
 - **Listas con cursor** (`PostListBloc`, sellado, con tres subclases): 10 por página, sin repetidas ni cargas simultáneas. La página siguiente se pide cuando se construye el final de la lista. Si falla, queda «Reintentar» al final sin perder lo cargado. Refrescar vuelve al principio; una respuesta vieja se descarta (generación).
 - **Acciones** (`PostActionsBloc`, único para toda la app): su aviso lo muestra `PostActionsListener` en `HomeShellPage`, así «Deshacer» se ve aunque el detalle ya se haya cerrado.
 - **Qué sale en cada feed**: «Feed social» trae solo a quien sigo; lo mío va en «Mi feed». Un perfil «solo seguidores» muestra nombre, conteos y «Seguir» a todos; sus actividades, solo a quien lo sigue (propuesto).
-- **Compartir**: `PreparePost` toma la sesión hecha del dominio de objetivos (`GetSession`) y la visibilidad inicial de Privacidad del perfil (`GetProfile`). Una sesión se comparte una sola vez.
+- **Compartir**: `PreparePost` toma la sesión hecha del dominio de objetivos (`GetSession`) y la visibilidad inicial de Privacidad del perfil (`GetProfile`). Una sesión se comparte una sola vez. También acepta un logro (`PostSource.achievement`, hoy la meta de un reto): título y cifras ya puestos, una sola vez por id.
 - **Confirmación**: dejar de seguir, bloquear, borrar publicación y borrar comentario, con diálogo; reportar, con una hoja de motivos. Ocultar no la pide: tiene «Deshacer».
 - **Validación** (`SocialValidators`): título 80, texto 500 y comentario 500 caracteres, con el patrón de los formularios de acceso (`showErrors`).
 - **Fotos**: `ElsaPostPhoto` con espacio reservado y error. Elegir una foto pasa por `PostPhotoSource`; hoy `UnavailablePostPhotoSource` (→ «Muy pronto»).
@@ -450,7 +453,7 @@ Feature `features/social/` (Penpot · «09 · Feed social», solo móvil).
 | Feed | `GET /feed?filter=all\|clubs\|cycling\|running&cursor=` | `{items, next_cursor, follows_anyone}` |
 | Mis publicaciones / las de una persona | `GET /me/posts?cursor=` · `GET /athletes/{id}/posts?cursor=` | igual |
 | Publicación | `GET /posts/{id}` · `DELETE` · `PATCH {visibility}` | publicación, o 404 si se borró o no la puedo ver |
-| Publicar | `POST /posts {session_id?, title, text, sport, figures, visibility}` | publicación; 409 si la sesión ya se compartió |
+| Publicar | `POST /posts {session_id?, achievement_id?, title, text, sport, figures, visibility}` | publicación; 409 si la sesión o el logro ya se compartieron |
 | Me gusta | `PUT` / `DELETE /posts/{id}/like` (idempotentes) | — |
 | Comentarios | `GET /posts/{id}/comments?cursor=` (del más antiguo al más nuevo) · `POST {text}` · `DELETE /comments/{id}` | `{items, next_cursor}` · comentario |
 | Deportistas | `GET /athletes/suggested` · `GET /athletes?q=` · `GET /athletes/{id}` | con `is_following`, `visibility`, `following`, `followers` |
@@ -466,22 +469,22 @@ Feature `features/clubs/` (Penpot · «10 · Clubes», solo móvil).
 | Tablero (Penpot) | Dónde | Bloc |
 |---|---|---|
 | CLUB-021 Tus clubes y Retos (con clubes, sin club) | Inicio (`ClubsHomeSection`, antes del feed) | `MyClubsBloc` |
-| CLUB-022 Mis clubes y sugeridos | pestaña Comunidad (`ClubsTab`) | `MyClubsBloc` |
+| CLUB-022 Mis clubes y sugeridos | pestaña Comunidad · Clubes (`ClubsTab`) | `MyClubsBloc` |
 | CLUB-023 Club con chips Eventos, Retos, Chat y Destacados | `/club` | `ClubDetailBloc` |
 | CLUB-024 Detalle del evento (próximo, terminado) | `/club/evento` | `ClubEventDetailBloc` |
 | CLUB-026 Unirse o solicitar entrada | `/club` de quien no es miembro | `ClubActionsBloc` |
 | CLUB-027 Solicitudes y roles | `/club` de quien administra | `ClubDetailBloc` |
 | CLUB-028 Único administrador | hoja al salir → `/club/miembros` | `ClubActionsBloc` |
 | CLUB-029 Chat | `/club/chat` | `ClubChatBloc` |
-| CLUB-030, CLUB-031, CLUB-032 Crear evento, crear reto, nuevo destacado | `/club/publicar` (`ClubContentKind`) | `ClubContentFormBloc` |
+| CLUB-030 y CLUB-032 Crear evento, nuevo destacado | `/club/publicar` (`ClubContentKind`) | `ClubContentFormBloc` |
 | CLUB-034 Participaciones y beneficio · CLUB-035 QR | `/club/beneficio` · `/club/beneficio/codigo` | `ClubBenefitBloc` |
-| RET-010 y RET-014 Reto del club | `/club/reto` | `ClubChallengeDetailBloc` |
+| Retos del club (CLUB-031, RET-010 y RET-014) | ver [Retos](#retos) | — |
 | Propuesto: buscar clubes | `/clubes` | `ClubSearchBloc` |
 | Propuesto: crear y editar un club | `/club/datos` | `ClubFormBloc` |
 | Propuesto: miembros y roles | `/club/miembros` | `ClubMembersBloc` |
 
 - **Un solo dato por club**: `ClubsRepositoryImpl` (implementa `ClubsRepository` y `ClubContentRepository`) guarda lo último de cada club y publica cada cambio en `changes` (`ClubChange`). Inicio, Comunidad, la búsqueda, el detalle, los miembros y «Clubes» de Mi Perfil lo escuchan: no guardar conteos ni roles en otra parte. Las tres primeras y Mi Perfil comparten el `MyClubsBloc` del contenedor.
-- **Optimista**: unirse, pedir o cancelar la entrada, salir, responder solicitudes, cambiar de rol, expulsar, confirmar asistencia y participar en un reto se ven al instante y se revierten con un aviso si fallan. Mientras una acción va en camino, repetirla no hace nada. Crear, editar y eliminar un club sí esperan al servidor.
+- **Optimista**: unirse, pedir o cancelar la entrada, salir, responder solicitudes, cambiar de rol, expulsar y confirmar asistencia se ven al instante y se revierten con un aviso si fallan. Mientras una acción va en camino, repetirla no hace nada. Crear, editar y eliminar un club sí esperan al servidor.
 - **Acciones** (`ClubActionsBloc`, único para toda la app): su aviso lo muestra `ClubActionsListener` en `HomeShellPage`.
 - **Listas con cursor**: búsqueda, miembros y destacados (`CursorPage`), de 10 en 10; si falla la página siguiente queda «Reintentar» al final (`ElsaLoadMore`). La búsqueda espera 350 ms y descarta respuestas viejas.
 - **Límite del plan** (`ClubLimits.freeClubs` = 5, de «15 · Staff y roles»): cuentan los clubes y las solicitudes pendientes. Al pasarse se abre la hoja de Premium (`PremiumReason.joinClubs`).
@@ -503,7 +506,7 @@ Feature `features/clubs/` (Penpot · «10 · Clubes», solo móvil).
 
 - `core/domain/`: `CursorPage<T>` y `PersonRef` (salieron del feed social; los usan los dos).
 - `ClubRef` (id, nombre, logo) para nombrar un club desde eventos, retos o chat.
-- `ClubEvent`, `ClubChallenge`, `ClubMessage` y `ClubParticipation` (`club_content.dart`) son la versión simple. Las secciones 11 (retos), 12 (eventos) y 16 (chat) las amplían; no crear otras paralelas.
+- `ClubEvent`, `ClubMessage` y `ClubParticipation` (`club_content.dart`) son la versión simple. Las secciones 12 (eventos) y 16 (chat) las amplían; no crear otras paralelas. Los retos del club ya salieron de aquí: son `Challenge` con `club` (sección 11).
 - Los roles de ELSA (staff, sección 15) van aparte de `ClubRole`.
 
 **Contrato del backend** (`ClubsRemoteDataSource`, JSON en snake_case; las rutas son una propuesta):
@@ -520,12 +523,74 @@ Feature `features/clubs/` (Penpot · «10 · Clubes», solo móvil).
 | Solicitudes | `GET /clubs/{id}/join-requests` · `POST …/{request}/answer {accept}` | `[{id, person}]` |
 | Invitar | `POST /clubs/{id}/invitations` | enlace |
 | Eventos | `GET` y `POST /clubs/{id}/events` · `GET /club-events/{id}` · `PUT …/attendance` | evento con `attendees`, `attendee_count` y `attendance` |
-| Retos | `GET` y `POST /clubs/{id}/challenges` · `GET /club-challenges/{id}` · `PUT …/participation` · `GET /me/club-challenges/active` | reto con `metric`, `group_goal`, `personal_goal`, `my_progress`, `group_progress`, `joined` |
 | Destacados | `GET /clubs/{id}/highlights?cursor=` · `POST {kind, text, pinned, media_url}` | `{items, next_cursor}`, los fijados primero |
 | Chat | `GET` y `POST /clubs/{id}/messages` | mensajes del más antiguo al más nuevo |
 | Beneficio | `GET /clubs/{id}/participation` | eventos asistidos y beneficio con su estado |
 
 Cualquier petición sin permiso responde 403 (`forbidden`). El backend calcula `standing`, `role` y los conteos para quien pregunta, y es quien aplica el límite del plan y la regla del único administrador: la app solo se adelanta.
+
+## Retos
+
+Feature `features/challenges/` (Penpot · «11 · Retos», solo móvil). Reúne los retos de ELSA y los de los clubes: hay una sola entidad `Challenge` (con `club` si es de uno) y un solo repositorio.
+
+| Tablero (Penpot) | Dónde | Bloc |
+|---|---|---|
+| RET-007 Lista A y vacío por deporte, RET-008 Deporte y Ordenar | pestaña Comunidad · Retos (`ChallengesTab`) | `ChallengeListBloc` |
+| RET-012 y RET-013 Detalle (sin unirse, unido, terminado, meta exigente) | `/reto` | `ChallengeDetailBloc` |
+| RET-009 Ranking y clubes, RET-011 Reglas | pestañas de `/reto` | `ChallengeRankingBloc`, `ChallengeDetailBloc` |
+| RET-010 y RET-014 Reto de un club | `/reto` (con barras y sin pestañas) | `ChallengeDetailBloc` |
+| CLUB-031 Crear reto · propuesto: editar | `/reto/datos` | `ChallengeFormBloc` |
+| Propuesto: celebración de la meta | hoja sobre cualquier pantalla | `ChallengeProgressBloc` |
+
+Se descartaron los de escritorio (RET-001 y RET-003). Lo de la fila 8 (Club ELSA, módulo 18) queda fuera, menos lo que también aplica aquí: «Solo lectura…», «(tú)», los 10 primeros con Free y «¡Puedes ser el primero…».
+
+- **Un solo dato por reto**: `ChallengesRepositoryImpl` guarda lo último de cada reto y publica cada cambio en `changes` (`ChallengeChange`: `ChallengeUpdated`, `ChallengeRankingChanged`, `ChallengeClubsChanged`). Lo escuchan la lista, el detalle, el club (`ClubDetailBloc`) e Inicio (`MyClubsBloc`): no guardar avances ni conteos en otra parte.
+- **Optimista**: entrar y salir se ven al instante y se revierten con un aviso. Un segundo toque mientras va en camino no hace nada. Salir pide confirmación y avisa que se pierde lo acumulado. Crear, editar, cerrar e inscribir un club esperan al servidor.
+- **El avance llega solo**: `ChallengeProgressBloc` vive mientras haya sesión. Escucha `WatchNewActivities` (integraciones) y `WatchSessionChanges` (objetivos), siempre por el dominio, y los lleva al repositorio. Si no se puede enviar, la actividad queda guardada en el teléfono (`ChallengesLocalDataSource`, por persona, con `flutter_secure_storage`) y sale con la siguiente carga o actividad, aunque se cierre la app. Lo que el servidor rechaza para siempre (403, 404, 409) se descarta para no frenar lo demás. El servidor devuelve los retos que cambiaron: detalle y ranking se actualizan sin recargar.
+- **Celebración una sola vez**: sale cuando llega un reto cumplido con `celebrated: false` y se marca como vista al mostrarla (`MarkCelebrated`), también en el servidor (sin conexión, queda por enviar como las actividades). Si se cumplen varios, van en cola. Deshacer una sesión baja el avance, pero no la repite.
+- **Compartir**: abre `/publicar` con un `PostAchievement`; la visibilidad inicial es la del perfil.
+- **Mi Perfil**: «Retos» cuenta `GetMyChallenges` (todas las páginas de `view=mine`): en los que participé en el periodo y deporte elegidos. «Año» son los últimos 12 meses (propuesto). Ya no viene en las estadísticas del perfil.
+- **Hora**: todas las reglas reciben `now`; los blocs y casos de uso lo toman de un reloj inyectable.
+
+**Qué cuenta** (`ChallengeScoring`, puro; el backend debe aplicar lo mismo). (P) = de Penpot; lo demás es propuesto.
+
+1. Solo el deporte del reto (P); rodillo y banda valen si `indoor_counts` (P).
+2. Desde el día en que la persona se une, completo (P), o desde el inicio si entró antes. El primer y el último día cuentan enteros, según la hora local en que empezó la actividad. En un reto cerrado no cuenta lo posterior al cierre.
+3. Cada meta suma en su unidad: horas, kilómetros, metros de desnivel o salidas. Una salida cuenta si llega a la distancia mínima (`min_km`).
+4. El ranking ordena por lo acumulado en la unidad de la meta; las salidas, por sus kilómetros (P). Se sigue sumando después de cumplir.
+5. Nada cuenta dos veces: ni la misma actividad, ni la misma salida traída por dos dispositivos (si se cruzan en el tiempo, vale la más larga), ni una sesión marcada a mano que una actividad sincronizada del mismo día y deporte ya cubre (una actividad cubre una sesión).
+6. Una sesión marcada a mano suma con los datos del plan (sin desnivel).
+
+**Ranking** (`ChallengeRanker`): más acumulado primero. Empate: quien llegó antes a la meta (P); luego, quien alcanzó antes ese valor; y si sigue igual, comparten puesto (1, 2, 2, 4). Con Free se ven los 10 primeros y mi puesto; con Premium, todo por páginas (`PremiumReason.fullRanking`). Quien oculta su nombre sale como «Deportista».
+
+**Estado** (`ChallengePeriod`): próximo, en curso, finalizado o cerrado antes de tiempo. **Ritmo** (`ChallengePace`): lo que falta entre los días que quedan. Es «muy exigente» con más de 100 km al día en bici, 20 corriendo, 2.000 m, 4 h o una salida al día (límites propuestos).
+
+**Permisos** (`ChallengePermissions`, sobre `ClubPermissions`):
+
+| Acción | Reto de ELSA | Reto de un club |
+|---|---|---|
+| Participar | cualquiera, si hay cupo y no terminó (también antes de empezar) | miembros |
+| Salir | mientras no termine | igual |
+| Crear, editar, cerrar | el equipo, en el back office | administradores del club, mientras no termine |
+| Cambiar meta e inicio | — | solo antes de empezar; después, la descripción y alargar el final |
+| Inscribir un club | quien administra ese club | — |
+
+**Contrato del backend** (`ChallengesRemoteDataSource`, JSON en snake_case; las rutas son una propuesta):
+
+| Para | Petición | Respuesta |
+|---|---|---|
+| Lista | `GET /challenges?view=&sports=&metrics=&sort=&cursor=` | `{items, next_cursor, sport_counts}` |
+| En curso en los que participo | `GET /me/challenges/active` | lista de retos |
+| De un club | `GET /clubs/{id}/challenges` · `POST {description, start, end, metric, goal}` | lista · reto |
+| Reto | `GET /challenges/{id}` | `{id, metric, goal, min_km, sport, description, start, end, club, image_url, participants, capacity, closed_at, indoor_counts, celebrated, group_goal, group_progress, participation: {joined_at, value, score, reached_at}}` |
+| Editar, cerrar | `PATCH /challenges/{id}` · `POST /challenges/{id}/close` | reto |
+| Entrar y salir | `PUT` / `DELETE /challenges/{id}/participation` | el reto con mi avance al día; 409 `full` o `closed` |
+| Ranking | `GET /challenges/{id}/ranking?cursor=` | `{items: [{position, score, person_id, person_name, person_photo_url, is_me}], next_cursor, me}` |
+| Clubes inscritos | `GET /challenges/{id}/clubs` · `PUT /challenges/{id}/clubs/{club}` | `[{position, club, score}]` |
+| Actividades | `PUT /me/challenge-activities/{id}` (idempotente) · `DELETE` | los retos que cambiaron |
+| Celebración vista | `PUT /challenges/{id}/celebrated` | — |
+
+Además de 409 responde 403 `forbidden` y 404 `not_found`. El cupo lo decide el servidor: la app solo se adelanta. Si el backend ya recibe las actividades de los proveedores, basta con que avise los retos que cambiaron.
 
 ## Errores
 
@@ -548,6 +613,7 @@ Cualquier petición sin permiso responde 403 (`forbidden`). El backend calcula `
 - Componentes del coach (`elsa_coach.dart`, `elsa_chat.dart`): `ElsaAgentRow` (COA-003), `ElsaChatOptionCard` + `ElsaChatOption` (COA-005, con `ElsaSelectableCard`), `ElsaProposalCard` + `ElsaProposalState` (COA-006), `ElsaQuotaCard` (COA-007) y `ElsaChatInput` (`Campo (SD 11.2)` con PaperPlaneTilt). Propuestos: «Detener» en `ElsaChatInput` (icono `ElsaIcons.stop`), `ElsaChatSuggestions` (respuestas rápidas con `ElsaChip`), `ElsaChatDataCard` + `ElsaDataRow` (resumen de sesión o métricas) y `ElsaRichText` (negrita `**…**`, viñetas «- » y saltos de línea, sin paquetes; lo usa `ElsaChatBubble`). `ElsaTypingIndicator` queda quieto con movimiento reducido.
 - Componentes del feed (`elsa_social.dart`): `ElsaActivityCard` + `ElsaAuthorHeader`, `ElsaActivityPanel` (mapa o frecuencia cardiaca, que en Penpot son un hueco con icono), `ElsaReactionBar`, `ElsaPersonPhoto`, `ElsaAthleteRow` y `ElsaFollowButton` (FEED-011). Propuestos: `ElsaPostPhoto`, `ElsaCommentTile` y `ElsaListFooter`. Ampliados: `ElsaButtonVariant.textBrand`, `icon` en `ElsaScreenState`, `minHeight` en `ElsaSelectableCard` y `trailing` en `ElsaPageScaffold`.
 - Componentes de clubes (`elsa_club.dart`): `ElsaClubLogo`, `ElsaClubHeader` (CLUB-023), `ElsaClubTile` (CLUB-021), `ElsaRequestsCard` + `ElsaRequestRow` (CLUB-027), `ElsaHighlightCard` (texto, foto y ruta, CLUB-023), `ElsaFactLine` (CLUB-024) y `ElsaCodePanel` (hueco del QR, CLUB-035). `ElsaDigitsMask` (`elsa_digits_mask.dart`) pone solo las separaciones de fecha y hora. Ampliados: `ElsaMediaListItem` (`detail`, `titleMaxLines`), `ElsaAvatarStack` (`total`), `ElsaProgressBar` (`muted`), `ElsaChatBubble.person`, `ElsaCtaCard` (`actionLabel` opcional) y `ElsaLoadMore` (antes privado del feed). Los miembros usan `ElsaAthleteRow` y el beneficio, `ElsaCtaCard`.
+- Componentes de retos (`elsa_challenge.dart`): `ElsaPaceLine` («Ritmo y señal», RET-013), `ElsaStatusBox` («Participando», RET-013) y `ElsaRankingRow` (RET-009, con la fila propia sobre `bg.selected`). Propuesto: `ElsaCelebration` (anillo, trofeo y destellos dibujados a mano, sin paquetes; con movimiento reducido sale quieto). Ampliado: `ElsaListRow` (`maxLines`, para las reglas).
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
 - Marca: el logo oficial está en `assets/logos/` (SVG y PNG en blanco, negro y verde); `ElsaLogo` usa el SVG verde teñido con `color.logo`. Los originales de Illustrator (`assets/vectores-ai/`) son fuente de diseño y **no** se empaquetan en la app.
@@ -578,7 +644,7 @@ Los `.g.dart` se versionan. Convención de modelos: `fieldRename: FieldRename.sn
 | Unitarias de dominio | validadores, redirección, zonas y unidades | `auth_validators_test.dart`, `auth_redirect_test.dart`, `profile_domain_test.dart` |
 | Unitarias de bloc | transiciones de estado con el repositorio real + fuentes simuladas | `auth_bloc_test.dart` |
 | Unitarias de datos | Cognito con `MockClient` de `http/testing.dart` y navegador simulado | `cognito_social_auth_data_source_test.dart` |
-| Widget | pantallas y flujos completos sobre `ElsaApp` | `login_page_test.dart`, `register_page_test.dart`, `onboarding_flow_test.dart`, `profile_flow_test.dart`, `coach_flow_test.dart`, `social_flow_test.dart`, `clubs_flow_test.dart` |
+| Widget | pantallas y flujos completos sobre `ElsaApp` | `login_page_test.dart`, `register_page_test.dart`, `onboarding_flow_test.dart`, `profile_flow_test.dart`, `coach_flow_test.dart`, `social_flow_test.dart`, `clubs_flow_test.dart`, `challenges_flow_test.dart` |
 
 Pautas:
 - `initTestDependencies()` (en `auth_test_helpers.dart`) registra fuentes simuladas sin latencia.
@@ -590,6 +656,7 @@ Pautas:
 - Integraciones: `IntegrationsWorld` (en `integrations_test_helpers.dart`) arma el repositorio real de integraciones y el de objetivos con fuentes sin latencia. `integrations_flow_test.dart` prueba en teléfono conectar Strava (y la sesión de hoy hecha en Entreno), desconectar con confirmación, permiso de salud negado, cuenta ligada a otro perfil, tema claro a 360 × 640 y compartir la ubicación. `live_tracking_test.dart` cubre validadores, casos de uso y `TrackingBloc`.
 - Feed social: `SocialWorld` (en `social_test_helpers.dart`) arma los repositorios reales de social, perfil y objetivos con fuentes sin latencia. El flujo (`social_flow_test.dart`) usa teléfono de 390 × 844 y de 320 × 568 con tema claro y letra al 130 %.
 - Clubes: `ClubsWorld` (en `clubs_test_helpers.dart`) arma el repositorio real con el simulador sin latencia; `flush()` deja llegar los cambios del stream antes de mirar el estado. El flujo (`clubs_flow_test.dart`) recorre unirse, solicitar, salir, roles, formularios, chat y beneficio en teléfono, también a 320 × 568 con tema claro y letra grande.
+- Retos: `ChallengesWorld` (en `challenges_test_helpers.dart`) une los repositorios reales de retos, clubes, objetivos e integraciones, con Garmin listo para traer una salida de 27,4 km de hoy. `challenges_domain_test.dart` prueba las reglas con hora fija; `challenges_flow_test.dart` recorre en teléfono unirse, sumar, celebrar, compartir, ranking, salir, filtros, crear y cerrar, también a 320 × 568 con tema claro y letra grande.
 - Coach: `coach_domain_test.dart` (validadores, simulador, repositorio, contexto, propuestas y modelos), `coach_bloc_test.dart` (respuesta completa, error a mitad y reenviar, sin conexión, rechazado, detener, cerrar, cupo, propuestas, receta, borrar historial) con el repositorio real y el simulador sin pausas (detener usa 20 ms entre trozos). `coach_flow_test.dart` prueba en teléfono abrir el coach, enviar, sugerencias, aceptar una propuesta y verla en Entreno, reenviar tras un error, cupo, receta, borrar historial, entrar desde `/sesion` y el tema claro. Sin `pumpAndSettle` mientras se ven los tres puntos o esqueletos.
 
 ## Cómo agregar un feature
@@ -643,4 +710,6 @@ flutter build apk --dart-define-from-file=.env.prod
 - **Cognito QA**: Google funciona con `elsa360://elsa360.com/grant`; **Apple** falta habilitarlo en el App Client.
 - **Pendiente**: abrir Términos y Privacidad (faltan URL y paquete), `/logout` de la Hosted UI, configuración de macOS (Keychain) y web (página de callback), backend para términos y perfil tras el acceso social.
 - **Simulado en clubes** (`FakeClubsRemoteDataSource`, 600 ms; las fechas son relativas a hoy). Míos: «Elsa Club» (miembro, con eventos, retos, 13 destacados, chat y beneficio desbloqueado), «Grupeta La Calera» (privado, único administrador, solicitudes de Carlos Mejía y Valentina Cárdenas) y «Club Ciclístico Sabana» (administra junto a Andrés Rojas). Ajenos: «Club Gran Fondo» (solicitud pendiente), «Triatlón Medellín» (rechazada), «Trail Andes» (privado), «UCI Gran Fondo World Series Colombia» (público), «Rodadores del Norte» (unirse siempre falla), «Ruta 40» (ya no existe) y 16 más al buscar. Buscar o escribir en el chat `fallar` da error; responder a Valentina falla y la solicitud vuelve; un nombre repetido se rechaza. Con Free cabe un club más; el siguiente pide Premium. Banderas `failLoads`, `failMore`, `failSaves`, `offline` y `emptyWorld`.
-- **Pendiente en clubes**: backend real (contrato arriba); escritorio (CLUB-017 a CLUB-019: panel del club, otorgar beneficio y asistencia por CSV); QR real (necesita un paquete, p. ej. `qr_flutter`) y escaneo en la tienda (CLUB-036, cámara); elegir logo, foto y ruta de un destacado (`ClubMediaSource`, hoy «Muy pronto»); compartir la invitación (hoy copia el enlace); chat en tiempo real (sección 16), retos (11) y eventos (12) completos; fijar o borrar un destacado ya publicado; editar o cancelar un evento o un reto; avisos. Falta que diseño valide lo propuesto: búsqueda, crear y editar club, miembros y roles, menú ⋯ del club, esqueletos, errores y vacíos, textos, y los límites de los campos. Contradicciones de Penpot por aclarar: «Club Gran Fondo» sale como privado y como público, y en RET-010 el título («Rodar 16.000 km») no coincide con la meta del grupo (5.000 km).
+- **Pendiente en clubes**: backend real (contrato arriba); escritorio (CLUB-017 a CLUB-019: panel del club, otorgar beneficio y asistencia por CSV); QR real (necesita un paquete, p. ej. `qr_flutter`) y escaneo en la tienda (CLUB-036, cámara); elegir logo, foto y ruta de un destacado (`ClubMediaSource`, hoy «Muy pronto»); compartir la invitación (hoy copia el enlace); chat en tiempo real (sección 16) y eventos (12) completos; fijar o borrar un destacado ya publicado; editar o cancelar un evento; avisos. Falta que diseño valide lo propuesto: búsqueda, crear y editar club, miembros y roles, menú ⋯ del club, esqueletos, errores y vacíos, textos, y los límites de los campos. Contradicciones de Penpot por aclarar: «Club Gran Fondo» sale como privado y como público, y en RET-010 el título («Rodar 16.000 km») no coincide con la meta del grupo (5.000 km).
+- **Simulado en retos** (`FakeChallengesRemoteDataSource`, 600 ms; fechas relativas a hoy; la lista completa está en el archivo). Para ver la celebración: unirse a «Rodar 20 km» y completar la sesión de hoy o sincronizar un dispositivo. «Rodar 100 km»: participo con 62 km y 41 en el ranking. «500 m de desnivel»: se llena justo al unirse. «Rodar 300 km»: unirse siempre falla. «Rodar 40 h»: lleno. «Rodar 400 km»: empieza en 5 días. «150.000 m de desnivel»: sin participantes. «Rodar 16.000 km»: meta muy exigente. Finalizados: «3 salidas de 60 km o más», «Correr 42 km» y «Rodar 250 km» (cerrado antes). De Elsa Club: tres. Banderas `failLoads`, `failMore`, `failSaves`, `failRecords`, `offline` y `emptyWorld`.
+- **Pendiente en retos**: backend real (contrato arriba); escritorio; insignias (sin diseño); imagen de cada reto; avisos. Falta que diseño valide lo propuesto: selector Clubes | Retos de Comunidad, celebración y compartir, lleno, cerrado y próximo, lista de clubes inscritos, hoja «Tipo de meta», editar y cerrar, confirmación al salir, esqueletos y errores, y los límites de «muy exigente».

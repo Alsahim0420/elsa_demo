@@ -5,7 +5,7 @@ enum ComposeStatus { loading, loadFailed, editing, sending, sent }
 final class ComposePostState {
   const ComposePostState({
     this.status = ComposeStatus.loading,
-    this.sessionId,
+    this.source = const PostSource(),
     this.draft = const PostDraft(),
     this.showErrors = false,
     this.failure,
@@ -13,7 +13,7 @@ final class ComposePostState {
   });
 
   final ComposeStatus status;
-  final String? sessionId;
+  final PostSource source;
   final PostDraft draft;
   final bool showErrors;
   final SocialFailure? failure;
@@ -22,9 +22,9 @@ final class ComposePostState {
   final int photoFailedId;
 
   SocialFieldError? get _title =>
-      draft.isActivity ? SocialValidators.title(draft.title) : null;
+      draft.hasTitle ? SocialValidators.title(draft.title) : null;
   SocialFieldError? get _text =>
-      SocialValidators.text(draft.text, optional: draft.isActivity);
+      SocialValidators.text(draft.text, optional: draft.hasTitle);
 
   SocialFieldError? get titleError => showErrors ? _title : null;
   SocialFieldError? get textError => showErrors ? _text : null;
@@ -32,14 +32,14 @@ final class ComposePostState {
 
   ComposePostState copyWith({
     ComposeStatus? status,
-    String? Function()? sessionId,
+    PostSource? source,
     PostDraft? draft,
     bool? showErrors,
     SocialFailure? Function()? failure,
     int? photoFailedId,
   }) => ComposePostState(
     status: status ?? this.status,
-    sessionId: sessionId != null ? sessionId() : this.sessionId,
+    source: source ?? this.source,
     draft: draft ?? this.draft,
     showErrors: showErrors ?? this.showErrors,
     failure: failure != null ? failure() : this.failure,

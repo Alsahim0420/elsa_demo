@@ -340,10 +340,11 @@ void main() {
     await back(tester);
 
     await tapText(tester, s.clubChallenges);
-    await tapText(tester, 'Subir 20.000 m');
+    await tapText(tester, '20.000 m de desnivel');
     await tapText(tester, s.clubParticipate);
     expect(find.text(s.clubChallengeMine), findsOneWidget);
     expect(find.text(s.clubParticipate), findsNothing);
+    await dismissToast(tester);
     await back(tester);
 
     await tapText(tester, s.clubChat);

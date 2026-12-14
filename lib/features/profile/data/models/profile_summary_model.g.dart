@@ -13,7 +13,6 @@ ProfileStatsModel _$ProfileStatsModelFromJson(Map<String, dynamic> json) =>
       elevationM: (json['elevation_m'] as num?)?.toInt() ?? 0,
       activities: (json['activities'] as num?)?.toInt() ?? 0,
       events: (json['events'] as num?)?.toInt() ?? 0,
-      challenges: (json['challenges'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$ProfileStatsModelToJson(ProfileStatsModel instance) =>
@@ -23,7 +22,6 @@ Map<String, dynamic> _$ProfileStatsModelToJson(ProfileStatsModel instance) =>
       'elevation_m': instance.elevationM,
       'activities': instance.activities,
       'events': instance.events,
-      'challenges': instance.challenges,
     };
 
 RecentActivityModel _$RecentActivityModelFromJson(Map<String, dynamic> json) =>

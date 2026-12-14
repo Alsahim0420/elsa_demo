@@ -1198,19 +1198,137 @@ abstract class AppStrings {
   String clubEventMoment(DateTime at);
   String clubDateRange(DateTime from, DateTime to);
   String clubAmount(int value, {required bool hours, required bool meters});
-  String clubChallengeName(
-    String amount, {
-    required bool climb,
-    required bool running,
-  });
+  String clubChallengeName(String amount, {required bool running});
   String clubGoal(String amount);
   String clubGoalDetail(String metric, String amount);
   String clubDaysLeft(int days, {required bool over});
-  String clubProgress(int value, String goal);
   String clubParticipationRow(int events, int benefits);
   String clubParticipation(int events, String club);
   String clubBenefitBody(int events, DateTime until);
   String clubGoalHint({required bool hours, required bool meters});
+
+  // ── Retos (Penpot · 11) ───────────────────────────────────────────────
+  String get composeAchievementTitle;
+  String get homeChallengesAll;
+  String get communitySections;
+  String get communityClubs;
+  String get communityChallenges;
+  String get challengeFilters;
+  String get challengeSport;
+  String get challengeSort;
+  String get challengeMine;
+  String get challengeAvailable;
+  String get challengeFinishedFilter;
+  String get challengeMetricFilter;
+  String get challengeApply;
+  String get challengeClearFilters;
+  String get challengeSortForYou;
+  String get challengeSortEnding;
+  String get challengeSortPopular;
+  String get challengeOutingsType;
+  String get challengeEmptyFilters;
+  String get challengeEmpty;
+  String get challengeEmptyBody;
+  String get challengeEmptyMine;
+  String get challengeEmptyMineBody;
+  String get challengeSeeAvailable;
+  String get challengeListError;
+  String get challengePickClub;
+  String get challengeEnrollPick;
+  String get challengeParticipants;
+  String get challengeLeft;
+  String get challengePaceTitle;
+  String get challengeReachable;
+  String get challengeDemanding;
+  String get challengeMyProgress;
+  String get challengeTabs;
+  String get challengeRanking;
+  String get challengeClubs;
+  String get challengeInfo;
+  String get challengeJoined;
+  String get challengeLeave;
+  String get challengeLeaveTitle;
+  String get challengeLeaveBody;
+  String get challengeLeaveConfirm;
+  String get challengeFinishedBadge;
+  String get challengeClosedBadge;
+  String get challengeFullBadge;
+  String get challengeFullNotice;
+  String get challengeMembersOnly;
+  String get challengeReadOnly;
+  String get challengeBeFirst;
+  String get challengeReached;
+  String get challengeReachedBadge;
+  String get challengeCelebrationImage;
+  String get challengeShare;
+  String get challengeSeeRanking;
+  String get challengeRules;
+  String get challengeWhatCounts;
+  String get challengeWhichActivities;
+  String get challengeTie;
+  String get challengeTieValue;
+  String get challengeSource;
+  String get challengeDatesRule;
+  String get challengeSync;
+  String get challengeSyncUpToDate;
+  String get challengeSyncFailed;
+  String get challengeAnonymous;
+  String get challengeRankingEmpty;
+  String get challengeRankingError;
+  String get challengeRankingLimited;
+  String get challengeRankingAll;
+  String get challengeMyPosition;
+  String get challengeClubsEmpty;
+  String get challengeClubsError;
+  String get challengeEnroll;
+  String get challengeEdit;
+  String get challengeClose;
+  String get challengeCloseTitle;
+  String get challengeCloseBody;
+  String get challengeCloseConfirm;
+  String get challengeEditLocked;
+  String get challengeStartLocked;
+  String get challengeEndShortened;
+  String get challengeSaved;
+  String get challengeSaveFailed;
+  String get challengeJoinedToast;
+  String get challengeLeftToast;
+  String get challengeClosedToast;
+  String get challengeOffline;
+  String get challengeFullToast;
+  String get challengeOverToast;
+  String get challengeForbidden;
+  String get challengeActionFailed;
+  String get premiumRankingTitle;
+  String get premiumRankingMessage;
+  String get tierFreeRankingBody;
+  String get tierPremiumRankingBody;
+  String challengeFilterCount(String label, int count);
+  String challengeSportOption(String sport, int count);
+  String challengeEmptySport(String sport);
+  String challengeOutings(int count);
+  String challengeOutingsName(int count, int minKm);
+  String challengeOutingsRule(int minKm);
+  String challengeElevationName(String amount);
+  String challengePeople(int count);
+  String challengePeopleOf(int count, int capacity);
+  String challengeEndsIn(int days);
+  String challengeStartsIn(int days);
+  String challengeZeroDays();
+  String challengeNeedEvery(int days);
+  String challengeNeedPerDay(String amount);
+  String challengeValue(double value);
+  String challengeProgressOf(double value, String goal);
+  String challengeFinishedOn(DateTime day);
+  String challengeClosedOn(DateTime day);
+  String challengeUpcoming(DateTime day);
+  String challengeActivities({required bool running, required bool indoor});
+  String challengePoints({required bool hours, required bool meters});
+  String challengeSynced(int count);
+  String challengeMe(String name);
+  String challengeCelebrationBody(String challenge, String total);
+  String challengeShareTitle(String challenge);
+  String challengeEnrolled(String club);
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -3523,7 +3641,7 @@ class AppStringsEs extends AppStrings {
   String get composeFailed =>
       'No pudimos publicar. Revisa tu conexión e inténtalo de nuevo.'; // propuesto
   @override
-  String get composeAlreadyShared => 'Ya compartiste esta actividad.'; // propuesto
+  String get composeAlreadyShared => 'Ya lo compartiste en tu feed.'; // propuesto
   @override
   String get composeEntry => 'Publicar en el feed'; // propuesto
   @override
@@ -3948,21 +4066,15 @@ class AppStringsEs extends AppStrings {
   String clubAmount(int value, {required bool hours, required bool meters}) =>
       '${_thousands(value)} ${hours ? 'h' : (meters ? 'm' : 'km')}';
   @override
-  String clubChallengeName(
-    String amount, {
-    required bool climb,
-    required bool running,
-  }) => '${climb ? 'Subir' : (running ? 'Correr' : 'Rodar')} $amount';
+  String clubChallengeName(String amount, {required bool running}) =>
+      '${running ? 'Correr' : 'Rodar'} $amount';
   @override
   String clubGoal(String amount) => 'Meta: $amount';
   @override
   String clubGoalDetail(String metric, String amount) => '$metric · $amount';
   @override
   String clubDaysLeft(int days, {required bool over}) =>
-      over ? '0 d' : 'Termina en $days d';
-  @override
-  String clubProgress(int value, String goal) =>
-      '${_thousands(value)} de $goal';
+      over ? '0 d' : 'Termina en $days\u00A0d';
   @override
   String clubParticipationRow(int events, int benefits) => [
     events == 1 ? '1 evento' : '$events eventos',
@@ -3984,6 +4096,284 @@ class AppStringsEs extends AppStrings {
   @override
   String clubGoalHint({required bool hours, required bool meters}) =>
       'Ej.: ${clubAmount(hours ? 200 : 5000, hours: hours, meters: meters)}';
+
+  // ── Retos (Penpot · 11) ───────────────────────────────────────────────
+  @override
+  String get composeAchievementTitle => 'Compartir logro'; // propuesto
+  @override
+  String get homeChallengesAll => 'Ver todos los retos'; // propuesto
+  @override
+  String get communitySections => 'Secciones de Comunidad'; // propuesto
+  @override
+  String get communityClubs => 'Clubes'; // propuesto
+  @override
+  String get communityChallenges => 'Retos'; // propuesto
+  @override
+  String get challengeFilters => 'Filtros de retos'; // propuesto
+  @override
+  String get challengeSport => 'Deporte';
+  @override
+  String get challengeSort => 'Ordenar';
+  @override
+  String get challengeMine => 'Mis retos';
+  @override
+  String get challengeAvailable => 'Disponibles';
+  @override
+  String get challengeFinishedFilter => 'Finalizados';
+  @override
+  String get challengeMetricFilter => 'Tipo de meta';
+  @override
+  String get challengeApply => 'Aplicar';
+  @override
+  String get challengeClearFilters => 'Limpiar filtros';
+  @override
+  String get challengeSortForYou => 'Para ti';
+  @override
+  String get challengeSortEnding => 'Termina pronto';
+  @override
+  String get challengeSortPopular => 'Más participantes';
+  @override
+  String get challengeOutingsType => 'Salidas'; // propuesto
+  @override
+  String get challengeEmptyFilters => 'Ningún reto coincide con estos filtros.';
+  @override
+  String get challengeEmpty => 'Aún no hay retos'; // propuesto
+  @override
+  String get challengeEmptyBody => 'Cuando haya uno nuevo, lo verás aquí.'; // propuesto
+  @override
+  String get challengeEmptyMine => 'Aún no participas en ningún reto'; // propuesto
+  @override
+  String get challengeEmptyMineBody =>
+      'Mira los disponibles y únete al que quieras.'; // propuesto
+  @override
+  String get challengeSeeAvailable => 'Ver disponibles'; // propuesto
+  @override
+  String get challengeListError => 'No se pudieron cargar los retos'; // propuesto
+  @override
+  String get challengePickClub => '¿Para qué club es el reto?'; // propuesto
+  @override
+  String get challengeEnrollPick => '¿Qué club quieres inscribir?'; // propuesto
+  @override
+  String get challengeParticipants => 'Participantes';
+  @override
+  String get challengeLeft => 'Días restantes';
+  @override
+  String get challengePaceTitle => 'Ritmo y señal';
+  @override
+  String get challengeReachable => 'alcanzable';
+  @override
+  String get challengeDemanding =>
+      'Es una meta muy exigente para los días que quedan';
+  @override
+  String get challengeMyProgress => 'Tu progreso';
+  @override
+  String get challengeTabs => 'Secciones del reto'; // propuesto
+  @override
+  String get challengeRanking => 'Ranking';
+  @override
+  String get challengeClubs => 'Clubes';
+  @override
+  String get challengeInfo => 'Info';
+  @override
+  String get challengeJoined => 'Participando';
+  @override
+  String get challengeLeave => 'Salir del Reto';
+  @override
+  String get challengeLeaveTitle => '¿Salir del reto?'; // propuesto
+  @override
+  String get challengeLeaveBody =>
+      'Perderás lo que llevas. Si vuelves a unirte, contará desde ese día.'; // propuesto
+  @override
+  String get challengeLeaveConfirm => 'Salir'; // propuesto
+  @override
+  String get challengeFinishedBadge => 'Finalizado';
+  @override
+  String get challengeClosedBadge => 'Cerrado'; // propuesto
+  @override
+  String get challengeFullBadge => 'Cupo lleno'; // propuesto
+  @override
+  String get challengeFullNotice => 'Este reto ya no tiene cupo.'; // propuesto
+  @override
+  String get challengeMembersOnly =>
+      'Únete al club para participar en este reto.'; // propuesto
+  @override
+  String get challengeReadOnly =>
+      'Solo lectura: no puedes unirte ni registrar avance.';
+  @override
+  String get challengeBeFirst =>
+      '¡Puedes ser el primero en este reto si comienzas hoy!';
+  @override
+  String get challengeReached => '¡Meta cumplida!'; // propuesto
+  @override
+  String get challengeReachedBadge => 'Meta cumplida'; // propuesto
+  @override
+  String get challengeCelebrationImage => 'Trofeo: cumpliste la meta'; // propuesto
+  @override
+  String get challengeShare => 'Compartir en el feed'; // propuesto
+  @override
+  String get challengeSeeRanking => 'Ver ranking'; // propuesto
+  @override
+  String get challengeRules => 'Reglas';
+  @override
+  String get challengeWhatCounts => 'Qué cuenta';
+  @override
+  String get challengeWhichActivities => 'Qué actividades valen';
+  @override
+  String get challengeTie => 'Desempate';
+  @override
+  String get challengeTieValue => 'Quien llegó primero a la meta';
+  @override
+  String get challengeSource =>
+      'Fuente de datos: Garmin, Strava, Wahoo y Polar';
+  @override
+  String get challengeDatesRule =>
+      'Regla de fechas: cuentan las actividades desde el día en que te unes';
+  @override
+  String get challengeSync => 'Sincronizar actividades';
+  @override
+  String get challengeSyncUpToDate => 'Tus actividades ya están al día'; // propuesto
+  @override
+  String get challengeSyncFailed =>
+      'No pudimos sincronizar. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get challengeAnonymous => 'Deportista';
+  @override
+  String get challengeRankingEmpty =>
+      'Aún no hay participantes. ¡Sé el primero!';
+  @override
+  String get challengeRankingError => 'No se pudo cargar el ranking'; // propuesto
+  @override
+  String get challengeRankingLimited =>
+      'Con el plan Free ves los 10 primeros y tu posición.'; // propuesto
+  @override
+  String get challengeRankingAll => 'Ver el ranking completo'; // propuesto
+  @override
+  String get challengeMyPosition => 'Tu posición'; // propuesto
+  @override
+  String get challengeClubsEmpty => 'Ningún club inscrito aún';
+  @override
+  String get challengeClubsError => 'No se pudieron cargar los clubes'; // propuesto
+  @override
+  String get challengeEnroll => 'Inscribir mi club';
+  @override
+  String get challengeEdit => 'Editar reto'; // propuesto
+  @override
+  String get challengeClose => 'Cerrar reto'; // propuesto
+  @override
+  String get challengeCloseTitle => '¿Cerrar el reto?'; // propuesto
+  @override
+  String get challengeCloseBody =>
+      'Termina hoy para todos y no se puede volver a abrir.'; // propuesto
+  @override
+  String get challengeCloseConfirm => 'Cerrar reto'; // propuesto
+  @override
+  String get challengeEditLocked =>
+      'El reto ya empezó: solo puedes cambiar la descripción y alargar el final.'; // propuesto
+  @override
+  String get challengeStartLocked => 'El reto ya empezó: no cambies el inicio.'; // propuesto
+  @override
+  String get challengeEndShortened =>
+      'El reto ya empezó: solo puedes alargar el final.'; // propuesto
+  @override
+  String get challengeSaved => 'Cambios guardados'; // propuesto
+  @override
+  String get challengeSaveFailed =>
+      'No pudimos guardar el reto. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get challengeJoinedToast => 'Ya participas en el reto'; // propuesto
+  @override
+  String get challengeLeftToast => 'Saliste del reto'; // propuesto
+  @override
+  String get challengeClosedToast => 'Reto cerrado'; // propuesto
+  @override
+  String get challengeOffline => 'Sin conexión. No se guardó el cambio.'; // propuesto
+  @override
+  String get challengeFullToast => 'El reto se llenó antes de que te unieras.'; // propuesto
+  @override
+  String get challengeOverToast => 'Este reto ya terminó.'; // propuesto
+  @override
+  String get challengeForbidden => 'Tu rol no permite hacer esto.'; // propuesto
+  @override
+  String get challengeActionFailed => 'No pudimos hacerlo. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get premiumRankingTitle => 'Mira el ranking completo'; // propuesto
+  @override
+  String get premiumRankingMessage =>
+      'Con el plan Free ves los 10 primeros y tu posición.'; // propuesto
+  @override
+  String get tierFreeRankingBody => 'Los 10 primeros'; // propuesto
+  @override
+  String get tierPremiumRankingBody => 'Ranking completo'; // propuesto
+  @override
+  String challengeFilterCount(String label, int count) =>
+      count == 0 ? label : '$label · $count';
+  @override
+  String challengeSportOption(String sport, int count) => '$sport ($count)';
+  @override
+  String challengeEmptySport(String sport) => 'Aún no hay retos de $sport';
+  @override
+  String challengeOutings(int count) =>
+      count == 1 ? '1 salida' : '$count salidas';
+  @override
+  String challengeOutingsName(int count, int minKm) =>
+      '${challengeOutings(count)} de $minKm km o más';
+  @override
+  String challengeOutingsRule(int minKm) => 'Salidas de $minKm km o más'; // propuesto
+  @override
+  String challengeElevationName(String amount) => '$amount de desnivel';
+  @override
+  String challengePeople(int count) =>
+      count == 1 ? '1 participante' : '${_thousands(count)} participantes';
+  @override
+  String challengePeopleOf(int count, int capacity) =>
+      '$count de ${_thousands(capacity)} cupos'; // propuesto
+  @override
+  String challengeEndsIn(int days) =>
+      days == 0 ? 'Termina hoy' : 'Termina en $days\u00A0d';
+  @override
+  String challengeStartsIn(int days) => 'Empieza en $days\u00A0d'; // propuesto
+  @override
+  String challengeZeroDays() => '0 días';
+  @override
+  String challengeNeedEvery(int days) =>
+      days == 1 ? 'Necesitas 1 cada día' : 'Necesitas 1 cada $days días';
+  @override
+  String challengeNeedPerDay(String amount) => 'Necesitas ~$amount por día';
+  @override
+  String challengeValue(double value) => _decimal((value * 10).round() / 10);
+  @override
+  String challengeProgressOf(double value, String goal) =>
+      '${challengeValue(value)} de $goal';
+  @override
+  String challengeFinishedOn(DateTime day) =>
+      'Reto finalizado el ${dayMonth(day)}';
+  @override
+  String challengeClosedOn(DateTime day) => 'Reto cerrado el ${dayMonth(day)}'; // propuesto
+  @override
+  String challengeUpcoming(DateTime day) =>
+      'Empieza el ${dayMonth(day)}. Si te unes ya, cuenta desde ese día.'; // propuesto
+  @override
+  String challengeActivities({required bool running, required bool indoor}) =>
+      running
+      ? 'Running en ruta${indoor ? ' y banda' : ''}'
+      : 'Ciclismo de ruta${indoor ? ' y rodillo' : ''}';
+  @override
+  String challengePoints({required bool hours, required bool meters}) =>
+      'Cómo se dan los puntos: 1 punto por '
+      '${hours ? 'hora' : (meters ? 'metro de desnivel' : 'kilómetro')}';
+  @override
+  String challengeSynced(int count) => count == 1
+      ? 'Llegó 1 actividad nueva'
+      : 'Llegaron $count actividades nuevas'; // propuesto
+  @override
+  String challengeMe(String name) => '$name (tú)';
+  @override
+  String challengeCelebrationBody(String challenge, String total) =>
+      'Completaste «$challenge». Llevas $total.'; // propuesto
+  @override
+  String challengeShareTitle(String challenge) => 'Cumplí el reto «$challenge»'; // propuesto
+  @override
+  String challengeEnrolled(String club) => '$club ya está en el reto'; // propuesto
 
   /// «dom 13 dic».
   static String _clubDay(DateTime d) =>

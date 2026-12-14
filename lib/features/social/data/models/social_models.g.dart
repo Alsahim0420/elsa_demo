@@ -139,6 +139,7 @@ CreatePostRequestModel _$CreatePostRequestModelFromJson(
   text: json['text'] as String,
   visibility: $enumDecode(_$ActivityVisibilityEnumMap, json['visibility']),
   sessionId: json['session_id'] as String?,
+  achievementId: json['achievement_id'] as String?,
   sport: $enumDecodeNullable(_$PostSportEnumMap, json['sport']),
   figures: json['figures'] == null
       ? const ActivityFiguresModel()
@@ -152,6 +153,7 @@ Map<String, dynamic> _$CreatePostRequestModelToJson(
   'text': instance.text,
   'visibility': _$ActivityVisibilityEnumMap[instance.visibility]!,
   'session_id': instance.sessionId,
+  'achievement_id': instance.achievementId,
   'sport': _$PostSportEnumMap[instance.sport],
   'figures': instance.figures.toJson(),
 };

@@ -9,6 +9,9 @@ import '../entities/synced_activity.dart';
 abstract interface class IntegrationsRepository {
   Stream<List<IntegrationConnection>> get connectionChanges;
 
+  /// Cada actividad nueva que trae una sincronización.
+  Stream<SyncedActivity> get newActivities;
+
   /// Las que se ofrecen en esta plataforma (Apple Health solo en iOS).
   Future<Result<List<IntegrationConnection>>> getConnections();
 

@@ -53,6 +53,8 @@ SyncedActivityModel _$SyncedActivityModelFromJson(Map<String, dynamic> json) =>
       startedAt: DateTime.parse(json['started_at'] as String),
       minutes: (json['minutes'] as num).toInt(),
       distanceKm: (json['distance_km'] as num?)?.toDouble(),
+      elevationM: (json['elevation_m'] as num?)?.toInt(),
+      indoor: json['indoor'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$SyncedActivityModelToJson(
@@ -64,6 +66,8 @@ Map<String, dynamic> _$SyncedActivityModelToJson(
   'started_at': instance.startedAt.toIso8601String(),
   'minutes': instance.minutes,
   'distance_km': instance.distanceKm,
+  'elevation_m': instance.elevationM,
+  'indoor': instance.indoor,
 };
 
 const _$GoalSportEnumMap = {

@@ -70,7 +70,7 @@ class FakeSocialRemoteDataSource implements SocialRemoteDataSource {
   final Map<String, List<PostCommentModel>> _comments = {};
   final Set<String> _hidden = {};
   final Set<String> _blocked = {};
-  final Set<String> _sharedSessions = {};
+  final Set<String> _shared = {};
   final Set<String> _mineSeeded = {};
   final List<(String, ReportReason)> reports = [];
   int _ids = 0;
@@ -476,13 +476,19 @@ class FakeSocialRemoteDataSource implements SocialRemoteDataSource {
   ) async {
     await _wait(fail: failSaves);
     final session = request.sessionId;
-    if (session != null && !_sharedSessions.add('${me.id}/$session')) {
+    final achievement = request.achievementId;
+    final shared = session ?? achievement;
+    if (shared != null && !_shared.add('${me.id}/$shared')) {
       throw const SocialException(SocialException.alreadyShared);
     }
     final post = SocialPostModel(
       id: 'new-${_ids++}',
       author: me,
-      kind: session == null ? PostKind.text : PostKind.activity,
+      kind: session != null
+          ? PostKind.activity
+          : achievement != null
+          ? PostKind.achievement
+          : PostKind.text,
       createdAt: _now(),
       title: request.title,
       text: request.text,

@@ -1,3 +1,6 @@
+import '../../features/challenges/domain/entities/challenge.dart';
+import '../../features/challenges/presentation/bloc/challenge_detail/challenge_detail_bloc.dart'
+    show ChallengeTab;
 import '../../features/clubs/presentation/bloc/club_content_form/club_content_form_bloc.dart'
     show ClubContentKind;
 import '../../features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart'
@@ -5,6 +8,7 @@ import '../../features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart
 import '../../features/coach/domain/entities/coach_agent.dart';
 import '../../features/integrations/domain/entities/integration_provider.dart';
 import '../../features/profile/domain/entities/profile.dart';
+import '../../features/social/domain/entities/social_post.dart';
 
 /// Nombres de ruta de la app.
 abstract final class AppRoutes {
@@ -65,8 +69,11 @@ abstract final class AppRoutes {
   static const clubBenefit = '/club/beneficio';
   static const clubBenefitCode = '/club/beneficio/codigo';
   static const clubEvent = '/club/evento';
-  static const clubChallenge = '/club/reto';
   static const clubContentForm = '/club/publicar';
+
+  /// Retos (Penpot · 11).
+  static const challenge = '/reto';
+  static const challengeForm = '/reto/datos';
 
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
@@ -106,8 +113,9 @@ abstract final class AppRoutes {
     clubBenefit,
     clubBenefitCode,
     clubEvent,
-    clubChallenge,
     clubContentForm,
+    challenge,
+    challengeForm,
   };
 
   /// Accesibles con cualquier estado (herramientas internas).
@@ -142,15 +150,21 @@ enum HomeTab { home, training, coach, community, profile }
 /// Secciones de Entreno (chips bajo el título).
 enum TrainingSection { today, week, history, nutrition, wellness }
 
+/// Secciones de la pestaña Comunidad (propuesto: Penpot dibuja las dos sin
+/// decir cómo se pasa de una a otra).
+enum CommunitySection { clubs, challenges }
+
 /// Argumentos de [AppRoutes.home]: la pestaña que se abre (y la sección de
-/// Entreno).
+/// Entreno o de Comunidad).
 class HomeArgs {
   const HomeArgs({
     this.tab = HomeTab.home,
     this.trainingSection = TrainingSection.today,
+    this.communitySection = CommunitySection.clubs,
   });
   final HomeTab tab;
   final TrainingSection trainingSection;
+  final CommunitySection communitySection;
 }
 
 /// Argumentos de [AppRoutes.coachChat].
@@ -219,11 +233,15 @@ class AthleteArgs {
   final String athleteId;
 }
 
-/// Argumentos de [AppRoutes.composePost]: la sesión hecha que se comparte,
-/// o `null` para publicar un texto.
+/// Argumentos de [AppRoutes.composePost]: la sesión hecha o el logro que se
+/// comparte; sin nada, se publica un texto.
 class ComposePostArgs {
-  const ComposePostArgs({this.sessionId});
+  const ComposePostArgs({this.sessionId, this.achievement});
   final String? sessionId;
+  final PostAchievement? achievement;
+
+  PostSource get source =>
+      PostSource(sessionId: sessionId, achievement: achievement);
 }
 
 /// Argumentos de [AppRoutes.postVisibility]. Devuelve la opción guardada.
@@ -259,10 +277,20 @@ class ClubEventArgs {
   final String eventId;
 }
 
-/// Argumentos de [AppRoutes.clubChallenge].
-class ClubChallengeArgs {
-  const ClubChallengeArgs(this.challengeId);
+/// Argumentos de [AppRoutes.challenge].
+class ChallengeArgs {
+  const ChallengeArgs(this.challengeId, {this.tab});
   final String challengeId;
+
+  /// Pestaña que se abre; por defecto, Info.
+  final ChallengeTab? tab;
+}
+
+/// Argumentos de [AppRoutes.challengeForm]: el club y, para editar, el reto.
+class ChallengeFormArgs {
+  const ChallengeFormArgs(this.clubId, {this.editing});
+  final String clubId;
+  final Challenge? editing;
 }
 
 /// Argumentos de [AppRoutes.clubContentForm]: crear evento, reto o

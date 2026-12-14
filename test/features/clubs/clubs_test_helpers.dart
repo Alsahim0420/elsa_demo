@@ -1,5 +1,11 @@
 import 'package:app_elsa_360/core/domain/person_ref.dart';
 import 'package:app_elsa_360/core/error/result.dart';
+import 'package:app_elsa_360/features/challenges/data/datasources/challenges_local_data_source.dart';
+import 'package:app_elsa_360/features/challenges/data/datasources/fake_challenges_remote_data_source.dart';
+import 'package:app_elsa_360/features/challenges/data/repositories/challenges_repository_impl.dart';
+import 'package:app_elsa_360/features/challenges/domain/usecases/get_active_challenges.dart';
+import 'package:app_elsa_360/features/challenges/domain/usecases/get_club_challenges.dart';
+import 'package:app_elsa_360/features/challenges/domain/usecases/watch_challenges.dart';
 import 'package:app_elsa_360/features/clubs/data/datasources/club_media_source.dart';
 import 'package:app_elsa_360/features/clubs/data/datasources/fake_clubs_remote_data_source.dart';
 import 'package:app_elsa_360/features/clubs/data/repositories/clubs_repository_impl.dart';
@@ -9,12 +15,9 @@ import 'package:app_elsa_360/features/clubs/domain/usecases/answer_join_request.
 import 'package:app_elsa_360/features/clubs/domain/usecases/cancel_join_request.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/change_member_role.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/create_club.dart';
-import 'package:app_elsa_360/features/clubs/domain/usecases/create_club_challenge.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/create_club_event.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/delete_club.dart';
-import 'package:app_elsa_360/features/clubs/domain/usecases/get_active_club_challenge.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/get_club.dart';
-import 'package:app_elsa_360/features/clubs/domain/usecases/get_club_challenges.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/get_club_events.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/get_club_highlights.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/get_club_members.dart';
@@ -24,7 +27,6 @@ import 'package:app_elsa_360/features/clubs/domain/usecases/get_my_clubs.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/get_suggested_clubs.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/invite_to_club.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/join_club.dart';
-import 'package:app_elsa_360/features/clubs/domain/usecases/join_club_challenge.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/leave_club.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/pick_club_logo.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/pick_club_media.dart';
@@ -62,8 +64,11 @@ extension Value<T> on Result<T> {
 
 /// Repositorios reales con fuentes simuladas sin latencia.
 class ClubsWorld {
-  ClubsWorld({bool emptyWorld = false})
-    : remote = FakeClubsRemoteDataSource(
+  ClubsWorld({this.emptyWorld = false, FakeGoalsRemoteDataSource? goalsRemote})
+    : goalsRemote =
+          goalsRemote ??
+          FakeGoalsRemoteDataSource(latency: Duration.zero, now: () => testNow),
+      remote = FakeClubsRemoteDataSource(
         latency: Duration.zero,
         emptyWorld: emptyWorld,
         now: () => testNow,
@@ -72,6 +77,8 @@ class ClubsWorld {
     addTearDown(sub.cancel);
   }
 
+  final bool emptyWorld;
+  final FakeGoalsRemoteDataSource goalsRemote;
   final FakeClubsRemoteDataSource remote;
   final List<ClubChange> changes = [];
   PersonRef? viewer = const PersonRef(id: 'u-laura', name: 'Laura Gómez');
@@ -81,11 +88,28 @@ class ClubsWorld {
     media: const UnavailableClubMediaSource(),
     viewer: () => viewer,
   );
+
+  /// Los retos comparten los clubes de la persona, como en la app.
+  late final challengesRemote = FakeChallengesRemoteDataSource(
+    latency: Duration.zero,
+    emptyWorld: emptyWorld,
+    myClubs: () => remote.memberIds,
+    now: () => testNow,
+  );
+  final challengesLocal = InMemoryChallengesLocalDataSource();
+  late final challenges = newChallenges();
+
+  /// Otro repositorio con lo mismo guardado: como reabrir la app.
+  ChallengesRepositoryImpl newChallenges() => ChallengesRepositoryImpl(
+    remote: challengesRemote,
+    local: challengesLocal,
+    viewer: () => viewer,
+    now: () => testNow,
+  );
+  late final watchChallenges = WatchChallenges(challenges);
+
   late final goals = GoalsRepositoryImpl(
-    remote: FakeGoalsRemoteDataSource(
-      latency: Duration.zero,
-      now: () => testNow,
-    ),
+    remote: goalsRemote,
     gpxFiles: FakeGpxFileSource(),
     athlete: StubAthlete(),
   );
@@ -110,8 +134,10 @@ class ClubsWorld {
     MyClubsBloc(
       getMine: GetMyClubs(repository),
       getSuggested: GetSuggestedClubs(repository),
-      getChallenge: GetActiveClubChallenge(repository),
+      getChallenges: GetActiveChallenges(challenges),
       watchClubs: watch,
+      watchChallenges: watchChallenges,
+      now: () => testNow,
     ),
   );
   ClubSearchBloc search() => _closing(
@@ -125,10 +151,11 @@ class ClubsWorld {
     ClubDetailBloc(
       getClub: GetClub(repository),
       getEvents: GetClubEvents(repository),
-      getChallenges: GetClubChallenges(repository),
+      getChallenges: GetClubChallenges(challenges),
       getHighlights: GetClubHighlights(repository),
       getRequests: GetJoinRequests(repository),
       watchClubs: watch,
+      watchChallenges: watchChallenges,
     ),
   );
   ClubMembersBloc members() => _closing(
@@ -150,7 +177,6 @@ class ClubsWorld {
       answerRequest: AnswerJoinRequest(repository),
       invite: InviteToClub(repository),
       setAttendance: SetAttendance(repository),
-      joinChallenge: JoinClubChallenge(repository),
       startPremium: StartPremium(goals),
     ),
   );
@@ -166,7 +192,6 @@ class ClubsWorld {
     ClubContentFormBloc(
       getClub: GetClub(repository),
       createEvent: CreateClubEvent(repository),
-      createChallenge: CreateClubChallenge(repository),
       publish: PublishClubHighlight(repository),
       pickMedia: PickClubMedia(repository),
       now: () => testNow,

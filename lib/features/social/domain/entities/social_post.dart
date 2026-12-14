@@ -108,10 +108,39 @@ class SocialPost {
   );
 }
 
-/// Lo que se va a publicar: una sesión hecha ([sessionId]) o un texto.
+/// Logro que se publica (p. ej. un reto cumplido). Lo arma quien lo
+/// comparte; aquí no se sabe de retos.
+class PostAchievement {
+  const PostAchievement({
+    required this.id,
+    required this.title,
+    this.sport,
+    this.figures = const ActivityFigures(),
+  });
+
+  /// Se comparte una sola vez por id.
+  final String id;
+  final String title;
+  final PostSport? sport;
+  final ActivityFigures figures;
+}
+
+/// De dónde sale lo que se va a publicar; sin nada, es un texto.
+class PostSource {
+  const PostSource({this.sessionId, this.achievement});
+
+  final String? sessionId;
+  final PostAchievement? achievement;
+
+  bool get isText => sessionId == null && achievement == null;
+}
+
+/// Lo que se va a publicar: una sesión hecha ([sessionId]), un logro
+/// ([achievementId]) o un texto.
 class PostDraft {
   const PostDraft({
     this.sessionId,
+    this.achievementId,
     this.sport,
     this.figures = const ActivityFigures(),
     this.title = '',
@@ -120,13 +149,15 @@ class PostDraft {
   });
 
   final String? sessionId;
+  final String? achievementId;
   final PostSport? sport;
   final ActivityFigures figures;
   final String title;
   final String text;
   final ActivityVisibility visibility;
 
-  bool get isActivity => sessionId != null;
+  /// Una actividad o un logro llevan nombre; un texto, no.
+  bool get hasTitle => sessionId != null || achievementId != null;
 
   PostDraft copyWith({
     String? title,
@@ -134,6 +165,7 @@ class PostDraft {
     ActivityVisibility? visibility,
   }) => PostDraft(
     sessionId: sessionId,
+    achievementId: achievementId,
     sport: sport,
     figures: figures,
     title: title ?? this.title,

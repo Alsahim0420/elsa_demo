@@ -1,8 +1,8 @@
 part of 'club_content_form_bloc.dart';
 
-enum ClubContentKind { event, challenge, highlight }
+enum ClubContentKind { event, highlight }
 
-enum ClubContentField { name, when, place, description, goal, media }
+enum ClubContentField { name, when, place, description, media }
 
 enum ClubContentFormStatus { editing, saving, saved }
 
@@ -13,8 +13,6 @@ final class ClubContentFields {
     this.when = '',
     this.place = '',
     this.description = '',
-    this.goal = '',
-    this.metric = ClubChallengeMetric.time,
     this.highlight = ClubHighlightKind.text,
     this.pinned = false,
     this.mediaUrl,
@@ -24,22 +22,18 @@ final class ClubContentFields {
   final String when;
   final String place;
   final String description;
-  final String goal;
-  final ClubChallengeMetric metric;
   final ClubHighlightKind highlight;
   final bool pinned;
   final String? mediaUrl;
 
   bool get isBlank =>
-      '$name$when$place$description$goal'.trim().isEmpty && mediaUrl == null;
+      '$name$when$place$description'.trim().isEmpty && mediaUrl == null;
 
   ClubContentFields copyWith({
     String? name,
     String? when,
     String? place,
     String? description,
-    String? goal,
-    ClubChallengeMetric? metric,
     ClubHighlightKind? highlight,
     bool? pinned,
     String? mediaUrl,
@@ -48,8 +42,6 @@ final class ClubContentFields {
     when: when ?? this.when,
     place: place ?? this.place,
     description: description ?? this.description,
-    goal: goal ?? this.goal,
-    metric: metric ?? this.metric,
     highlight: highlight ?? this.highlight,
     pinned: pinned ?? this.pinned,
     // Una foto no sirve como ruta: al cambiar de tipo se elige de nuevo.

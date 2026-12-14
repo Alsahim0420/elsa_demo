@@ -408,7 +408,11 @@ class _Stats extends StatelessWidget {
                 ? null
                 : () => Navigator.of(context).pushNamed(AppRoutes.integrations),
           ),
-          _ => _StatsGrid(stats: summary!.stats, miles: state.miles),
+          _ => _StatsGrid(
+            stats: summary!.stats,
+            challenges: state.challengeCount(bloc.now()),
+            miles: state.miles,
+          ),
         },
       ],
     );
@@ -416,9 +420,16 @@ class _Stats extends StatelessWidget {
 }
 
 class _StatsGrid extends StatelessWidget {
-  const _StatsGrid({required this.stats, required this.miles});
+  const _StatsGrid({
+    required this.stats,
+    required this.challenges,
+    required this.miles,
+  });
 
   final ProfileStats stats;
+
+  /// `null` si no se pudieron cargar.
+  final int? challenges;
   final bool miles;
 
   @override
@@ -447,7 +458,7 @@ class _StatsGrid extends StatelessWidget {
       ),
       ElsaMetric(
         label: s.profileStatChallenges,
-        value: s.profileCount(stats.challenges),
+        value: challenges == null ? '—' : s.profileCount(challenges!),
       ),
     ];
     // Tres columnas (dos filas), como en Penpot.

@@ -9,15 +9,16 @@ import '../entities/social_failure.dart';
 import '../entities/social_post.dart';
 
 /// Borrador para publicar. Con el id de una sesión toma sus datos del
-/// dominio de objetivos (tiene que estar hecha); sin id, es un texto. La
-/// visibilidad inicial es la de Privacidad del perfil.
-class PreparePost extends UseCase<PostDraft, String?> {
+/// dominio de objetivos (tiene que estar hecha); con un logro, los que trae;
+/// sin nada, es un texto. La visibilidad inicial es la de Privacidad del
+/// perfil.
+class PreparePost extends UseCase<PostDraft, PostSource> {
   const PreparePost(this._getSession, this._getProfile);
   final GetSession _getSession;
   final GetProfile _getProfile;
 
   @override
-  Future<Result<PostDraft>> call(String? sessionId) async {
+  Future<Result<PostDraft>> call(PostSource params) async {
     final ActivityVisibility visibility;
     switch (await _getProfile(const NoParams())) {
       case Err(:final failure):
@@ -25,6 +26,18 @@ class PreparePost extends UseCase<PostDraft, String?> {
       case Ok(:final value):
         visibility = value.privacy.activities;
     }
+    if (params.achievement case final a?) {
+      return Ok(
+        PostDraft(
+          achievementId: a.id,
+          sport: a.sport,
+          figures: a.figures,
+          title: a.title,
+          visibility: visibility,
+        ),
+      );
+    }
+    final sessionId = params.sessionId;
     if (sessionId == null) return Ok(PostDraft(visibility: visibility));
 
     switch (await _getSession(sessionId)) {

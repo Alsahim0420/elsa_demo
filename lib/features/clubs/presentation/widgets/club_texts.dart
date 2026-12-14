@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_strings.dart';
 import '../../domain/entities/club.dart';
-import '../../domain/entities/club_content.dart';
 import '../../domain/validators/club_validators.dart';
 
 ImageProvider? clubImage(String? url) => url == null ? null : NetworkImage(url);
@@ -33,31 +32,6 @@ String clubHeaderDetail(AppStrings s, Club c) => c.isPrivate && !c.isMember
         s.clubMembers(c.memberCount),
         if (c.isMember) clubRoleLabel(s, c.role),
       ].join(' · ');
-
-String metricLabel(AppStrings s, ClubChallengeMetric m) => switch (m) {
-  ClubChallengeMetric.time => s.clubTime,
-  ClubChallengeMetric.distance => s.clubDistance,
-  ClubChallengeMetric.elevation => s.clubElevation,
-};
-
-Map<ClubChallengeMetric, String> metricOptions(AppStrings s) => {
-  for (final m in ClubChallengeMetric.values) m: metricLabel(s, m),
-};
-
-/// «5.000 km».
-String challengeAmount(AppStrings s, ClubChallenge c, int value) =>
-    s.clubAmount(
-      value,
-      hours: c.metric == ClubChallengeMetric.time,
-      meters: c.metric == ClubChallengeMetric.elevation,
-    );
-
-/// «Rodar 16.000 km».
-String challengeName(AppStrings s, ClubChallenge c) => s.clubChallengeName(
-  challengeAmount(s, c, c.goal),
-  climb: c.metric == ClubChallengeMetric.elevation,
-  running: c.running,
-);
 
 String? clubFieldError(
   AppStrings s,

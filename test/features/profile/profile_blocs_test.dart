@@ -48,6 +48,11 @@ import 'package:app_elsa_360/features/social/data/datasources/post_photo_source.
 import 'package:app_elsa_360/features/social/data/repositories/social_repository_impl.dart';
 import 'package:app_elsa_360/features/social/domain/usecases/get_my_social_counts.dart';
 import 'package:app_elsa_360/features/social/domain/usecases/watch_social.dart';
+import 'package:app_elsa_360/features/challenges/data/datasources/challenges_local_data_source.dart';
+import 'package:app_elsa_360/features/challenges/data/datasources/fake_challenges_remote_data_source.dart';
+import 'package:app_elsa_360/features/challenges/data/repositories/challenges_repository_impl.dart';
+import 'package:app_elsa_360/features/challenges/domain/usecases/get_my_challenges.dart';
+import 'package:app_elsa_360/features/challenges/domain/usecases/watch_challenges.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../auth/auth_test_helpers.dart';
@@ -85,6 +90,18 @@ class ProfileWorld {
     viewer: () => PersonRef(id: current.userId, name: 'Laura Gómez'),
   );
 
+  late final challengesRemote = FakeChallengesRemoteDataSource(
+    latency: Duration.zero,
+    pageSize: 3,
+    now: () => testNow,
+  );
+  late final challenges = ChallengesRepositoryImpl(
+    remote: challengesRemote,
+    local: InMemoryChallengesLocalDataSource(),
+    viewer: () => PersonRef(id: current.userId, name: 'Laura Gómez'),
+    now: () => testNow,
+  );
+
   Future<Profile> signIn([String userId = 'u-laura']) async =>
       (await repository.load(userId, name: 'Laura Gómez') as Ok<Profile>).value;
 
@@ -98,6 +115,8 @@ class ProfileWorld {
     watchConnections: WatchConnections(integrations),
     getCounts: GetMySocialCounts(social),
     watchSocial: WatchSocial(social),
+    getChallenges: GetMyChallenges(challenges),
+    watchChallenges: WatchChallenges(challenges),
     now: () => testNow,
   );
 
@@ -185,6 +204,47 @@ void main() {
         ..add(const ProfileSportChanged(StatsSport.cycling));
       final s = await total;
       expect(s.summary!.stats.distanceKm, isNot(days30));
+    });
+
+    test('«Retos» sale de mis retos y cambia al unirme y salir', () async {
+      await world.signIn();
+      final bloc = world.profileBloc();
+      addTearDown(bloc.close);
+      final ready = until(bloc.stream, (s) => s.challenges != null);
+      bloc.add(const ProfileStarted());
+      final s = await ready;
+      // En curso 4, y terminados o cerrados hace 4, 10 y 12 días.
+      int? count(StatsPeriod p, [StatsSport sport = StatsSport.all]) =>
+          s.copyWith(period: p, sport: sport).challengeCount(testNow);
+      expect(count(StatsPeriod.days7), 5);
+      expect(count(StatsPeriod.days30), 7);
+      expect(count(StatsPeriod.total), 7);
+      expect(count(StatsPeriod.total, StatsSport.running), 0);
+
+      const id = FakeChallengesRemoteDataSource.quickId;
+      await world.challenges.getChallenge(id);
+      var wait = until(bloc.stream, (s) => s.challengeCount(testNow) == 8);
+      await world.challenges.join(id);
+      await wait;
+      wait = until(bloc.stream, (s) => s.challengeCount(testNow) == 7);
+      await world.challenges.leave(id);
+      await wait;
+    });
+
+    test('si los retos fallan, lo demás del perfil se ve igual', () async {
+      await world.signIn();
+      world.challengesRemote.failLoads = true;
+      final bloc = world.profileBloc();
+      addTearDown(bloc.close);
+      final ready = until(
+        bloc.stream,
+        (s) => s.summaryStatus == ProfileStatus.ready,
+      );
+      bloc.add(const ProfileStarted());
+      await ready;
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.challengeCount(testNow), isNull);
+      expect(bloc.state.status, ProfileStatus.ready);
     });
 
     test('sin actividades y error con «Reintentar»', () async {

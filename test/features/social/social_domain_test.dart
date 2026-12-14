@@ -158,13 +158,16 @@ void main() {
       final done = week.firstWhere((x) => x.status == SessionStatus.done);
       final planned = week.firstWhere((x) => x.status == SessionStatus.planned);
 
-      final draft = (await w.prepare(done.id)).ok;
-      expect(draft.isActivity, isTrue);
+      final draft = (await w.prepare(PostSource(sessionId: done.id))).ok;
+      expect(draft.hasTitle, isTrue);
       expect(draft.figures.minutes, done.minutes);
       expect(draft.figures.tss, done.tss);
       expect(draft.visibility, w.profiles.current!.privacy.activities);
 
-      expect(await w.prepare(planned.id), _fails(SocialFailureType.invalid));
+      expect(
+        await w.prepare(PostSource(sessionId: planned.id)),
+        _fails(SocialFailureType.invalid),
+      );
 
       final titled = draft.copyWith(title: '  Rodada  ');
       expect((await w.create(titled)).ok.title, 'Rodada');

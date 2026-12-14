@@ -54,15 +54,6 @@ abstract interface class ClubsRemoteDataSource {
     ClubPersonModel me,
   );
 
-  Future<List<ClubChallengeModel>> fetchChallenges(String clubId);
-  Future<ClubChallengeModel> fetchChallenge(String challengeId);
-  Future<ClubChallengeModel> createChallenge(
-    String clubId,
-    ClubChallengeRequestModel request,
-  );
-  Future<void> joinChallenge(String challengeId);
-  Future<ClubChallengeModel?> fetchActiveChallenge();
-
   Future<ClubHighlightPageModel> fetchHighlights(
     String clubId, {
     String? cursor,

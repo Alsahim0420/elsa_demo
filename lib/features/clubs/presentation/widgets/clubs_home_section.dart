@@ -5,18 +5,24 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../domain/entities/club_content.dart';
+import '../../../challenges/domain/entities/challenge.dart';
+import '../../../challenges/presentation/widgets/challenge_texts.dart';
 import '../bloc/my_clubs/my_clubs_bloc.dart';
 import 'club_actions.dart';
 import 'club_rows.dart';
-import 'club_texts.dart';
+import 'club_texts.dart' show clubImage;
 
 /// «Tus clubes» y «Retos» de Inicio (CLUB-021), o la invitación a ver los
 /// sugeridos. Si no se pudieron cargar no se ve: Comunidad deja reintentar.
 class ClubsHomeSection extends StatelessWidget {
-  const ClubsHomeSection({super.key, required this.onOpenCommunity});
+  const ClubsHomeSection({
+    super.key,
+    required this.onOpenCommunity,
+    required this.onOpenChallenges,
+  });
 
   final VoidCallback onOpenCommunity;
+  final VoidCallback onOpenChallenges;
 
   @override
   Widget build(BuildContext context) {
@@ -79,12 +85,20 @@ class ClubsHomeSection extends StatelessWidget {
           ),
         ],
         clubGap,
+        title(s.homeChallengesTitle),
+        clubGap,
         if (challenge != null) ...[
-          title(s.homeChallengesTitle),
-          clubGap,
           _ActiveChallenge(challenge: challenge),
           clubGap,
         ],
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ElsaLinkArrow(
+            label: s.homeChallengesAll,
+            onPressed: onOpenChallenges,
+          ),
+        ),
+        clubGap,
       ],
     );
   }
@@ -93,7 +107,7 @@ class ClubsHomeSection extends StatelessWidget {
 class _ActiveChallenge extends StatelessWidget {
   const _ActiveChallenge({required this.challenge});
 
-  final ClubChallenge challenge;
+  final Challenge challenge;
 
   @override
   Widget build(BuildContext context) {
@@ -104,21 +118,18 @@ class _ActiveChallenge extends StatelessWidget {
         horizontal: ElsaSpace.space4,
         vertical: ElsaSpace.space3,
       ),
-      onTap: () => Navigator.of(
-        context,
-      ).pushNamed(AppRoutes.clubChallenge, arguments: ClubChallengeArgs(c.id)),
+      onTap: () =>
+          Navigator.of(context)
+              .pushNamed(AppRoutes.challenge, arguments: ChallengeArgs(c.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(challengeName(s, c), style: context.elsaText.titleMd),
           const SizedBox(height: ElsaSpace.space3),
           ElsaProgressBar(
-            value: c.myFraction,
+            value: c.fraction,
             label: s.clubChallengeMine,
-            valueLabel: s.clubProgress(
-              c.myProgress,
-              challengeAmount(s, c, c.goal),
-            ),
+            valueLabel: challengeProgressLabel(s, c),
           ),
         ],
       ),

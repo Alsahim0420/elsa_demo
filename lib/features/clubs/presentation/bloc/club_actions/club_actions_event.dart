@@ -63,9 +63,3 @@ final class ClubEventAnswered extends ClubActionsEvent {
   final ClubEvent event;
   final ClubAttendance value;
 }
-
-/// «Participar».
-final class ClubChallengeJoined extends ClubActionsEvent {
-  const ClubChallengeJoined(this.challenge);
-  final ClubChallenge challenge;
-}

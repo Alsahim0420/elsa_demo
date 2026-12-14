@@ -483,7 +483,7 @@ void main() {
       await w.profiles.load('u-laura', name: 'Laura Gómez');
       final bloc = w.compose();
       final wait = until(bloc.stream, (s) => s.status != ComposeStatus.loading);
-      bloc.add(ComposePostStarted(sessionId));
+      bloc.add(ComposePostStarted(PostSource(sessionId: sessionId)));
       await wait;
       return bloc;
     }

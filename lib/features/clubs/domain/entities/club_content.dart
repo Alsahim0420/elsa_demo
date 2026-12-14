@@ -56,83 +56,6 @@ class ClubEvent {
   }
 }
 
-/// Qué se suma en un reto (CLUB-031): minutos, kilómetros o metros.
-enum ClubChallengeMetric { time, distance, elevation }
-
-/// Reto de un club (RET-010 y 014). La sección «11 · Retos» lo amplía. Su
-/// nombre sale de la métrica y la meta («Rodar 16.000 km»).
-class ClubChallenge {
-  const ClubChallenge({
-    required this.id,
-    required this.clubId,
-    required this.metric,
-    required this.groupGoal,
-    required this.start,
-    required this.end,
-    this.description = '',
-    this.personalGoal,
-    this.myProgress = 0,
-    this.groupProgress = 0,
-    this.joined = false,
-    this.running = false,
-  });
-
-  final String id;
-  final String clubId;
-  final ClubChallengeMetric metric;
-
-  /// Horas, kilómetros o metros, según [metric].
-  final int groupGoal;
-
-  /// Meta de cada persona; sin ella, la del grupo.
-  final int? personalGoal;
-  final DateTime start;
-
-  /// Último día (incluido).
-  final DateTime end;
-  final String description;
-  final int myProgress;
-  final int groupProgress;
-  final bool joined;
-
-  /// El club es de running: «Correr» en vez de «Rodar».
-  final bool running;
-
-  int get goal => personalGoal ?? groupGoal;
-
-  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
-  bool isOver(DateTime now) => _day(now).isAfter(_day(end));
-
-  int daysLeft(DateTime now) =>
-      (_day(end).difference(_day(now)).inHours / 24).round().clamp(0, 1 << 31);
-
-  /// De 0 a 1.
-  double elapsed(DateTime now) {
-    final total = end.difference(start).inHours;
-    if (total <= 0) return 1;
-    return (now.difference(start).inHours / total).clamp(0.0, 1.0);
-  }
-
-  double get myFraction => goal <= 0 ? 0 : myProgress / goal;
-  double get groupFraction => groupGoal <= 0 ? 0 : groupProgress / groupGoal;
-
-  ClubChallenge withJoined(bool value) => ClubChallenge(
-    id: id,
-    clubId: clubId,
-    metric: metric,
-    groupGoal: groupGoal,
-    personalGoal: personalGoal,
-    start: start,
-    end: end,
-    description: description,
-    myProgress: myProgress,
-    groupProgress: groupProgress,
-    joined: value,
-    running: running,
-  );
-}
-
 enum ClubHighlightKind { text, photo, route }
 
 /// Publicación del club en «Destacados» (CLUB-023 y 032).
@@ -214,22 +137,6 @@ class ClubEventDraft {
   final DateTime startsAt;
   final String place;
   final String description;
-}
-
-class ClubChallengeDraft {
-  const ClubChallengeDraft({
-    required this.description,
-    required this.start,
-    required this.end,
-    required this.metric,
-    required this.goal,
-  });
-
-  final String description;
-  final DateTime start;
-  final DateTime end;
-  final ClubChallengeMetric metric;
-  final int goal;
 }
 
 class ClubHighlightDraft {

@@ -4,10 +4,10 @@ sealed class ComposePostEvent {
   const ComposePostEvent();
 }
 
-/// Abrir (o «Reintentar»): con [sessionId] comparte esa sesión.
+/// Abrir (o «Reintentar»): [source] dice qué se comparte.
 final class ComposePostStarted extends ComposePostEvent {
-  const ComposePostStarted(this.sessionId);
-  final String? sessionId;
+  const ComposePostStarted(this.source);
+  final PostSource source;
 }
 
 final class ComposeTitleChanged extends ComposePostEvent {

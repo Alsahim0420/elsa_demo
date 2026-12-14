@@ -152,14 +152,13 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
   }
 
   /// Estadísticas de 30 días como en Penpot (412 km, 21 h 30 min,
-  /// 5.840 m, 18 actividades, 1 evento, 2 retos); el resto, proporcionales.
+  /// 5.840 m, 18 actividades, 1 evento); el resto, proporcionales.
   static const _all = {
     StatsPeriod.days7: ProfileStatsModel(
       distanceKm: 96,
       minutes: 300,
       elevationM: 1240,
       activities: 4,
-      challenges: 1,
     ),
     StatsPeriod.days30: ProfileStatsModel(
       distanceKm: 412,
@@ -167,7 +166,6 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
       elevationM: 5840,
       activities: 18,
       events: 1,
-      challenges: 2,
     ),
     StatsPeriod.year: ProfileStatsModel(
       distanceKm: 4820,
@@ -175,7 +173,6 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
       elevationM: 68400,
       activities: 214,
       events: 6,
-      challenges: 9,
     ),
     StatsPeriod.total: ProfileStatsModel(
       distanceKm: 11350,
@@ -183,7 +180,6 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
       elevationM: 160200,
       activities: 506,
       events: 14,
-      challenges: 21,
     ),
   };
 
@@ -199,7 +195,6 @@ class FakeProfileRemoteDataSource implements ProfileRemoteDataSource {
       elevationM: (s.elevationM * f).round(),
       activities: (s.activities * f).round(),
       events: sport == StatsSport.cycling ? s.events : 0,
-      challenges: sport == StatsSport.cycling ? s.challenges : 0,
     );
   }
 

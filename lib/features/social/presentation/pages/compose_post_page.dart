@@ -12,7 +12,7 @@ import '../bloc/compose_post/compose_post_bloc.dart';
 import '../widgets/social_texts.dart';
 import 'post_visibility_page.dart';
 
-/// Compartir una sesión hecha, o publicar un texto (propuesto: Penpot no
+/// Compartir una sesión hecha o un logro, o publicar un texto (propuesto: Penpot no
 /// trae cómo publicar). La visibilidad parte de la del perfil y se cambia en
 /// FEED-014.
 class ComposePostPage extends StatelessWidget {
@@ -22,8 +22,7 @@ class ComposePostPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        sl<ComposePostBloc>()..add(ComposePostStarted(args.sessionId)),
+    create: (_) => sl<ComposePostBloc>()..add(ComposePostStarted(args.source)),
     child: const _ComposeView(),
   );
 }
@@ -95,8 +94,10 @@ class _ComposeViewState extends State<_ComposeView> {
               state.status != ComposeStatus.loadFailed;
           const gap = SizedBox(height: ElsaSpace.space4);
           return ElsaPageScaffold(
-            title: state.sessionId == null
+            title: state.source.isText
                 ? s.composeTextTitle
+                : state.source.achievement != null
+                ? s.composeAchievementTitle
                 : s.composeActivityTitle,
             actions: [
               if (ready)
@@ -117,12 +118,12 @@ class _ComposeViewState extends State<_ComposeView> {
                 title: s.composeLoadError,
                 message: s.feedErrorMessage,
                 actionLabel: s.retry,
-                onAction: () => bloc.add(ComposePostStarted(state.sessionId)),
+                onAction: () => bloc.add(ComposePostStarted(state.source)),
               ),
               _ => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (draft.isActivity) ...[
+                  if (draft.hasTitle) ...[
                     ElsaCard(
                       padding: const EdgeInsets.symmetric(
                         horizontal: ElsaSpace.space4,
@@ -151,7 +152,7 @@ class _ComposeViewState extends State<_ComposeView> {
                     gap,
                   ],
                   ElsaTextField(
-                    label: draft.isActivity
+                    label: draft.hasTitle
                         ? s.composeTextOptional
                         : s.composeTextLabel,
                     placeholder: s.composeTextHint,

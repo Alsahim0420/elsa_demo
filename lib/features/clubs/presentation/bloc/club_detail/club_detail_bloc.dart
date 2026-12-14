@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/error/result.dart';
+import '../../../../challenges/domain/entities/challenge.dart';
+import '../../../../challenges/domain/entities/challenge_change.dart';
+import '../../../../challenges/domain/usecases/get_club_challenges.dart';
+import '../../../../challenges/domain/usecases/watch_challenges.dart';
 import '../../../domain/entities/club.dart';
 import '../../../domain/entities/club_change.dart';
 import '../../../domain/entities/club_content.dart';
@@ -10,7 +14,6 @@ import '../../../domain/entities/club_failure.dart';
 import '../../../domain/entities/club_member.dart';
 import '../../../domain/services/club_permissions.dart';
 import '../../../domain/usecases/get_club.dart';
-import '../../../domain/usecases/get_club_challenges.dart';
 import '../../../domain/usecases/get_club_events.dart';
 import '../../../domain/usecases/get_club_highlights.dart';
 import '../../../domain/usecases/get_join_requests.dart';
@@ -31,6 +34,7 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
     required this._getHighlights,
     required this._getRequests,
     required WatchClubs watchClubs,
+    required WatchChallenges watchChallenges,
   }) : super(const ClubDetailState()) {
     on<ClubDetailStarted>(_onStarted);
     on<ClubSectionSelected>((e, emit) async {
@@ -43,7 +47,11 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
     on<ClubHighlightsMoreRequested>(_onMore);
     on<_ClubDetailChanged>(_onChanged);
     on<_ClubDetailUnlocked>((e, emit) => _loadVisible(emit));
+    on<_ClubChallengeChanged>(_onChallenge);
     _changes = watchClubs().listen((c) => add(_ClubDetailChanged(c)));
+    _challengeChanges = watchChallenges().listen((c) {
+      if (c is ChallengeUpdated) add(_ClubChallengeChanged(c.challenge));
+    });
   }
 
   final GetClub _getClub;
@@ -52,6 +60,7 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
   final GetClubHighlights _getHighlights;
   final GetJoinRequests _getRequests;
   late final StreamSubscription<ClubChange> _changes;
+  late final StreamSubscription<ChallengeChange> _challengeChanges;
 
   Future<void> _onStarted(
     ClubDetailStarted e,
@@ -194,12 +203,6 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
         final events = _put(state.events, event, (x) => x.id)
           ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
         emit(state.copyWith(events: events));
-      case ClubChallengeChanged(:final challenge) when challenge.clubId == id:
-        emit(
-          state.copyWith(
-            challenges: _put(state.challenges, challenge, (x) => x.id),
-          ),
-        );
       case ClubHighlightAdded(:final highlight) when highlight.clubId == id:
         final highlights = _put(state.highlights, highlight, (x) => x.id)
           ..sort(ClubHighlight.compare);
@@ -209,9 +212,20 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
     }
   }
 
+  /// Nuevo, editado, cerrado, o cambió mi participación.
+  void _onChallenge(_ClubChallengeChanged e, Emitter<ClubDetailState> emit) {
+    if (state.club == null || e.challenge.club?.id != state.clubId) return;
+    emit(
+      state.copyWith(
+        challenges: _put(state.challenges, e.challenge, (x) => x.id),
+      ),
+    );
+  }
+
   @override
   Future<void> close() async {
     await _changes.cancel();
+    await _challengeChanges.cancel();
     return super.close();
   }
 }

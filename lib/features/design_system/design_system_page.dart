@@ -1271,6 +1271,49 @@ class _Gallery extends StatelessWidget {
             Center(child: ElsaCodePanel(label: 'QR de redención')),
           ],
         ),
+        const _Section(
+          title: 'Retos',
+          children: [
+            ElsaPaceLine(text: 'Necesitas 1 cada 9 días', signal: 'alcanzable'),
+            ElsaStatusBox(label: 'Participando'),
+            Column(
+              children: [
+                ElsaRankingRow(
+                  position: 1,
+                  name: 'Julián Mora',
+                  value: '160 km',
+                  first: true,
+                  onTap: _noop,
+                ),
+                SizedBox(height: ElsaSpace.space0_5),
+                ElsaRankingRow(
+                  position: 2,
+                  name: 'Laura Gómez (tú)',
+                  value: '89,4 km',
+                  mine: true,
+                ),
+                SizedBox(height: ElsaSpace.space0_5),
+                ElsaRankingRow(
+                  position: 3,
+                  name: 'Deportista',
+                  value: '84 km',
+                  last: true,
+                ),
+              ],
+            ),
+            ElsaListGroup(
+              title: 'Reglas',
+              rows: [
+                ElsaListRow(
+                  label: 'Desempate',
+                  value: 'Quien llegó primero a la meta',
+                  maxLines: 2,
+                ),
+              ],
+            ),
+            Center(child: ElsaCelebration(semanticLabel: 'Meta cumplida')),
+          ],
+        ),
       ],
     );
   }

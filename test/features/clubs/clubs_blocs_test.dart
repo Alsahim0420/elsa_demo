@@ -21,7 +21,7 @@ void main() {
   List<String> names(List<Club> all) => [for (final c in all) c.name];
 
   group('MyClubsBloc', () {
-    test('carga mis clubes, sugeridos y el reto activo', () async {
+    test('carga mis clubes, sugeridos y los retos activos', () async {
       final s = await w.openMine(w.mine());
       expect(names(s.mine), [
         'Elsa Club',
@@ -49,7 +49,7 @@ void main() {
       final after = await left;
       expect(names(after.mine), isNot(contains('Elsa Club')));
       // Su reto ya no es mío.
-      expect(after.activeChallenge, isNull);
+      expect(after.activeChallenge?.club, isNull);
     });
 
     test('salir falla: el club vuelve a su sitio', () async {
@@ -467,40 +467,13 @@ void main() {
       expect(detail.state.events.single.name, 'Subida a Patios');
     });
 
-    test('reto y destacado; la foto pide elegir una', () async {
+    test('destacado: la foto pide elegir una', () async {
       final detail = w.detail();
       await w.openDetail(
         detail,
         ClubsFake.caleraId,
-        section: ClubSection.challenges,
+        section: ClubSection.highlights,
       );
-      final challenge = w.contentForm();
-      var saved = until(
-        challenge.stream,
-        (s) => s.status == ClubContentFormStatus.saved,
-      );
-      challenge
-        ..add(
-          const ClubContentFormStarted(
-            ClubContentKind.challenge,
-            ClubsFake.caleraId,
-          ),
-        )
-        ..add(
-          const ClubContentFieldsChanged(
-            ClubContentFields(
-              description: 'Sumemos',
-              when: '01/01/2027 a 31/01/2027',
-              goal: '5.000 m',
-              metric: ClubChallengeMetric.elevation,
-            ),
-          ),
-        )
-        ..add(const ClubContentFormSubmitted());
-      await saved;
-      await Future<void>.delayed(Duration.zero);
-      expect(detail.state.challenges.single.groupGoal, 5000);
-
       final highlight = w.contentForm();
       const photo = ClubContentFields(
         description: 'Salimos a las 6',
@@ -518,7 +491,7 @@ void main() {
         ..add(const ClubContentFieldsChanged(photo))
         ..add(const ClubContentFormSubmitted());
       expect((await errors).errors.keys, {ClubContentField.media});
-      saved = until(
+      final saved = until(
         highlight.stream,
         (s) => s.status == ClubContentFormStatus.saved,
       );

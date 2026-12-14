@@ -10,11 +10,11 @@ import 'clubs_remote_data_source.dart';
 ///
 /// **Mis clubes**
 /// - «Elsa Club» ([elsaId]): público, 184 miembros, soy miembro. Eventos,
-///   retos (participo en uno), 13 destacados (dos páginas), chat y el
-///   beneficio desbloqueado.
+///   13 destacados (dos páginas), chat y el beneficio desbloqueado. Sus
+///   retos están en `FakeChallengesRemoteDataSource`.
 /// - «Grupeta La Calera» ([caleraId]): privado, soy el **único
 ///   administrador** (salir muestra CLUB-028), con dos solicitudes: Carlos
-///   Mejía y Valentina Cárdenas. Sin eventos ni retos.
+///   Mejía y Valentina Cárdenas. Sin eventos.
 /// - «Club Ciclístico Sabana» ([sabanaId]): público, administradora junto a
 ///   Andrés Rojas (puedo salir).
 ///
@@ -78,7 +78,6 @@ class FakeClubsRemoteDataSource implements ClubsRemoteDataSource {
   final Map<String, List<ClubMemberModel>> _others = {};
   final Map<String, List<JoinRequestModel>> _requests = {};
   final Map<String, ClubEventModel> _events = {};
-  final Map<String, ClubChallengeModel> _challenges = {};
   final Map<String, List<ClubHighlightModel>> _highlights = {};
   final Map<String, List<ClubMessageModel>> _messages = {};
   final List<String> _suggested = [];
@@ -283,58 +282,6 @@ class FakeClubsRemoteDataSource implements ClubsRemoteDataSource {
       attendance: went,
     );
 
-    ClubChallengeModel challenge(
-      String id,
-      ClubChallengeMetric metric, {
-      required int personal,
-      required int group,
-      required int mine,
-      required int all,
-      bool joined = false,
-      int from = -139,
-      int to = 44,
-    }) => _challenges[id] = ClubChallengeModel(
-      id: id,
-      clubId: elsaId,
-      metric: metric,
-      personalGoal: personal,
-      groupGoal: group,
-      myProgress: mine,
-      groupProgress: all,
-      joined: joined,
-      start: at(from, 0),
-      end: at(to, 0),
-      description: 'Sumemos entre todos los miembros antes de que termine.',
-    );
-    challenge(
-      'h-16000',
-      ClubChallengeMetric.distance,
-      personal: 16000,
-      group: 5000,
-      mine: 6400,
-      all: 2340,
-      joined: true,
-    );
-    challenge(
-      'h-desnivel',
-      ClubChallengeMetric.elevation,
-      personal: 20000,
-      group: 900000,
-      mine: 0,
-      all: 310500,
-    );
-    challenge(
-      'h-terminado',
-      ClubChallengeMetric.time,
-      personal: 40,
-      group: 2000,
-      mine: 32,
-      all: 1800,
-      joined: true,
-      from: -90,
-      to: -10,
-    );
-
     DateTime ago(int hours) => now.subtract(Duration(hours: hours));
     ClubHighlightModel h(
       String id,
@@ -447,6 +394,12 @@ class FakeClubsRemoteDataSource implements ClubsRemoteDataSource {
     if (c.visibility == ClubVisibility.private) return _asMember(id);
     return c;
   }
+
+  /// Clubes en los que estoy (los usa el servidor simulado de retos).
+  Set<String> get memberIds => {
+    for (final c in _clubs.values)
+      if (c.standing == ClubStanding.member) c.id,
+  };
 
   static String _plain(String v) {
     const from = 'áéíóúüñ', to = 'aeiouun';
@@ -738,70 +691,6 @@ class FakeClubsRemoteDataSource implements ClubsRemoteDataSource {
       attendeeCount: x.attendeeCount,
       attendance: value,
     );
-  }
-
-  @override
-  Future<List<ClubChallengeModel>> fetchChallenges(String clubId) async {
-    await _wait(fail: failLoads);
-    _visible(clubId);
-    return [
-      for (final c in _challenges.values)
-        if (c.clubId == clubId) c,
-    ];
-  }
-
-  @override
-  Future<ClubChallengeModel> fetchChallenge(String challengeId) async {
-    await _wait(fail: failLoads);
-    final c = _challenges[challengeId];
-    if (c == null) _throw(ClubsException.notFound);
-    _visible(c.clubId);
-    return c;
-  }
-
-  @override
-  Future<ClubChallengeModel> createChallenge(
-    String clubId,
-    ClubChallengeRequestModel request,
-  ) async {
-    await _wait(fail: failSaves);
-    final club = _asAdmin(clubId);
-    final id = 'h-new${++_ids}';
-    return _challenges[id] = ClubChallengeModel(
-      id: id,
-      clubId: clubId,
-      metric: request.metric,
-      groupGoal: request.goal,
-      start: request.start,
-      end: request.end,
-      description: request.description,
-      sport: club.sport,
-    );
-  }
-
-  @override
-  Future<void> joinChallenge(String challengeId) async {
-    await _wait(fail: failSaves);
-    final c = _challenges[challengeId];
-    if (c == null) _throw(ClubsException.notFound);
-    _asMember(c.clubId);
-    _challenges[challengeId] = ClubChallengeModel.fromJson(
-      c.toJson()..['joined'] = true,
-    );
-  }
-
-  @override
-  Future<ClubChallengeModel?> fetchActiveChallenge() async {
-    await _wait(fail: failLoads);
-    final now = _now();
-    for (final c in _challenges.values) {
-      if (c.joined &&
-          _clubs[c.clubId]?.standing == ClubStanding.member &&
-          !c.toEntity().isOver(now)) {
-        return c;
-      }
-    }
-    return null;
   }
 
   @override

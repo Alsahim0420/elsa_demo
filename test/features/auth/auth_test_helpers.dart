@@ -4,6 +4,8 @@ import 'package:app_elsa_360/features/auth/data/datasources/fake_auth_remote_dat
 import 'package:app_elsa_360/features/auth/data/datasources/fake_social_auth_data_source.dart';
 import 'package:app_elsa_360/features/auth/domain/entities/social_provider.dart';
 import 'package:app_elsa_360/features/auth/presentation/bloc/auth/auth_bloc.dart';
+import 'package:app_elsa_360/features/challenges/data/datasources/challenges_local_data_source.dart';
+import 'package:app_elsa_360/features/challenges/data/datasources/fake_challenges_remote_data_source.dart';
 import 'package:app_elsa_360/features/clubs/data/datasources/fake_clubs_remote_data_source.dart';
 import 'package:app_elsa_360/features/coach/data/datasources/fake_coach_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
@@ -46,51 +48,65 @@ Future<void> initTestDependencies({
   FakeCoachRemoteDataSource? coachRemote,
   FakeSocialRemoteDataSource? socialRemote,
   FakeClubsRemoteDataSource? clubsRemote,
-}) => initDependencies(
-  authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
-  socialAuth: FakeSocialAuthDataSource(
-    availableProviders: providers,
-    latency: Duration.zero,
-  ),
-  onboardingRemote:
-      onboardingRemote ??
-      FakeOnboardingRemoteDataSource(latency: Duration.zero),
-  onboardingLocal: onboardingLocal ?? InMemoryOnboardingLocalDataSource(),
-  healthPermissions:
-      healthPermissions ?? FakeHealthPermissionService(available: true),
-  goalsRemote: goalsRemote ?? FakeGoalsRemoteDataSource(latency: Duration.zero),
-  gpxFiles: gpxFiles ?? FakeGpxFileSource(),
-  racePlanLatency: Duration.zero,
-  homeRemote: homeRemote ?? FakeHomeRemoteDataSource(latency: Duration.zero),
-  homeSlowAfter: Duration.zero,
-  trainingRemote:
-      trainingRemote ?? FakeTrainingRemoteDataSource(latency: Duration.zero),
-  integrationsRemote:
-      integrationsRemote ??
-      FakeIntegrationsRemoteDataSource(latency: Duration.zero),
-  providerAuth:
-      providerAuth ?? FakeProviderAuthDataSource(latency: Duration.zero),
-  healthData: healthData ?? FakeHealthDataSource(latency: Duration.zero),
-  trackingRemote:
-      trackingRemote ??
-      FakeLiveTrackingRemoteDataSource(latency: Duration.zero),
-  locationData: locationData ?? FakeLocationDataSource(),
-  profileRemote:
-      profileRemote ?? FakeProfileRemoteDataSource(latency: Duration.zero),
-  profilePhotos:
-      profilePhotos ?? FakeProfilePhotoSource(latency: Duration.zero),
-  coachRemote:
-      coachRemote ??
-      FakeCoachRemoteDataSource(
-        latency: Duration.zero,
-        openLatency: Duration.zero,
-      ),
-  socialRemote:
-      socialRemote ?? FakeSocialRemoteDataSource(latency: Duration.zero),
-  socialDebounce: Duration.zero,
-  clubsRemote: clubsRemote ?? FakeClubsRemoteDataSource(latency: Duration.zero),
-  clubsDebounce: Duration.zero,
-);
+  FakeChallengesRemoteDataSource? challengesRemote,
+  ChallengesLocalDataSource? challengesLocal,
+}) {
+  final clubs =
+      clubsRemote ?? FakeClubsRemoteDataSource(latency: Duration.zero);
+  return initDependencies(
+    authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
+    socialAuth: FakeSocialAuthDataSource(
+      availableProviders: providers,
+      latency: Duration.zero,
+    ),
+    onboardingRemote:
+        onboardingRemote ??
+        FakeOnboardingRemoteDataSource(latency: Duration.zero),
+    onboardingLocal: onboardingLocal ?? InMemoryOnboardingLocalDataSource(),
+    healthPermissions:
+        healthPermissions ?? FakeHealthPermissionService(available: true),
+    goalsRemote:
+        goalsRemote ?? FakeGoalsRemoteDataSource(latency: Duration.zero),
+    gpxFiles: gpxFiles ?? FakeGpxFileSource(),
+    racePlanLatency: Duration.zero,
+    homeRemote: homeRemote ?? FakeHomeRemoteDataSource(latency: Duration.zero),
+    homeSlowAfter: Duration.zero,
+    trainingRemote:
+        trainingRemote ?? FakeTrainingRemoteDataSource(latency: Duration.zero),
+    integrationsRemote:
+        integrationsRemote ??
+        FakeIntegrationsRemoteDataSource(latency: Duration.zero),
+    providerAuth:
+        providerAuth ?? FakeProviderAuthDataSource(latency: Duration.zero),
+    healthData: healthData ?? FakeHealthDataSource(latency: Duration.zero),
+    trackingRemote:
+        trackingRemote ??
+        FakeLiveTrackingRemoteDataSource(latency: Duration.zero),
+    locationData: locationData ?? FakeLocationDataSource(),
+    profileRemote:
+        profileRemote ?? FakeProfileRemoteDataSource(latency: Duration.zero),
+    profilePhotos:
+        profilePhotos ?? FakeProfilePhotoSource(latency: Duration.zero),
+    coachRemote:
+        coachRemote ??
+        FakeCoachRemoteDataSource(
+          latency: Duration.zero,
+          openLatency: Duration.zero,
+        ),
+    socialRemote:
+        socialRemote ?? FakeSocialRemoteDataSource(latency: Duration.zero),
+    socialDebounce: Duration.zero,
+    clubsRemote: clubs,
+    clubsDebounce: Duration.zero,
+    challengesLocal: challengesLocal ?? InMemoryChallengesLocalDataSource(),
+    challengesRemote:
+        challengesRemote ??
+        FakeChallengesRemoteDataSource(
+          latency: Duration.zero,
+          myClubs: () => clubs.memberIds,
+        ),
+  );
+}
 
 /// Pantalla alta para que el formulario entero quepa sin desplazar.
 void useTallScreen(WidgetTester tester) {

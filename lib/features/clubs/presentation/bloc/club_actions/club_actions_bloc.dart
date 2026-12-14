@@ -13,7 +13,6 @@ import '../../../domain/usecases/change_member_role.dart';
 import '../../../domain/usecases/delete_club.dart';
 import '../../../domain/usecases/invite_to_club.dart';
 import '../../../domain/usecases/join_club.dart';
-import '../../../domain/usecases/join_club_challenge.dart';
 import '../../../domain/usecases/leave_club.dart';
 import '../../../domain/usecases/remove_club_member.dart';
 import '../../../domain/usecases/set_attendance.dart';
@@ -35,7 +34,6 @@ class ClubActionsBloc extends Bloc<ClubActionsEvent, ClubActionsState> {
     required this._answerRequest,
     required this._invite,
     required this._setAttendance,
-    required this._joinChallenge,
     required this._startPremium,
   }) : super(const ClubActionsState()) {
     on<ClubJoinRequested>((e, emit) => _onJoin(e.club, emit));
@@ -100,9 +98,6 @@ class ClubActionsBloc extends Bloc<ClubActionsEvent, ClubActionsState> {
       (e, emit) =>
           _run(emit, _setAttendance(AttendanceParams(e.event, e.value))),
     );
-    on<ClubChallengeJoined>(
-      (e, emit) => _run(emit, _joinChallenge(e.challenge)),
-    );
   }
 
   final JoinClub _join;
@@ -114,7 +109,6 @@ class ClubActionsBloc extends Bloc<ClubActionsEvent, ClubActionsState> {
   final AnswerJoinRequest _answerRequest;
   final InviteToClub _invite;
   final SetAttendance _setAttendance;
-  final JoinClubChallenge _joinChallenge;
   final StartPremium _startPremium;
 
   /// Al pedir entrada a uno privado no hay aviso: la pantalla del club ya

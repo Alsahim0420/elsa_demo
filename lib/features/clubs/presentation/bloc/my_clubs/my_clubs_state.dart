@@ -7,7 +7,7 @@ final class MyClubsState {
     this.status = MyClubsStatus.loading,
     this.all = const [],
     this.allSuggested = const [],
-    this.challenge,
+    this.challenges = const [],
     this.refreshing = false,
     this.refreshFailedId = 0,
   });
@@ -19,7 +19,9 @@ final class MyClubsState {
 
   /// Con los que acabo de entrar (ver [suggested]).
   final List<Club> allSuggested;
-  final ClubChallenge? challenge;
+
+  /// Retos en curso en los que participo.
+  final List<Challenge> challenges;
   final bool refreshing;
 
   /// Sube cada vez que un refresco falla.
@@ -28,24 +30,30 @@ final class MyClubsState {
   List<Club> get mine => [...all.where((c) => c.isMember)];
   List<Club> get suggested => [...allSuggested.where((c) => !c.isMember)];
 
-  /// El reto en el que participo, si sigo en su club.
-  ClubChallenge? get activeChallenge {
-    final c = challenge;
-    return c != null && mine.any((club) => club.id == c.clubId) ? c : null;
+  /// El reto de Inicio (CLUB-021): el de uno de mis clubes; si no hay, uno
+  /// que me falte por cumplir (propuesto).
+  Challenge? get activeChallenge {
+    final ids = {for (final c in mine) c.id};
+    final open = [
+      ...challenges.where((c) => c.club == null || ids.contains(c.club!.id)),
+    ];
+    return open.where((c) => c.club != null).firstOrNull ??
+        open.where((c) => !c.isReached).firstOrNull ??
+        open.firstOrNull;
   }
 
   MyClubsState copyWith({
     MyClubsStatus? status,
     List<Club>? all,
     List<Club>? allSuggested,
-    ClubChallenge? Function()? challenge,
+    List<Challenge>? challenges,
     bool? refreshing,
     int? refreshFailedId,
   }) => MyClubsState(
     status: status ?? this.status,
     all: all ?? this.all,
     allSuggested: allSuggested ?? this.allSuggested,
-    challenge: challenge != null ? challenge() : this.challenge,
+    challenges: challenges ?? this.challenges,
     refreshing: refreshing ?? this.refreshing,
     refreshFailedId: refreshFailedId ?? this.refreshFailedId,
   );

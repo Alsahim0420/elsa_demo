@@ -14,8 +14,7 @@ import '../bloc/club_content_form/club_content_form_bloc.dart';
 import '../widgets/club_rows.dart';
 import '../widgets/club_texts.dart';
 
-/// «Crear evento» (CLUB-030), «Crear reto» (CLUB-031) y «Nuevo destacado»
-/// (CLUB-032).
+/// «Crear evento» (CLUB-030) y «Nuevo destacado» (CLUB-032).
 class ClubContentFormPage extends StatelessWidget {
   const ClubContentFormPage({super.key, required this.args});
 
@@ -46,11 +45,6 @@ class _ContentFormView extends StatelessWidget {
         s.clubCreateEvent,
         s.clubCreateSubmit,
         s.clubEventCreated,
-      ),
-      ClubContentKind.challenge => (
-        s.clubCreateChallenge,
-        s.clubCreateSubmit,
-        s.clubChallengeCreated,
       ),
       ClubContentKind.highlight => (
         s.clubNewHighlight,
@@ -176,42 +170,6 @@ class _ContentFormView extends StatelessWidget {
             max: ClubValidators.maxDescription,
             multiline: true,
             change: (v) => f.copyWith(description: v),
-          ),
-        ];
-      case ClubContentKind.challenge:
-        return [
-          field(
-            ClubContentField.description,
-            label: s.clubDescription,
-            hint: s.clubChallengeDescriptionHint,
-            max: ClubValidators.maxDescription,
-            multiline: true,
-            change: (v) => f.copyWith(description: v),
-          ),
-          field(
-            ClubContentField.when,
-            label: s.clubRange,
-            hint: s.clubRangeHint,
-            keyboard: TextInputType.number,
-            format: const [ElsaDigitsMask.dateRange],
-            change: (v) => f.copyWith(when: v),
-          ),
-          ElsaSegmented<ClubChallengeMetric>(
-            options: metricOptions(s),
-            selected: f.metric,
-            semanticLabel: s.clubMetricLabel,
-            onChanged: saving ? null : (m) => edit(f.copyWith(metric: m)),
-          ),
-          field(
-            ClubContentField.goal,
-            label: s.clubChallengeGoal,
-            // La unidad del ejemplo sigue a lo elegido (propuesto).
-            hint: s.clubGoalHint(
-              hours: f.metric == ClubChallengeMetric.time,
-              meters: f.metric == ClubChallengeMetric.elevation,
-            ),
-            keyboard: TextInputType.number,
-            change: (v) => f.copyWith(goal: v),
           ),
         ];
       case ClubContentKind.highlight:

@@ -2,7 +2,7 @@ import '../../../goals/domain/entities/goal.dart';
 import 'integration_provider.dart';
 
 /// Actividad que trae un proveedor al sincronizar. No tiene pantalla en
-/// esta versión: sirve para completar sesiones del plan.
+/// esta versión: completa sesiones del plan y suma a los retos.
 class SyncedActivity {
   const SyncedActivity({
     required this.id,
@@ -11,6 +11,8 @@ class SyncedActivity {
     required this.startedAt,
     required this.minutes,
     this.distanceKm,
+    this.elevationM,
+    this.indoor = false,
   });
 
   final String id;
@@ -19,6 +21,10 @@ class SyncedActivity {
   final DateTime startedAt;
   final int minutes;
   final double? distanceKm;
+  final int? elevationM;
+
+  /// Rodillo o banda.
+  final bool indoor;
 }
 
 /// Resultado de sincronizar: lo importado y las sesiones del plan que

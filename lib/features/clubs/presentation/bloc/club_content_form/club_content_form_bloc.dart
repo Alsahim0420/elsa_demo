@@ -4,7 +4,6 @@ import '../../../../../core/error/result.dart';
 import '../../../domain/entities/club.dart';
 import '../../../domain/entities/club_content.dart';
 import '../../../domain/entities/club_failure.dart';
-import '../../../domain/usecases/create_club_challenge.dart';
 import '../../../domain/usecases/create_club_event.dart';
 import '../../../domain/usecases/get_club.dart';
 import '../../../domain/usecases/pick_club_media.dart';
@@ -14,15 +13,13 @@ import '../../../domain/validators/club_validators.dart';
 part 'club_content_form_event.dart';
 part 'club_content_form_state.dart';
 
-/// Formularios de administrador: «Crear evento» (CLUB-030), «Crear reto»
-/// (CLUB-031) y «Nuevo destacado» (CLUB-032). Los errores se ven tras el
-/// primer intento.
+/// Formularios de administrador: «Crear evento» (CLUB-030) y «Nuevo
+/// destacado» (CLUB-032). Los errores se ven tras el primer intento.
 class ClubContentFormBloc
     extends Bloc<ClubContentFormEvent, ClubContentFormState> {
   ClubContentFormBloc({
     required this._getClub,
     required this._createEvent,
-    required this._createChallenge,
     required this._publish,
     required this._pickMedia,
     DateTime Function()? now,
@@ -53,7 +50,6 @@ class ClubContentFormBloc
 
   final GetClub _getClub;
   final CreateClubEvent _createEvent;
-  final CreateClubChallenge _createChallenge;
   final PublishClubHighlight _publish;
   final PickClubMedia _pickMedia;
   final DateTime Function() _now;
@@ -68,11 +64,6 @@ class ClubContentFormBloc
           f.description,
           optional: true,
         ),
-      },
-      ClubContentKind.challenge => {
-        ClubContentField.description: ClubValidators.description(f.description),
-        ClubContentField.when: ClubValidators.range(f.when, _now()),
-        ClubContentField.goal: ClubValidators.goal(f.goal),
       },
       ClubContentKind.highlight => {
         ClubContentField.description: ClubValidators.text(f.description),
@@ -100,20 +91,6 @@ class ClubContentFormBloc
               startsAt: ClubValidators.parseMoment(f.when)!,
               place: f.place.trim(),
               description: f.description.trim(),
-            ),
-          ),
-        );
-      case ClubContentKind.challenge:
-        final (start, end) = ClubValidators.parseRange(f.when)!;
-        return _createChallenge(
-          CreateClubChallengeParams(
-            club,
-            ClubChallengeDraft(
-              description: f.description.trim(),
-              start: start,
-              end: end,
-              metric: f.metric,
-              goal: ClubValidators.parseGoal(f.goal)!,
             ),
           ),
         );
