@@ -808,6 +808,80 @@ abstract class AppStrings {
   String get notifyEvents;
   String get notifyClubs;
   String get notifyTrainingReminders;
+  String get notifySocial;
+  String get notifyChallenges;
+  String get notifyCoach;
+  String get quietHoursLabel;
+  String get quietHoursHint;
+  String get quietHoursFrom;
+  String get quietHoursTo;
+  String get quietHoursInvalid;
+  String get quietHoursSame;
+  String get pushDeniedNotice;
+  String get pushOpenSettings;
+  String get pushOffNotice;
+
+  // ── Notificaciones (Penpot · 13) ──────────────────────────────────────
+  String get pushTitle;
+  String get pushBody;
+  String get pushError;
+  String get pushGranted;
+  String get notificationsMarkAll;
+  String get notificationNew;
+  String get notificationAccept;
+  String get notificationDecline;
+  String get notificationAccepted;
+  String get notificationDeclined;
+  String get notificationUnavailable;
+  String get notificationDelete;
+  String get notificationDeleted;
+  String get notificationsEmptyTitle;
+  String get notificationsEmptyBody;
+  String get notificationsError;
+  String get notificationsErrorBody;
+  String get notificationsOffline;
+  String get notificationsMoreError;
+  String get notificationsMarkAllFailed;
+  String get notificationsDeleteFailed;
+  String get notificationsActionFailed;
+  String get notificationsReadFailed;
+  String get notificationsToday;
+  String get notificationsYesterday;
+  String get notificationsThisWeek;
+  String get notificationsEarlier;
+  String get notificationAgeNow;
+  String notificationAgeMinutes(int minutes);
+  String notificationAgeHours(int hours);
+  String notificationAgeDays(int days);
+  String notificationAgeDate(DateTime at);
+  String notificationUnreadLabel(String title);
+  String notifyPostLiked(String actor, int others);
+  String notifyPostCommented(String actor);
+  String notifyNewFollower(String actor);
+  String get notifyClubJoinRequestTitle;
+  String notifyClubJoinRequest(String actor, String club);
+  String notifyClubRequestAccepted(String club);
+  String notifyClubRoleChanged(String club, {required bool admin});
+  String notifyClubMessage(String actor, String club);
+  String notifyClubEventCreatedTitle(String club);
+  String notifyClubEventCreated(String club, String event, DateTime? at);
+  String notifyEventInvite(String actor);
+  String notifyEventLine(String event, DateTime? at);
+  String get notifyEventRegistered;
+  String get notifyEventWaitlistPromoted;
+  String notifyEventWaitlistPromotedBody(String event);
+  String notifyEventCancelled(String event);
+  String get notifyEventCancelledBody;
+  String notifyEventReminder(String event);
+  String notifyEventReminderBody(DateTime at);
+  String notifyChallengeStarted(String name);
+  String notifyChallengeEndingSoon(String name);
+  String notifyDaysLeft(int days);
+  String notifyChallengeGoalReached(String name);
+  String notifyClubChallengeCreated(String club);
+  String notifySessionToday(String name);
+  String get notifySessionTodayBody;
+  String get notifyCoachMessage;
   String get privacyProfileLabel;
   List<String> get privacyProfileOptions;
   String get privacyActivitiesLabel;
@@ -3574,6 +3648,185 @@ class AppStringsEs extends AppStrings {
   String get notifyClubs => 'Avisos de tus clubes';
   @override
   String get notifyTrainingReminders => 'Recordatorios de entreno'; // propuesto
+  @override
+  String get notifySocial => 'Me gusta, comentarios y seguidores'; // propuesto
+  @override
+  String get notifyChallenges => 'Avisos de tus retos'; // propuesto
+  @override
+  String get notifyCoach => 'Mensajes del coach'; // propuesto
+  @override
+  String get quietHoursLabel => 'Horario de silencio'; // propuesto
+  @override
+  String get quietHoursHint =>
+      'En ese horario no sonarán avisos ni recordatorios.'; // propuesto
+  @override
+  String get quietHoursFrom => 'Desde'; // propuesto
+  @override
+  String get quietHoursTo => 'Hasta'; // propuesto
+  @override
+  String get quietHoursInvalid => 'Escribe una hora válida (HH:MM).'; // propuesto
+  @override
+  String get quietHoursSame =>
+      'El inicio y el final no pueden ser la misma hora.'; // propuesto
+  @override
+  String get pushDeniedNotice =>
+      'Las notificaciones están desactivadas en tu teléfono. Actívalas en '
+      'Ajustes › ELSA 360 › Notificaciones.'; // propuesto
+  @override
+  String get pushOpenSettings => 'Abrir ajustes'; // propuesto
+  @override
+  String get pushOffNotice =>
+      'Aún no activaste las notificaciones en este teléfono.'; // propuesto
+
+  // ── Notificaciones (Penpot · 13) ──────────────────────────────────────
+  @override
+  String get pushTitle => 'Activar notificaciones';
+  @override
+  String get pushBody =>
+      'Recibe actualizaciones en tiempo real sobre tu entrenamiento, mensajes '
+      'del coach y actividad de la comunidad.';
+  @override
+  String get pushError =>
+      'No pudimos activar las notificaciones. Revisa el permiso en los '
+      'ajustes del teléfono.';
+  @override
+  String get pushGranted => 'Notificaciones activadas'; // propuesto
+  @override
+  String get notificationsMarkAll => 'Marcar todas';
+  @override
+  String get notificationNew => 'Nueva';
+  @override
+  String get notificationAccept => 'Aceptar';
+  @override
+  String get notificationDecline => 'Rechazar';
+  @override
+  String get notificationAccepted => 'Aceptada'; // propuesto
+  @override
+  String get notificationDeclined => 'Rechazada'; // propuesto
+  @override
+  String get notificationUnavailable => 'Este contenido ya no está disponible'; // propuesto
+  @override
+  String get notificationDelete => 'Borrar'; // propuesto
+  @override
+  String get notificationDeleted => 'Notificación borrada'; // propuesto
+  @override
+  String get notificationsEmptyTitle => 'No tienes notificaciones'; // propuesto
+  @override
+  String get notificationsEmptyBody =>
+      'Aquí verás la actividad de tu comunidad, tus clubes, eventos y '
+      'retos.'; // propuesto
+  @override
+  String get notificationsError => 'No pudimos cargar tus notificaciones.'; // propuesto
+  @override
+  String get notificationsErrorBody => 'Inténtalo de nuevo en unos segundos.'; // propuesto
+  @override
+  String get notificationsOffline =>
+      'Sin conexión. Revisa tu internet e inténtalo de nuevo.'; // propuesto
+  @override
+  String get notificationsMoreError => 'No pudimos cargar más notificaciones.'; // propuesto
+  @override
+  String get notificationsMarkAllFailed =>
+      'No pudimos marcarlas como leídas. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get notificationsDeleteFailed => 'No pudimos borrar la notificación.'; // propuesto
+  @override
+  String get notificationsActionFailed =>
+      'No pudimos responder. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get notificationsReadFailed => 'No pudimos marcarla como leída.'; // propuesto
+  @override
+  String get notificationsToday => 'Hoy'; // propuesto
+  @override
+  String get notificationsYesterday => 'Ayer'; // propuesto
+  @override
+  String get notificationsThisWeek => 'Esta semana'; // propuesto
+  @override
+  String get notificationsEarlier => 'Anteriores'; // propuesto
+  @override
+  String get notificationAgeNow => 'Ahora'; // propuesto
+  @override
+  String notificationAgeMinutes(int minutes) => 'hace $minutes min';
+  @override
+  String notificationAgeHours(int hours) => 'hace $hours h';
+  @override
+  String notificationAgeDays(int days) =>
+      days == 1 ? 'hace 1 día' : 'hace $days días'; // propuesto
+  @override
+  String notificationAgeDate(DateTime at) =>
+      '${at.day} ${_monthsShort[at.month - 1]}'; // propuesto
+  @override
+  String notificationUnreadLabel(String title) => 'Nueva. $title'; // propuesto
+  @override
+  String notifyPostLiked(String actor, int others) => switch (others) {
+    0 => '$actor le dio me gusta a tu publicación',
+    1 => '$actor y 1 más le dieron me gusta a tu publicación',
+    _ => '$actor y $others más le dieron me gusta a tu publicación',
+  }; // propuesto
+  @override
+  String notifyPostCommented(String actor) => '$actor comentó tu publicación'; // propuesto
+  @override
+  String notifyNewFollower(String actor) => '$actor empezó a seguirte'; // propuesto
+  @override
+  String get notifyClubJoinRequestTitle => 'Solicitud de unión al club';
+  @override
+  String notifyClubJoinRequest(String actor, String club) =>
+      '$actor quiere unirse a $club';
+  @override
+  String notifyClubRequestAccepted(String club) => 'Ya eres parte de $club'; // propuesto
+  @override
+  String notifyClubRoleChanged(String club, {required bool admin}) => admin
+      ? 'Ahora administras $club' // propuesto
+      : 'Ya no administras $club'; // propuesto
+  @override
+  String notifyClubMessage(String actor, String club) =>
+      '$actor escribió en $club'; // propuesto
+  @override
+  String notifyClubEventCreatedTitle(String club) => 'Nueva rodada en $club';
+  @override
+  String notifyClubEventCreated(String club, String event, DateTime? at) =>
+      '$club ha programado: ${notifyEventLine(event, at)}';
+  @override
+  String notifyEventInvite(String actor) => '$actor te invitó a un evento';
+  @override
+  String notifyEventLine(String event, DateTime? at) =>
+      at == null ? event : '$event — ${at.day} ${_monthsShort[at.month - 1]}';
+  @override
+  String get notifyEventRegistered => 'Tu inscripción está confirmada'; // propuesto
+  @override
+  String get notifyEventWaitlistPromoted => '¡Se liberó un cupo!'; // propuesto
+  @override
+  String notifyEventWaitlistPromotedBody(String event) =>
+      'Saliste de la lista de espera de $event.'; // propuesto
+  @override
+  String notifyEventCancelled(String event) => 'Se canceló $event'; // propuesto
+  @override
+  String get notifyEventCancelledBody => 'Toca para ver el motivo.'; // propuesto
+  @override
+  String notifyEventReminder(String event) => 'Recuerda: $event'; // propuesto
+  @override
+  String notifyEventReminderBody(DateTime at) => 'Empieza ${eventDayTime(at)}'; // propuesto
+  @override
+  String notifyChallengeStarted(String name) => 'Empezó el reto $name'; // propuesto
+  @override
+  String notifyChallengeEndingSoon(String name) =>
+      'El reto $name termina pronto'; // propuesto
+  @override
+  String notifyDaysLeft(int days) => switch (days) {
+    <= 0 => 'Termina hoy',
+    1 => 'Queda 1 día',
+    _ => 'Quedan $days días',
+  }; // propuesto
+  @override
+  String notifyChallengeGoalReached(String name) =>
+      '¡Cumpliste la meta de $name!'; // propuesto
+  @override
+  String notifyClubChallengeCreated(String club) => 'Nuevo reto en $club'; // propuesto
+  @override
+  String notifySessionToday(String name) => 'Tu sesión de hoy: $name'; // propuesto
+  @override
+  String get notifySessionTodayBody => 'Toca para ver los bloques y tus zonas.'; // propuesto
+  @override
+  String get notifyCoachMessage => 'Tu coach te escribió'; // propuesto
   @override
   String get privacyProfileLabel => 'Perfil';
   @override

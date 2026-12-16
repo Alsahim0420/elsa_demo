@@ -32,6 +32,7 @@ abstract interface class EventsRemoteDataSource {
   Future<EventModel> update(String id, EventRequestModel request, PersonRef me);
   Future<EventModel> cancel(String id, String reason, PersonRef me);
   Future<void> invite(String id, List<String> personIds);
+  Future<void> declineInvite(String id, PersonRef me);
 
   Future<EventPaymentsModel> fetchPayments(String id);
   Future<void> registerAttendee(String id, AttendeeRequestModel request);

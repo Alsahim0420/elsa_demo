@@ -9,7 +9,6 @@ class HomeAccountModel {
   const HomeAccountModel({
     required this.premiumPeriod,
     this.premiumDaysLeft = 0,
-    this.unreadNotifications = 0,
   });
 
   factory HomeAccountModel.fromJson(Map<String, dynamic> json) =>
@@ -17,13 +16,11 @@ class HomeAccountModel {
 
   final PremiumPeriod premiumPeriod;
   final int premiumDaysLeft;
-  final int unreadNotifications;
 
   Map<String, dynamic> toJson() => _$HomeAccountModelToJson(this);
 
   HomeAccount toEntity() => HomeAccount(
     premiumPeriod: premiumPeriod,
     premiumDaysLeft: premiumDaysLeft,
-    unreadNotifications: unreadNotifications,
   );
 }

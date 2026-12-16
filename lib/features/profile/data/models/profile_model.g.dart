@@ -127,6 +127,12 @@ PreferencesModel _$PreferencesModelFromJson(Map<String, dynamic> json) =>
       notifyClubs: json['notify_clubs'] as bool? ?? true,
       notifyTrainingReminders:
           json['notify_training_reminders'] as bool? ?? true,
+      notifySocial: json['notify_social'] as bool? ?? true,
+      notifyChallenges: json['notify_challenges'] as bool? ?? true,
+      notifyCoach: json['notify_coach'] as bool? ?? true,
+      quietHoursEnabled: json['quiet_hours_enabled'] as bool? ?? false,
+      quietHoursStart: (json['quiet_hours_start'] as num?)?.toInt() ?? 22 * 60,
+      quietHoursEnd: (json['quiet_hours_end'] as num?)?.toInt() ?? 7 * 60,
     );
 
 Map<String, dynamic> _$PreferencesModelToJson(PreferencesModel instance) =>
@@ -136,6 +142,12 @@ Map<String, dynamic> _$PreferencesModelToJson(PreferencesModel instance) =>
       'notify_events': instance.notifyEvents,
       'notify_clubs': instance.notifyClubs,
       'notify_training_reminders': instance.notifyTrainingReminders,
+      'notify_social': instance.notifySocial,
+      'notify_challenges': instance.notifyChallenges,
+      'notify_coach': instance.notifyCoach,
+      'quiet_hours_enabled': instance.quietHoursEnabled,
+      'quiet_hours_start': instance.quietHoursStart,
+      'quiet_hours_end': instance.quietHoursEnd,
     };
 
 const _$DistanceUnitEnumMap = {

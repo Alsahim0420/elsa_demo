@@ -1370,6 +1370,73 @@ class _Gallery extends StatelessWidget {
             ),
           ],
         ),
+        const _Section(
+          title: 'Notificaciones (NOT-001, NOT-005 y propuestos)',
+          children: [
+            ElsaHeaderSheet(
+              header: ElsaSheetHeader(
+                title: 'Notificaciones',
+                closeLabel: 'Cerrar',
+                actionLabel: 'Marcar todas',
+                onAction: _noop,
+                onClose: _noop,
+              ),
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ElsaGroupHeader(label: 'Hoy'),
+                  ElsaSwipeToDelete(
+                    key: ValueKey('galeria-notificacion'),
+                    label: 'Borrar',
+                    onDelete: _noop,
+                    child: ElsaNotificationItem(
+                      title: 'Nueva rodada en Club Gran Fondo',
+                      body:
+                          'Club Gran Fondo ha programado: Rodada ELSA x '
+                          'Ālma — 22 nov',
+                      age: 'hace 5 min',
+                      unread: true,
+                      newLabel: 'Nueva',
+                      onTap: _noop,
+                    ),
+                  ),
+                  ElsaNotificationItem(
+                    title: 'Solicitud de unión al club',
+                    body: 'Andrés Rojas quiere unirse a Club Gran Fondo',
+                    age: 'hace 2 h',
+                    unread: true,
+                    newLabel: 'Nueva',
+                    actions: ElsaNotificationActions(
+                      acceptLabel: 'Aceptar',
+                      declineLabel: 'Rechazar',
+                      onAccept: _noop,
+                      onDecline: _noop,
+                    ),
+                  ),
+                  ElsaGroupHeader(label: 'Ayer'),
+                  ElsaNotificationItem(
+                    title: 'Laura Gómez te invitó a un evento',
+                    age: 'hace 1 día',
+                    status: 'Aceptada',
+                  ),
+                  ElsaNotificationItem(
+                    title: 'A Ana Restrepo le gustó tu actividad',
+                    body: 'Este contenido ya no está disponible',
+                    age: 'hace 3 días',
+                    unavailable: true,
+                  ),
+                ],
+              ),
+            ),
+            ElsaInAppNotice(
+              title: 'Julián Mora le dio me gusta a tu actividad',
+              body: 'Toca para verla',
+              closeLabel: 'Cerrar',
+              onTap: _noop,
+              onClose: _noop,
+            ),
+          ],
+        ),
       ],
     );
   }

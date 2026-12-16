@@ -7,6 +7,10 @@ import '../core/theme/theme.dart';
 import '../features/auth/domain/entities/auth_session.dart';
 import '../features/auth/presentation/bloc/auth/auth_bloc.dart';
 import '../features/auth/presentation/widgets/terms_sheet.dart';
+import '../features/notifications/domain/services/notification_router.dart';
+import '../features/notifications/domain/usecases/push.dart';
+import '../features/notifications/presentation/bloc/notifications/notifications_bloc.dart';
+import '../features/notifications/presentation/widgets/notification_routes.dart';
 import '../features/onboarding/presentation/bloc/onboarding_gate/onboarding_gate_bloc.dart';
 import 'router/app_redirect.dart';
 import 'router/app_router.dart';
@@ -37,6 +41,9 @@ class _ElsaAppState extends State<ElsaApp> {
   final _observer = CurrentRouteObserver();
   late final AuthBloc _auth = sl<AuthBloc>()..add(const AuthStarted());
   late final OnboardingGateBloc _onboarding = sl<OnboardingGateBloc>();
+  late final NotificationsBloc _notifications = sl<NotificationsBloc>()
+    ..add(const NotificationsLaunched());
+  late final PendingDestination _pending = sl<PendingDestination>();
   late final _router = AppRouter(
     status: () => _auth.state.status,
     onboarding: () => _onboarding.state.stage,
@@ -67,6 +74,29 @@ class _ElsaAppState extends State<ElsaApp> {
     );
     if (target != null) {
       navigator.pushNamedAndRemoveUntil(target, (_) => false);
+    }
+    // Una notificación tocada sin sesión: se abre al llegar a Inicio.
+    if (canOpenDestination(_auth.state.status, _onboarding.state.stage)) {
+      final pending = _pending.take();
+      if (pending != null) openNotificationDestination(navigator, pending);
+    }
+  }
+
+  /// Notificación tocada en el teléfono (push o recordatorio).
+  void _onOpened(BuildContext context, NotificationsState state) {
+    final navigator = _navigatorKey.currentState;
+    final n = state.opened;
+    if (navigator == null || n == null) return;
+    final signedIn = canOpenDestination(
+      _auth.state.status,
+      _onboarding.state.stage,
+    );
+    switch (NotificationRouter.forLaunch(n, signedIn: signedIn)) {
+      case GoNow(:final destination):
+        _notifications.add(NotificationOpened(n.id));
+        openNotificationDestination(navigator, destination);
+      case GoAfterSignIn(:final destination):
+        _pending.save(destination);
     }
   }
 
@@ -103,6 +133,7 @@ class _ElsaAppState extends State<ElsaApp> {
       providers: [
         BlocProvider.value(value: _auth),
         BlocProvider.value(value: _onboarding),
+        BlocProvider.value(value: _notifications),
       ],
       child: MaterialApp(
         title: const AppStringsEs().appTitle,
@@ -124,6 +155,10 @@ class _ElsaAppState extends State<ElsaApp> {
             BlocListener<OnboardingGateBloc, OnboardingGateState>(
               listenWhen: (a, b) => a.stage != b.stage,
               listener: (_, _) => _redirect(),
+            ),
+            BlocListener<NotificationsBloc, NotificationsState>(
+              listenWhen: (a, b) => a.openedId != b.openedId,
+              listener: _onOpened,
             ),
           ],
           child: child!,

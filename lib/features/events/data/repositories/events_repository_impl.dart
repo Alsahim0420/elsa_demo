@@ -253,6 +253,10 @@ class EventsRepositoryImpl implements EventsRepository {
       _save((_) => _remote.invite(id, personIds));
 
   @override
+  Future<Result<void>> declineInvite(String id) =>
+      _save((me) => _remote.declineInvite(id, me));
+
+  @override
   Future<Result<EventPayments>> getPayments(String id) =>
       _run((_) async => (await _remote.fetchPayments(id)).toEntity());
 

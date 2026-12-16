@@ -162,6 +162,21 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   `flutter_local_notifications`, `mobile_scanner`, `qr_flutter`,
   `image_picker`, `share_plus` y `geolocator` («Cerca de mí»).
 
+- Notificaciones (`features/notifications/`, solo móvil): campana y
+  bandeja (hoja, NOT-005), aviso al llegar una y «Activar notificaciones»
+  (hoja, NOT-001, una vez tras la primera actividad). Sin rutas propias.
+  Todo pasa por `NotificationChange` y el contador del repositorio: no
+  guardar «sin leer» en otra parte (Inicio ya no lo trae). Las preferencias
+  viven en el perfil (`NotificationPrefs`, con social, retos, coach y
+  horario de silencio propuestos). Aceptar / Rechazar lo hace el dominio
+  dueño (clubes y eventos, `DeclineEventInvite`). Push y recordatorios
+  detrás de interfaces con simulados. Falta que diseño valide lo propuesto:
+  grupos por día, deslizar para borrar con «Deshacer», «Aceptada» /
+  «Rechazada», el aviso dentro de la app, el horario de silencio y los
+  textos. Por decidir con Pablo: `firebase_core` + `firebase_messaging`,
+  `flutter_local_notifications` + `timezone` y `app_settings` (con su
+  configuración nativa). Escritorio (NOT-002) descartado.
+
 ## Entorno
 
 - No tener el proyecto en Escritorio/Documentos con iCloud: la firma de

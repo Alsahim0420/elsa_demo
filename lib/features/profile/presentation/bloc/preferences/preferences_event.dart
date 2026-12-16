@@ -20,6 +20,13 @@ final class PreferencesNotificationsChanged extends PreferencesEvent {
   final NotificationPrefs value;
 }
 
+/// «Desde» o «Hasta» del horario de silencio (texto «HH:MM»).
+final class PreferencesQuietTimeChanged extends PreferencesEvent {
+  const PreferencesQuietTimeChanged({this.start, this.end});
+  final String? start;
+  final String? end;
+}
+
 final class PreferencesSubmitted extends PreferencesEvent {
   const PreferencesSubmitted();
 }

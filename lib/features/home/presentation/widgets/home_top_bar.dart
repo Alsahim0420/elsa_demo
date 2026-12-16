@@ -8,6 +8,8 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
 import '../../../profile/presentation/widgets/person_name.dart';
 import '../../../goals/presentation/widgets/premium_sheet.dart';
+import '../../../notifications/presentation/bloc/notifications/notifications_bloc.dart';
+import '../../../notifications/presentation/widgets/notifications_sheet.dart';
 import '../../domain/entities/home_header.dart';
 import '../bloc/home/home_bloc.dart';
 import 'home_texts.dart';
@@ -106,6 +108,8 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
     final s = context.strings;
     final header = context.select((HomeBloc b) => b.state.header);
     final name = watchPersonName(context);
+    // Una sola fuente: el contador de notificaciones (NOT-005).
+    final unread = context.select((NotificationsBloc b) => b.state.unread);
 
     return ElsaAppTopBar(
       actions: [
@@ -120,9 +124,9 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
         ],
         if (onToggleTheme != null) ElsaThemeToggle(onPressed: onToggleTheme!),
         ElsaNotificationBell(
-          count: header?.unreadNotifications ?? 0,
-          semanticLabel: s.homeNotifications(header?.unreadNotifications ?? 0),
-          onPressed: () => _soon(context),
+          count: unread,
+          semanticLabel: s.homeNotifications(unread),
+          onPressed: () => showNotificationsSheet(context),
         ),
         ElsaIconButton(
           icon: ElsaIcons.calendarDots,

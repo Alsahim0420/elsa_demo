@@ -6,8 +6,8 @@ import 'home_remote_data_source.dart';
 
 /// Servidor simulado de Inicio, con los datos de Penpot (INI-002):
 ///
-/// - Premium en prueba con 5 días ([premiumPeriod], [premiumDaysLeft]) y 3
-///   notificaciones sin leer ([unreadNotifications]; más de 9 → «9+»).
+/// - Premium en prueba con 5 días ([premiumPeriod], [premiumDaysLeft]). Las
+///   notificaciones sin leer vienen de `features/notifications`.
 /// - Próximo evento «Gran Fondo Medellín» en 12 días ([eventInDays];
 ///   `null` sin evento). Con [eventInRaceWindow] la carrera ya está en la
 ///   ventana del plan de carrera.
@@ -19,7 +19,6 @@ class FakeHomeRemoteDataSource implements HomeRemoteDataSource {
     this.latency = const Duration(milliseconds: 600),
     this.premiumPeriod = PremiumPeriod.trial,
     this.premiumDaysLeft = 5,
-    this.unreadNotifications = 3,
     this.eventInDays = 12,
     this.eventInRaceWindow = false,
     this.coachMessage = '¡Vamos con todo! Vas al día con tu plan…',
@@ -31,7 +30,6 @@ class FakeHomeRemoteDataSource implements HomeRemoteDataSource {
   final Duration latency;
   PremiumPeriod premiumPeriod;
   int premiumDaysLeft;
-  int unreadNotifications;
   int? eventInDays;
   bool eventInRaceWindow;
   String coachMessage;
@@ -50,7 +48,6 @@ class FakeHomeRemoteDataSource implements HomeRemoteDataSource {
     return HomeAccountModel(
       premiumPeriod: premiumPeriod,
       premiumDaysLeft: premiumDaysLeft,
-      unreadNotifications: unreadNotifications,
     );
   }
 

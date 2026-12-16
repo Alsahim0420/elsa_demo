@@ -101,7 +101,7 @@ void main() {
 
     expect(find.text(s.homePlanTrial(5)), findsOneWidget);
     expect(
-      find.descendant(of: find.byType(HomeTopBar), matching: find.text('3')),
+      find.descendant(of: find.byType(HomeTopBar), matching: find.text('7')),
       findsOneWidget,
     );
     expect(find.text(s.homeCountdownOverline.toUpperCase()), findsOneWidget);

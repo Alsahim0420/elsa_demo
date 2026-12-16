@@ -32,7 +32,6 @@ class GetHomeHeader extends UseCase<HomeHeader, NoParams> {
                   PremiumPeriod.active => PlanBadgeKind.premium,
                   PremiumPeriod.renewing => PlanBadgeKind.renewing,
                 }, daysLeft: a.premiumDaysLeft),
-          unreadNotifications: a.unreadNotifications,
         ),
       ),
     };

@@ -148,6 +148,23 @@ import '../../features/events/presentation/bloc/event_form/event_form_bloc.dart'
 import '../../features/events/presentation/bloc/event_manage/event_manage_bloc.dart';
 import '../../features/events/presentation/bloc/events/events_bloc.dart';
 import '../../features/events/presentation/bloc/tickets/tickets_bloc.dart';
+import '../../features/events/domain/usecases/decline_event_invite.dart';
+import '../../features/notifications/data/datasources/fake_notifications_remote_data_source.dart';
+import '../../features/notifications/data/datasources/local_reminders_data_source.dart';
+import '../../features/notifications/data/datasources/notifications_local_data_source.dart';
+import '../../features/notifications/data/datasources/notifications_remote_data_source.dart';
+import '../../features/notifications/data/datasources/push_notifications_data_source.dart';
+import '../../features/notifications/data/repositories/notifications_repository_impl.dart';
+import '../../features/notifications/domain/repositories/notifications_repository.dart';
+import '../../features/notifications/domain/usecases/inbox.dart';
+import '../../features/notifications/domain/usecases/notification_prefs.dart';
+import '../../features/notifications/domain/usecases/push.dart';
+import '../../features/notifications/domain/usecases/run_notification_action.dart';
+import '../../features/notifications/domain/usecases/sync_reminders.dart';
+import '../../features/notifications/domain/usecases/watch_first_activity.dart';
+import '../../features/notifications/presentation/bloc/notification_permission/notification_permission_bloc.dart';
+import '../../features/notifications/presentation/bloc/notifications/notifications_bloc.dart';
+import '../../features/notifications/presentation/bloc/notifications_inbox/notifications_inbox_bloc.dart';
 import '../../features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import '../../features/goals/data/datasources/goals_athlete_data_source.dart';
 import '../../features/goals/data/datasources/goals_remote_data_source.dart';
@@ -346,6 +363,9 @@ final sl = GetIt.instance;
 ///   guardan en el equipo para usarlas sin señal. Mapas, calendario,
 ///   recordatorios, cámara, logos y compartir fuera dicen «Muy pronto»
 ///   ([UnavailableEventDevice]) hasta decidir los paquetes.
+/// - Notificaciones: servidor, push y recordatorios simulados (sin
+///   paquetes). Con [notificationArrivalAfter] llega una nueva sola, una vez,
+///   para ver el aviso y la campana (`null` la apaga).
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
@@ -378,6 +398,11 @@ Future<void> initDependencies({
   EventsRemoteDataSource? eventsRemote,
   EventsLocalDataSource? eventsLocal,
   EventDevice? eventDevice,
+  NotificationsRemoteDataSource? notificationsRemote,
+  PushNotificationsDataSource? pushNotifications,
+  LocalRemindersDataSource? localReminders,
+  NotificationsLocalDataSource? notificationsLocal,
+  Duration? notificationArrivalAfter = const Duration(seconds: 20),
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -1148,6 +1173,7 @@ Future<void> initDependencies({
       () => EventsRepositoryImpl(remote: sl(), local: sl(), viewer: _viewer),
     )
     ..registerLazySingleton(() => CancelEvent(sl()))
+    ..registerLazySingleton(() => DeclineEventInvite(sl()))
     ..registerLazySingleton(() => CheckIn(sl()))
     ..registerLazySingleton(() => ExportEventToCalendar(sl()))
     ..registerLazySingleton(() => FindNearbyCity(sl()))
@@ -1235,6 +1261,102 @@ Future<void> initDependencies({
         reminder: sl(),
         link: sl(),
         share: sl(),
+      ),
+      dispose: (bloc) => bloc.close(),
+    );
+
+  // ── Notificaciones ────────────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<PushNotificationsDataSource>(
+      () => pushNotifications ?? FakePushNotificationsDataSource(),
+    )
+    ..registerLazySingleton<LocalRemindersDataSource>(
+      () => localReminders ?? FakeLocalRemindersDataSource(),
+    )
+    ..registerLazySingleton<NotificationsLocalDataSource>(
+      () => notificationsLocal ?? SecureNotificationsLocalDataSource(),
+    )
+    ..registerLazySingleton<NotificationsRemoteDataSource>(
+      () =>
+          notificationsRemote ??
+          FakeNotificationsRemoteDataSource(
+            push: switch (sl<PushNotificationsDataSource>()) {
+              final FakePushNotificationsDataSource push => push,
+              _ => null,
+            },
+            arrivalAfter: notificationArrivalAfter,
+          ),
+      dispose: (r) {
+        if (r is FakeNotificationsRemoteDataSource) r.dispose();
+      },
+    )
+    ..registerLazySingleton<NotificationsRepository>(
+      () => NotificationsRepositoryImpl(
+        remote: sl(),
+        push: sl(),
+        reminders: sl(),
+        local: sl(),
+        viewer: _viewer,
+      ),
+      dispose: (r) {
+        if (r is NotificationsRepositoryImpl) r.dispose();
+      },
+    )
+    ..registerLazySingleton(() => GetNotifications(sl()))
+    ..registerLazySingleton(() => RefreshUnreadCount(sl()))
+    ..registerLazySingleton(() => MarkNotificationRead(sl()))
+    ..registerLazySingleton(() => MarkAllNotificationsRead(sl()))
+    ..registerLazySingleton(() => DeleteNotification(sl()))
+    ..registerLazySingleton(() => RestoreNotification(sl()))
+    ..registerLazySingleton(() => WatchNotifications(sl()))
+    ..registerLazySingleton(
+      () => RunNotificationAction(
+        sl(),
+        getClub: sl(),
+        answerRequest: sl(),
+        getEvent: sl(),
+        joinEvent: sl(),
+        declineInvite: sl(),
+      ),
+    )
+    ..registerLazySingleton(() => GetPushPermission(sl()))
+    ..registerLazySingleton(() => RequestPushPermission(sl()))
+    ..registerLazySingleton(() => RegisterDevice(sl()))
+    ..registerLazySingleton(() => PendingDestination(sl()))
+    ..registerLazySingleton(() => PermissionOffer(sl()))
+    ..registerLazySingleton(() => CheckInitialOpen(sl()))
+    ..registerLazySingleton(() => SyncReminders(sl()))
+    ..registerLazySingleton(() => WatchNotificationPrefs(sl()))
+    ..registerLazySingleton(() => SaveNotificationPrefs(sl(), sl()))
+    ..registerLazySingleton(() => WatchActivityDone(sl(), sl()))
+    ..registerFactory(
+      () => NotificationsInboxBloc(
+        getPage: sl(),
+        markRead: sl(),
+        markAll: sl(),
+        delete: sl(),
+        restore: sl(),
+        runAction: sl(),
+        watch: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => NotificationPermissionBloc(get: sl(), request: sl()),
+    )
+    // Uno solo: la campana, los avisos y la notificación tocada se ven en
+    // toda la app, con o sin sesión.
+    ..registerLazySingleton(
+      () => NotificationsBloc(
+        watch: sl(),
+        watchActivity: sl(),
+        refreshUnread: sl(),
+        syncReminders: sl(),
+        registerDevice: sl(),
+        getPermission: sl(),
+        offer: sl(),
+        checkInitialOpen: sl(),
+        watchPrefs: sl(),
+        markRead: sl(),
       ),
       dispose: (bloc) => bloc.close(),
     );

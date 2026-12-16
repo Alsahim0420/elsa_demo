@@ -136,25 +136,99 @@ class BodyMetrics {
   );
 }
 
+/// Horario de silencio (propuesto: no está en Penpot). Minutos desde la
+/// medianoche; si [start] es mayor que [end], cruza la medianoche
+/// (22:00 → 07:00). Mientras dura no suenan avisos ni recordatorios.
+class QuietHours {
+  const QuietHours({
+    this.enabled = false,
+    this.start = 22 * 60,
+    this.end = 7 * 60,
+  });
+
+  final bool enabled;
+  final int start;
+  final int end;
+
+  QuietHours copyWith({bool? enabled, int? start, int? end}) => QuietHours(
+    enabled: enabled ?? this.enabled,
+    start: start ?? this.start,
+    end: end ?? this.end,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is QuietHours &&
+      other.enabled == enabled &&
+      other.start == start &&
+      other.end == end;
+
+  @override
+  int get hashCode => Object.hash(enabled, start, end);
+}
+
+/// Qué avisos quiere recibir la persona (PER-014). Es la única fuente: el
+/// feature de notificaciones la lee y la guarda por el dominio de perfil.
+/// Cada casilla apaga a la vez el push, el aviso dentro de la app y los
+/// recordatorios de esa categoría. [social], [challenges], [coach] y
+/// [quietHours] son propuestos.
 class NotificationPrefs {
   const NotificationPrefs({
     this.events = true,
     this.clubs = true,
     this.trainingReminders = true,
+    this.social = true,
+    this.challenges = true,
+    this.coach = true,
+    this.quietHours = const QuietHours(),
   });
 
   final bool events;
   final bool clubs;
   final bool trainingReminders;
+  final bool social;
+  final bool challenges;
+  final bool coach;
+  final QuietHours quietHours;
 
   NotificationPrefs copyWith({
     bool? events,
     bool? clubs,
     bool? trainingReminders,
+    bool? social,
+    bool? challenges,
+    bool? coach,
+    QuietHours? quietHours,
   }) => NotificationPrefs(
     events: events ?? this.events,
     clubs: clubs ?? this.clubs,
     trainingReminders: trainingReminders ?? this.trainingReminders,
+    social: social ?? this.social,
+    challenges: challenges ?? this.challenges,
+    coach: coach ?? this.coach,
+    quietHours: quietHours ?? this.quietHours,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationPrefs &&
+      other.events == events &&
+      other.clubs == clubs &&
+      other.trainingReminders == trainingReminders &&
+      other.social == social &&
+      other.challenges == challenges &&
+      other.coach == coach &&
+      other.quietHours == quietHours;
+
+  @override
+  int get hashCode => Object.hash(
+    events,
+    clubs,
+    trainingReminders,
+    social,
+    challenges,
+    coach,
+    quietHours,
   );
 }
 

@@ -33,6 +33,7 @@ export 'elsa_metric.dart';
 export 'elsa_modal.dart';
 export 'elsa_navigation.dart';
 export 'elsa_notice.dart';
+export 'elsa_notification.dart';
 export 'elsa_option_group.dart';
 export 'elsa_page_scaffold.dart';
 export 'elsa_pressable.dart';

@@ -24,6 +24,11 @@ import 'package:app_elsa_360/features/profile/data/datasources/fake_profile_remo
 import 'package:app_elsa_360/features/profile/data/datasources/profile_photo_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/fake_onboarding_remote_data_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:app_elsa_360/features/notifications/data/datasources/fake_notifications_remote_data_source.dart';
+import 'package:app_elsa_360/features/notifications/data/datasources/local_reminders_data_source.dart';
+import 'package:app_elsa_360/features/notifications/data/datasources/notifications_local_data_source.dart';
+import 'package:app_elsa_360/features/notifications/data/datasources/push_notifications_data_source.dart';
+import 'package:app_elsa_360/features/notifications/domain/entities/push_permission.dart';
 import 'package:app_elsa_360/features/social/data/datasources/fake_social_remote_data_source.dart';
 import 'package:app_elsa_360/features/training/data/datasources/fake_training_remote_data_source.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -56,9 +61,17 @@ Future<void> initTestDependencies({
   FakeEventsRemoteDataSource? eventsRemote,
   EventsLocalDataSource? eventsLocal,
   EventDevice? eventDevice,
+  FakeNotificationsRemoteDataSource? notificationsRemote,
+  FakePushNotificationsDataSource? pushNotifications,
+  FakeLocalRemindersDataSource? localReminders,
+  NotificationsLocalDataSource? notificationsLocal,
 }) {
   final clubs =
       clubsRemote ?? FakeClubsRemoteDataSource(latency: Duration.zero);
+  // Permiso ya dado: «Activar notificaciones» solo sale en sus pruebas.
+  final push =
+      pushNotifications ??
+      FakePushNotificationsDataSource(status: PushPermission.granted);
   return initDependencies(
     authRemote: FakeAuthRemoteDataSource(latency: Duration.zero),
     socialAuth: FakeSocialAuthDataSource(
@@ -119,6 +132,14 @@ Future<void> initTestDependencies({
         ),
     eventsLocal: eventsLocal ?? InMemoryEventsLocalDataSource(),
     eventDevice: eventDevice,
+    pushNotifications: push,
+    notificationsRemote:
+        notificationsRemote ??
+        FakeNotificationsRemoteDataSource(latency: Duration.zero, push: push),
+    localReminders: localReminders ?? FakeLocalRemindersDataSource(),
+    notificationsLocal:
+        notificationsLocal ?? InMemoryNotificationsLocalDataSource(),
+    notificationArrivalAfter: null,
   );
 }
 

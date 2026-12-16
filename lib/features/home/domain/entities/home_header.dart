@@ -30,22 +30,17 @@ class PlanBadge {
 
 /// Datos de la cuenta que da el servidor para la barra superior.
 class HomeAccount {
-  const HomeAccount({
-    required this.premiumPeriod,
-    this.premiumDaysLeft = 0,
-    this.unreadNotifications = 0,
-  });
+  const HomeAccount({required this.premiumPeriod, this.premiumDaysLeft = 0});
 
   /// Periodo si la persona tiene Premium.
   final PremiumPeriod premiumPeriod;
   final int premiumDaysLeft;
-  final int unreadNotifications;
 }
 
-/// Barra superior de Inicio: chip del plan y notificaciones sin leer.
+/// Barra superior de Inicio: chip del plan (el contador de la campana es
+/// de `features/notifications`).
 class HomeHeader {
-  const HomeHeader({required this.plan, this.unreadNotifications = 0});
+  const HomeHeader({required this.plan});
 
   final PlanBadge plan;
-  final int unreadNotifications;
 }

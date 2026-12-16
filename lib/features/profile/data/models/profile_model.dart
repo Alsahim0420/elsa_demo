@@ -130,6 +130,12 @@ class PreferencesModel {
     this.notifyEvents = true,
     this.notifyClubs = true,
     this.notifyTrainingReminders = true,
+    this.notifySocial = true,
+    this.notifyChallenges = true,
+    this.notifyCoach = true,
+    this.quietHoursEnabled = false,
+    this.quietHoursStart = 22 * 60,
+    this.quietHoursEnd = 7 * 60,
   });
 
   factory PreferencesModel.fromJson(Map<String, dynamic> json) =>
@@ -141,6 +147,12 @@ class PreferencesModel {
     notifyEvents: p.notifications.events,
     notifyClubs: p.notifications.clubs,
     notifyTrainingReminders: p.notifications.trainingReminders,
+    notifySocial: p.notifications.social,
+    notifyChallenges: p.notifications.challenges,
+    notifyCoach: p.notifications.coach,
+    quietHoursEnabled: p.notifications.quietHours.enabled,
+    quietHoursStart: p.notifications.quietHours.start,
+    quietHoursEnd: p.notifications.quietHours.end,
   );
 
   final DistanceUnit distanceUnit;
@@ -148,6 +160,14 @@ class PreferencesModel {
   final bool notifyEvents;
   final bool notifyClubs;
   final bool notifyTrainingReminders;
+  final bool notifySocial;
+  final bool notifyChallenges;
+  final bool notifyCoach;
+  final bool quietHoursEnabled;
+
+  /// Minutos desde la medianoche.
+  final int quietHoursStart;
+  final int quietHoursEnd;
 
   Map<String, dynamic> toJson() => _$PreferencesModelToJson(this);
 
@@ -158,6 +178,14 @@ class PreferencesModel {
       events: notifyEvents,
       clubs: notifyClubs,
       trainingReminders: notifyTrainingReminders,
+      social: notifySocial,
+      challenges: notifyChallenges,
+      coach: notifyCoach,
+      quietHours: QuietHours(
+        enabled: quietHoursEnabled,
+        start: quietHoursStart,
+        end: quietHoursEnd,
+      ),
     ),
   );
 }

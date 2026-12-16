@@ -21,7 +21,6 @@ void main() {
       expect(s.headerStatus, HomeSectionStatus.ready);
       expect(s.header!.plan.kind, PlanBadgeKind.trial);
       expect(s.header!.plan.daysLeft, 5);
-      expect(s.header!.unreadNotifications, 3);
 
       final training = s.training!;
       expect(training.activeGoal!.goal.name, 'Maratón de Medellín');

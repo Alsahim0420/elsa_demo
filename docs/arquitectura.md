@@ -32,14 +32,15 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 17. [Clubes](#clubes)
 18. [Retos](#retos)
 19. [Eventos](#eventos)
-20. [Errores](#errores)
-21. [Tema y componentes](#tema-y-componentes)
-22. [Textos y localización](#textos-y-localización)
-23. [Generación de código](#generación-de-código)
-24. [Pruebas](#pruebas)
-25. [Cómo agregar un feature](#cómo-agregar-un-feature)
-26. [Comandos](#comandos)
-27. [Simulado y pendiente](#simulado-y-pendiente)
+20. [Notificaciones](#notificaciones)
+21. [Errores](#errores)
+22. [Tema y componentes](#tema-y-componentes)
+23. [Textos y localización](#textos-y-localización)
+24. [Generación de código](#generación-de-código)
+25. [Pruebas](#pruebas)
+26. [Cómo agregar un feature](#cómo-agregar-un-feature)
+27. [Comandos](#comandos)
+28. [Simulado y pendiente](#simulado-y-pendiente)
 
 ---
 
@@ -92,6 +93,7 @@ lib/
     clubs/                  Clubes: Comunidad, detalle, miembros y roles, contenido y beneficio (Penpot · 10, solo móvil)
     challenges/             Retos de ELSA y de los clubes: lista, detalle, ranking, avance y celebración (Penpot · 11, solo móvil)
     events/                 Eventos y salidas: agenda, detalle, inscripción, pagos, gestión, Mis QRs y puerta (Penpot · 12, solo móvil)
+    notifications/          Campana, bandeja, avisos, push y recordatorios del teléfono, permiso (Penpot · 13, solo móvil)
     design_system/          Galería de componentes (ruta /sistema-de-diseno)
 test/
   features/<feature>/       Pruebas unitarias y de widget por feature
@@ -215,6 +217,7 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 
 - Nombres en [`AppRoutes`](../lib/app/router/app_routes.dart): `/` (arranque), `/login`, `/registro`, `/verificar`, `/recuperar`, `/cuenta-desactivada`, `/inicio`, `/bienvenida` (dispositivo de entrada), `/dispositivos` (desde Inicio), `/sistema-de-diseno`, y de objetivos `/objetivo`, `/plan-de-carrera/nuevo`, `/mi-propia-carrera`, `/plan-de-carrera/datos`, `/plan-de-carrera`, `/sesion`, y de integraciones `/integraciones` (Dispositivos, ACT-003), `/integraciones/vuelta` (vuelta de OAuth, ACT-004), `/integraciones/salud` (permiso de salud, ACT-006) y `/compartir-ubicacion` (ACT-007/008), y de perfil `/perfil/editar` (PER-006), `/perfil/datos` (PER-007), `/perfil/zonas` (PER-012), `/perfil/disponibilidad` (PER-013), `/perfil/nutricion` (PER-016), `/perfil/preferencias` (PER-014) y `/perfil/privacidad` (PER-015), y del coach `/coach/conversacion` (COA-004 fuera del shell, para entrar desde `/sesion`) y del feed social `/deportistas` (FEED-011), `/publicacion` (detalle), `/deportista` (perfil público), `/publicar` y `/publicacion/visibilidad` (FEED-014), y de clubes `/clubes` (buscar), `/club` (CLUB-023), `/club/datos` (crear o editar), `/club/miembros`, `/club/chat` (CLUB-029), `/club/beneficio` (CLUB-034), `/club/beneficio/codigo` (CLUB-035) y `/club/publicar` (CLUB-032, nuevo destacado), y de eventos `/eventos` (EVT-002/003 como pantalla propia), `/eventos/pasados`, `/evento` (EVT-010), `/evento/datos` (EVT-005 y EVT-004, crear o editar; también CLUB-030), `/evento/gestion` (EVT-014/015/016), `/evento/validar` (EVT-026), `/mis-qrs` (EVT-024) y `/mis-qrs/entrada` (EVT-025), y de retos `/reto` (RET-009 a RET-014; `ChallengeArgs` puede abrir una pestaña) y `/reto/datos` (CLUB-031, crear o editar) (todas en `AppRoutes.signedIn`). Mi Perfil (PER-004/005) no es ruta: es la pestaña Perfil de `/inicio`; «Tu equipo» y la conversación del coach tampoco: son la pestaña Coach. `/dispositivos` sigue siendo la pantalla de dispositivos del onboarding.
 - Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`, `OAuthReturnArgs(provider, linkedElsewhere:)`, `ZonesArgs(sport:, metric:)`, `CoachChatArgs(agentId:, origin:, sessionId:)`, `PostArgs(postId, focusComment:)`, `AthleteArgs(athleteId)`, `ComposePostArgs(sessionId:, achievement:)`, `PostVisibilityArgs(title:, selected:)`, `ClubArgs(clubId, name:, section:)`, `ClubFormArgs`, `ChallengeArgs(challengeId, tab:)`, `ChallengeFormArgs(clubId, editing:)`, `ClubContentFormArgs(clubId)`, `EventsArgs(mine:)`, `EventArgs(eventId)`, `EventFormArgs(eventId:, clubId:)`, `TicketArgs(ticket)`, `ClubBenefitCodeArgs`). `/perfil/zonas` sin argumentos abre Ciclismo · Potencia. Una ruta de objetivos, de un club, `/evento`, `/evento/gestion` o `/mis-qrs/entrada` sin sus argumentos abre Inicio; `/integraciones/vuelta` sin argumentos abre Dispositivos.
+- **Notificaciones no tiene rutas**: la bandeja (NOT-005) y «Activar notificaciones» (NOT-001) son hojas sobre `/inicio`, y tocar una notificación abre una ruta que ya existe (ver [Notificaciones](#notificaciones)).
 - `/inicio` es el contenedor de la app con sesión (`HomeShellPage`): barra superior, navegación inferior y un `IndexedStack` con las cinco pestañas (`HomeTab`: Inicio, Entreno, Coach, Comunidad, Perfil). `HomeArgs(tab:)` abre una pestaña concreta. Las pestañas no son rutas: cada una conserva su estado al cambiar, y las pantallas de detalle (`/sesion`, `/objetivo`…) se abren encima con el `Navigator` principal. No hay `Navigator` por pestaña ni go_router.
 - Entreno tiene secciones con chips (`TrainingSection`: Hoy, Semana, Histórico, Nutrición, Bienestar) que tampoco son rutas: las guarda el contenedor. `HomeArgs(tab: HomeTab.training, trainingSection: TrainingSection.week)` abre Entreno en Semana; el calendario de la barra superior hace lo mismo.
 - [`authRedirect(status, location)`](../lib/app/router/auth_redirect.dart) es **pura y probada** (no cambió con el perfil: desactivar la cuenta deja `deactivated` y eliminarla o cerrar sesión, `unauthenticated`). Devuelve la ruta destino o `null` si se permite:
@@ -239,6 +242,7 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 | `authenticated` / `termsPending` | `done` | `/inicio` (y `/dispositivos` y las rutas de objetivos), tenga o no objetivo: «sin objetivo» se resuelve dentro de Inicio con la tarjeta «Define tu meta» |
 
 - Se aplica en dos sitios: en `AppRouter.onGenerateRoute` (navegación directa) y en `ElsaApp` cuando cambia la sesión (`pushNamedAndRemoveUntil`). `CurrentRouteObserver` recuerda la ruta actual (ignora hojas y diálogos).
+- **Notificación tocada sin sesión**: `authRedirect` y `appRedirect` no cambiaron. `canOpenDestination(status, stage)` (en `app_redirect.dart`, probada) solo dice que sí con `authenticated` y el onboarding `done` (con `termsPending` la hoja de términos está encima). Si no, `ElsaApp` guarda el destino (`PendingDestination`, en memoria) y lo abre encima de Inicio en cuanto se puede, tras la redirección normal.
 
 ## Ambientes
 
@@ -319,7 +323,7 @@ Feature `features/home/` (Penpot · «04 · Inicio», solo móvil: INI-002 e INI
 | Feed social / Mi feed | `HomeFeedSliver` (ver [Feed social](#feed-social)) | `SocialFeedBloc` y `MyFeedBloc` |
 | Cargando, Demora, Cuenta nueva, Con carrera en la ventana | variantes de estado | — |
 
-- **Dominio**: `HomeHeader` (`PlanBadge` + notificaciones), `TrainingSnapshot` (`ActiveGoal`, sesión de hoy, avance de la semana), `HomeHighlights` (`CommunityEvent`, mensaje del coach); `HomeFailure`.
+- **Dominio**: `HomeHeader` (`PlanBadge`; el número de la campana ya no viene de Inicio: lo da `NotificationsBloc`, ver [Notificaciones](#notificaciones)), `TrainingSnapshot` (`ActiveGoal`, sesión de hoy, avance de la semana), `HomeHighlights` (`CommunityEvent`, mensaje del coach); `HomeFailure`.
 - **Sin duplicar objetivos**: el entreno sale de los casos de uso de objetivos (`GetActiveGoal`, `GetWeekSessions`); el chip, de `GetSubscriptionTier` (Free → «Quiero ser Premium») más el periodo de Premium que da Inicio. «Quiero ser Premium» usa `StartPremium`. Inicio nunca importa `data/` de otro feature.
 - **Casos de uso propios**: `GetHomeHeader`, `GetTrainingSnapshot`, `GetHomeHighlights`.
 - **`HomeBloc`** (`HomeStarted`, `HomeRefreshed`, `HomePremiumRequested`, `HomeSlowLoadDetected`): carga barra, entreno y destacados a la vez, cada uno con su `HomeSectionStatus`. Si una parte falla, las demás se ven y sale «¿Problemas al cargar? Desliza para refrescar.». Si la carga pasa de `homeSlowAfter` (6 s; cero en pruebas) marca la demora. Al refrescar, lo que falla conserva lo que ya se veía.
@@ -670,6 +674,61 @@ Se descartaron los de escritorio (EVT-001, EVT-006, EVT-014, EVT-021 y EVT-028 e
 
 Además responde 403 `forbidden` y 404 `not_found`. El cupo, la lista de espera, el pago y el límite del plan los decide el servidor: la app solo se adelanta. Los recordatorios (correo, push y WhatsApp) los envía el backend.
 
+## Notificaciones
+
+Feature `features/notifications/` (Penpot · «13 · Notificaciones», solo móvil). Se descartaron los dos tableros de escritorio de NOT-002.
+
+| Tablero (Penpot) | Dónde | Bloc |
+|---|---|---|
+| NOT-001 Hoja de activación de push (Primera actividad, Mostrada, Error al activar) | hoja sobre Inicio (`showNotificationPermissionSheet`) y fila de Preferencias | `NotificationPermissionBloc` |
+| NOT-005 Campana (con «9+») | `HomeTopBar` (`ElsaNotificationBell`) | `NotificationsBloc` (global) |
+| NOT-005 Bandeja (Con avisos, Todas leídas; oscuro y claro) | hoja (`showNotificationsSheet`) | `NotificationsInboxBloc` |
+| Propuesto: aviso dentro de la app al llegar una | `NotificationsListener` en `HomeShellPage` (`showElsaInAppNotice`) | `NotificationsBloc` |
+| PER-014 Preferencias (casillas ampliadas y horario de silencio) | `/perfil/preferencias` | `PreferencesBloc` |
+
+- **Una sola fuente**: `NotificationsRepositoryImpl` guarda lo último de cada notificación y el contador; publica `changes` (`NotificationChange`), `unreadCount`, `incoming` (llegó con la app abierta) y `opened` (tocada en el teléfono). La campana, la bandeja y el aviso parten de ahí. Al cambiar de cuenta se olvida lo de memoria y el contador vuelve a 0.
+- **`NotificationsBloc`** (lazySingleton, lo da `ElsaApp`): contador, aviso al llegar, notificación tocada y la hoja de permiso. `NotificationsStarted` (al abrir Inicio) pide el contador, registra el teléfono si hay permiso y programa los recordatorios. Escucha las preferencias del perfil: al cambiarlas reprograma.
+- **Optimista**: leer una, «Marcar todas», borrar (deslizar, con «Deshacer») y Aceptar / Rechazar se ven al instante y vuelven con un aviso si falla.
+- **Acciones en línea** (`RunNotificationAction`): las hace el dominio del dueño, nunca `data/` de otro feature. Solicitud de un club → `GetClub` + `AnswerJoinRequest` (clubes); invitación a un evento → `GetEvent` + `JoinEvent` al aceptar, `DeclineEventInvite` al rechazar (eventos). Después se avisa al servidor de notificaciones (`recordAnswer`); si eso falla, la acción ya quedó hecha.
+- **Destino** (`NotificationRouter`, puro y probado): tipo + datos → `NotificationDestination`. Presentación lo traduce a una ruta (`notificationRoute`). Si el servidor dice que el contenido ya no está (`target.available = false`) o el tipo de destino es desconocido, va a la sección de la categoría y avisa «Este contenido ya no está disponible». Un tipo desconocido se ignora.
+- **Preferencias** (fuente: el perfil, `NotificationPrefs`): cada categoría apaga a la vez el push, el aviso dentro de la app y los recordatorios del teléfono; la insignia cuenta igual. Se leen con `WatchNotificationPrefs` y se guardan con `SaveNotificationPrefs` (por `UpdatePreferences`). El push lo filtra el backend con las mismas preferencias.
+- **Horario de silencio** (propuesto, `NotificationRules`, puro y probado con reloj fijo): incluye el inicio y no el final; si cruza la medianoche va de noche a mañana; no se puede empezar y terminar a la misma hora (`QuietHoursValidator`). Dentro del silencio no sale el aviso y los recordatorios se corren al final del silencio.
+- **Permiso** (NOT-001): la hoja sale una sola vez, con la primera actividad (sincronizada o sesión hecha, `WatchActivityDone`), si el permiso aún no se pidió (`PermissionOffer`, guardado por persona en `flutter_secure_storage`). Concedido → registra el teléfono y muestra «Notificaciones activadas»; negado → el aviso de error de Penpot. En Preferencias, una fila explica cómo activarlo; con el permiso negado lleva a «Abrir ajustes» («Muy pronto»).
+- **Agrupar y edad** (`NotificationGrouping`, propuesto: Penpot no agrupa): Hoy, Ayer, Esta semana, Anteriores, por día de calendario; «Ahora», «hace 5 min», «hace 2 h», «hace 3 días» y la fecha pasada una semana.
+
+**Inventario** (`NotificationType`; categoría → destino):
+
+| Tipo | Categoría | Destino | Acción en línea |
+|---|---|---|---|
+| `postLiked`, `postCommented` | social | `/publicacion` (comentarios al frente si es un comentario) | — |
+| `newFollower` | social | `/deportista` | — |
+| `clubJoinRequest` | clubes | `/club` | Aceptar / Rechazar (administro) |
+| `clubRequestAccepted`, `clubRoleChanged` | clubes | `/club` | — |
+| `clubMessage` | clubes | `/club/chat` | — |
+| `clubEventCreated` | clubes | `/evento` | — |
+| `eventInvite` | eventos | `/evento` | Aceptar (me inscribe) / Rechazar |
+| `eventRegistered`, `eventWaitlistPromoted`, `eventCancelled`, `eventReminder` | eventos | `/evento` | — |
+| `challengeStarted`, `challengeEndingSoon`, `challengeGoalReached`, `clubChallengeCreated` | retos | `/reto` | — |
+| `sessionToday` | entreno | `/sesion` | — |
+| `coachMessage` | coach | `/coach/conversacion` | — |
+| sin contenido | — | Inicio (social), Comunidad · Clubes, Retos o Eventos, Entreno o Coach | — |
+
+**Contrato del backend** (`NotificationsRemoteDataSource`, JSON en snake_case con los enums por su nombre; las rutas son una propuesta):
+
+| Para | Petición | Respuesta |
+|---|---|---|
+| Bandeja | `GET /me/notifications?cursor=` (10 por página, más nuevas primero) | `{items, next_cursor, unread_count}`; cada una `{id, type, created_at, read, actor: {id, name, photo_url}, others_count, club_name, event_at, admin, preview, target: {kind, id, name, available}, action: {kind, state, request_id}}` |
+| Contador | `GET /me/notifications/unread-count` | número |
+| Leer una / todas | `POST /me/notifications/{id}/read` · `POST /me/notifications/read-all` | — |
+| Borrar y deshacer | `DELETE /me/notifications/{id}` · `POST /me/notifications/{id}/restore` | — |
+| Acción respondida | `PUT /me/notifications/{id}/action {state}` | — (la acción la hace el feature dueño) |
+| Registrar el teléfono | `PUT /me/devices {token, platform, time_zone, locale}` | — |
+| Recordatorios | `GET /me/reminders` | `[{at, notification}]` |
+| Rechazar invitación (eventos) | `DELETE /events/{id}/invitation` | — |
+| Preferencias (perfil) | dentro de `preferences` | `notify_events`, `notify_clubs`, `notify_training_reminders`, `notify_social`, `notify_challenges`, `notify_coach`, `quiet_hours_enabled`, `quiet_hours_start`, `quiet_hours_end` (minutos desde las 0:00) |
+
+El push lleva el mismo JSON de una notificación como datos. El backend debe aplicar las mismas preferencias y el mismo silencio (en la zona del teléfono) antes de enviar, y marcar `available: false` cuando el contenido ya no existe.
+
 ## Errores
 
 - `Failure` (base) → cada feature define el suyo (p. ej. `AuthFailure` con `AuthFailureType`).
@@ -692,6 +751,7 @@ Además responde 403 `forbidden` y 404 `not_found`. El cupo, la lista de espera,
 - Componentes del feed (`elsa_social.dart`): `ElsaActivityCard` + `ElsaAuthorHeader`, `ElsaActivityPanel` (mapa o frecuencia cardiaca, que en Penpot son un hueco con icono), `ElsaReactionBar`, `ElsaPersonPhoto`, `ElsaAthleteRow` y `ElsaFollowButton` (FEED-011). Propuestos: `ElsaPostPhoto`, `ElsaCommentTile` y `ElsaListFooter`. Ampliados: `ElsaButtonVariant.textBrand`, `icon` en `ElsaScreenState`, `minHeight` en `ElsaSelectableCard` y `trailing` en `ElsaPageScaffold`.
 - Componentes de clubes (`elsa_club.dart`): `ElsaClubLogo`, `ElsaClubHeader` (CLUB-023), `ElsaClubTile` (CLUB-021), `ElsaRequestsCard` + `ElsaRequestRow` (CLUB-027), `ElsaHighlightCard` (texto, foto y ruta, CLUB-023), `ElsaFactLine` (CLUB-024) y `ElsaCodePanel` (hueco del QR, CLUB-035). `ElsaDigitsMask` (`elsa_digits_mask.dart`) pone solo las separaciones de fecha y hora. Ampliados: `ElsaMediaListItem` (`detail`, `titleMaxLines`), `ElsaAvatarStack` (`total`), `ElsaProgressBar` (`muted`), `ElsaChatBubble.person`, `ElsaCtaCard` (`actionLabel` opcional) y `ElsaLoadMore` (antes privado del feed). Los miembros usan `ElsaAthleteRow` y el beneficio, `ElsaCtaCard`.
 - Componentes de retos (`elsa_challenge.dart`): `ElsaPaceLine` («Ritmo y señal», RET-013), `ElsaStatusBox` («Participando», RET-013) y `ElsaRankingRow` (RET-009, con la fila propia sobre `bg.selected`). Propuesto: `ElsaCelebration` (anillo, trofeo y destellos dibujados a mano, sin paquetes; con movimiento reducido sale quieto). Ampliado: `ElsaListRow` (`maxLines`, para las reglas).
+- Componentes de notificaciones (`elsa_notification.dart`): `ElsaSheetHeader` y `ElsaHeaderSheet` (cabecera e «Hoja inferior (SD 11.20)» de NOT-001 y NOT-005), `ElsaNotificationItem` + `ElsaNotificationActions` («Ítem de la bandeja», NOT-005). Propuestos: `ElsaGroupHeader` (Hoy, Ayer…), `ElsaSwipeToDelete` (deslizar para borrar, con acción de accesibilidad «Borrar»), `ElsaInAppNotice` + `showElsaInAppNotice` (aviso arriba al llegar una, se va solo; respeta `ElsaMotion.reduce`). El número de `ElsaNotificationBell` cambia con una escala corta.
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
 - Marca: el logo oficial está en `assets/logos/` (SVG y PNG en blanco, negro y verde); `ElsaLogo` usa el SVG verde teñido con `color.logo`. Los originales de Illustrator (`assets/vectores-ai/`) son fuente de diseño y **no** se empaquetan en la app.
@@ -735,6 +795,7 @@ Pautas:
 - Feed social: `SocialWorld` (en `social_test_helpers.dart`) arma los repositorios reales de social, perfil y objetivos con fuentes sin latencia. El flujo (`social_flow_test.dart`) usa teléfono de 390 × 844 y de 320 × 568 con tema claro y letra al 130 %.
 - Clubes: `ClubsWorld` (en `clubs_test_helpers.dart`) arma el repositorio real con el simulador sin latencia; `flush()` deja llegar los cambios del stream antes de mirar el estado. El flujo (`clubs_flow_test.dart`) recorre unirse, solicitar, salir, roles, formularios, chat y beneficio en teléfono, también a 320 × 568 con tema claro y letra grande.
 - Retos: `ChallengesWorld` (en `challenges_test_helpers.dart`) une los repositorios reales de retos, clubes, objetivos e integraciones, con Garmin listo para traer una salida de 27,4 km de hoy. `challenges_domain_test.dart` prueba las reglas con hora fija; `challenges_flow_test.dart` recorre en teléfono unirse, sumar, celebrar, compartir, ranking, salir, filtros, crear y cerrar, también a 320 × 568 con tema claro y letra grande.
+- Notificaciones: `NotificationsWorld` (en `notifications_test_helpers.dart`) usa las dependencias de la app con los simuladores sin latencia y el perfil de Laura cargado; el permiso parte sin pedir. `notifications_domain_test.dart` prueba destinos, grupos, silencio y validadores con hora fija; `notifications_blocs_test.dart`, bandeja, acciones, contador, preferencias y permiso; `notifications_flow_test.dart` recorre en teléfono el aviso, la campana, la bandeja, aprobar una solicitud, apagar un tipo, abrir sin sesión y 320 × 568 con tema claro y letra grande. En las demás pruebas el permiso ya está dado para que la hoja no aparezca.
 - Coach: `coach_domain_test.dart` (validadores, simulador, repositorio, contexto, propuestas y modelos), `coach_bloc_test.dart` (respuesta completa, error a mitad y reenviar, sin conexión, rechazado, detener, cerrar, cupo, propuestas, receta, borrar historial) con el repositorio real y el simulador sin pausas (detener usa 20 ms entre trozos). `coach_flow_test.dart` prueba en teléfono abrir el coach, enviar, sugerencias, aceptar una propuesta y verla en Entreno, reenviar tras un error, cupo, receta, borrar historial, entrar desde `/sesion` y el tema claro. Sin `pumpAndSettle` mientras se ven los tres puntos o esqueletos.
 
 ## Cómo agregar un feature
@@ -761,12 +822,12 @@ flutter build apk --dart-define-from-file=.env.prod
 
 ## Simulado y pendiente
 
-- **Simulado**: correo/contraseña, registro, verificación, recuperación, términos y reactivar cuenta (`FakeAuthRemoteDataSource`); backend de onboarding, conexión de dispositivos y permiso de salud (`FakeOnboardingRemoteDataSource`, `FakeHealthPermissionService`). Inicio: periodo de Premium, notificaciones, próximo evento y mensaje del coach (`FakeHomeRemoteDataSource`, con banderas para hacer fallar cada parte). En la app la persona ya está unida a «Maratón de Medellín» con el 40 % del plan (`FakeGoalsRemoteDataSource(activeGoalId:)`).
+- **Simulado**: correo/contraseña, registro, verificación, recuperación, términos y reactivar cuenta (`FakeAuthRemoteDataSource`); backend de onboarding, conexión de dispositivos y permiso de salud (`FakeOnboardingRemoteDataSource`, `FakeHealthPermissionService`). Inicio: periodo de Premium, próximo evento y mensaje del coach (`FakeHomeRemoteDataSource`, con banderas para hacer fallar cada parte). En la app la persona ya está unida a «Maratón de Medellín» con el 40 % del plan (`FakeGoalsRemoteDataSource(activeGoalId:)`).
 - **Simulado en objetivos y plan** (`FakeGoalsRemoteDataSource`): catálogo (5 objetivos), búsqueda, sugerencias y 409; ranking (lleno, vacío y con estadísticas apagadas); unirse y plan actual; rutas propuestas por nombre; generación del plan (fórmula de ritmo, tramos, hitos, hidratación y nutrición por hora) con 1,5 s de espera; regeneraciones (3); cambio de fecha; sesiones de la semana relativas a hoy (hecha, saltada, hoy, mañana), marcar como hecha, deshacer en 72 h, mover y enviar al dispositivo; suscripción Free y «Quiero ser Premium» sin pagos. Lo único real es elegir y leer el GPX.
 - **Pendiente en objetivos y plan**: backend real; pagos de Premium; «Ver todo lo que incluye Premium» (muestra «Muy pronto»); diseño de escritorio (se ve la versión móvil centrada); el gráfico de cada bloque de la sesión (hoy el hueco de SD 11.18); puente de mantenimiento si el objetivo está a más de 24 semanas; desde dónde se entra a objetivos (hoy, la tarjeta provisional de Entreno). En macOS se añadió `com.apple.security.files.user-selected.read-only` para el selector de archivos.
 - **Simulado en Entreno** (`FakeTrainingRemoteDataSource`): rendimiento de hoy como en Penpot (Fitness 56, Fatiga 57, Forma -1, ACWR 0,59, ramp-up +0, «Óptimo») y una curva suave para los demás días; mensaje del coach; recuperación con Garmin Health (HRV 62 ms, FC en reposo 58 ppm, sueño 7 h 20 min) o sin dispositivo hasta guardarla a mano; zonas de FC con FC máx 192; banderas para hacer fallar cada parte. Las sesiones vienen del simulado de objetivos: la semana actual (hecha, saltada, hoy, mañana), 4 semanas atrás y la siguiente.
 - **Pendiente en Entreno**: escritorio y tableta (ENT-001 a ENT-005, incluido el límite de 4 semanas hacia adelante, que solo aparece en escritorio); Histórico, Nutrición y Bienestar («Muy pronto»); zonas de potencia; las gráficas de líneas son propuestas (Penpot solo tiene columnas); «Hablar con coach» abre la conversación con el coach; pagos reales de Premium.
-- **Pendiente en Inicio**: escritorio y tableta (INI-001, se acordó solo móvil); campana, Configuración, fila del evento y chip de Premium activo («Muy pronto»); pagos reales.
+- **Pendiente en Inicio**: escritorio y tableta (INI-001, se acordó solo móvil); Configuración, fila del evento y chip de Premium activo («Muy pronto»); pagos reales.
 - **Simulado en integraciones** (`FakeIntegrationsRemoteDataSource`, `FakeProviderAuthDataSource`, `FakeHealthDataSource`): Strava conectado (última sincronización hoy, 6:12 a. m.), Garmin con reconexión necesaria, Polar con error y el resto desconectado; banderas para cuenta ligada a otro perfil, sincronización fallida, autorización cancelada y permiso negado. La primera sincronización de cada proveedor trae una salida en bici de hoy y un rodaje de hace dos días; Apple Health, una salida en bici de hoy.
 - **Simulado en compartir mi ubicación** (`FakeLiveTrackingRemoteDataSource`, `FakeLocationDataSource`): contacto «Marta Gómez · 300 123 4567» y estatura 1,74 m solo sin perfil (en la app salen del perfil), seguimiento abierto en otro lado, números sin WhatsApp y permiso de ubicación que se concede al abrir Ajustes.
 - **Pendiente en integraciones**: historial, filtros, detalle y registro manual de actividades (no hay diseño); Health Connect en Android; escritorio (ACT-001), «Próximamente» de ACT-003 y la página web pública del seguimiento (ACT-009); logos de Hammerhead y Apple Health. Las integraciones del onboarding (`features/onboarding`, `/dispositivos`) son otra fuente de verdad: falta unificarlas. Paquetes y permisos por decidir (no se agregó ninguno):
@@ -791,7 +852,7 @@ flutter build apk --dart-define-from-file=.env.prod
 - **Pendiente en clubes**: backend real (contrato arriba); escritorio (CLUB-017 a CLUB-019: panel del club, otorgar beneficio y asistencia por CSV); QR real (necesita un paquete, p. ej. `qr_flutter`) y escaneo en la tienda (CLUB-036, cámara); elegir logo, foto y ruta de un destacado (`ClubMediaSource`, hoy «Muy pronto»); compartir la invitación (hoy copia el enlace); chat en tiempo real (sección 16); fijar o borrar un destacado ya publicado; avisos. Los eventos del club están en [Eventos](#eventos). Falta que diseño valide lo propuesto: búsqueda, crear y editar club, miembros y roles, menú ⋯ del club, esqueletos, errores y vacíos, textos, y los límites de los campos. Contradicciones de Penpot por aclarar: «Club Gran Fondo» sale como privado y como público, y en RET-010 el título («Rodar 16.000 km») no coincide con la meta del grupo (5.000 km).
 - **Simulado en retos** (`FakeChallengesRemoteDataSource`, 600 ms; fechas relativas a hoy; la lista completa está en el archivo). Para ver la celebración: unirse a «Rodar 20 km» y completar la sesión de hoy o sincronizar un dispositivo. «Rodar 100 km»: participo con 62 km y 41 en el ranking. «500 m de desnivel»: se llena justo al unirse. «Rodar 300 km»: unirse siempre falla. «Rodar 40 h»: lleno. «Rodar 400 km»: empieza en 5 días. «150.000 m de desnivel»: sin participantes. «Rodar 16.000 km»: meta muy exigente. Finalizados: «3 salidas de 60 km o más», «Correr 42 km» y «Rodar 250 km» (cerrado antes). De Elsa Club: tres. Banderas `failLoads`, `failMore`, `failSaves`, `failRecords`, `offline` y `emptyWorld`.
 - **Pendiente en retos**: backend real (contrato arriba); escritorio; insignias (sin diseño); imagen de cada reto; avisos. Falta que diseño valide lo propuesto: selector Clubes | Retos de Comunidad, celebración y compartir, lleno, cerrado y próximo, lista de clubes inscritos, hoja «Tipo de meta», editar y cerrar, confirmación al salir, esqueletos y errores, y los límites de «muy exigente».
-- **Simulado en eventos** (`FakeEventsRemoteDataSource`, 600 ms; fechas relativas a hoy; la lista completa está en el archivo). «Rodada ELSA x Ālma»: inscrita, con QR y sorteo. «Subida a La Calera»: inscribirse funciona. «Fondo nocturno por la Sabana»: lleno, entra a la lista de espera. «Fondo de la 80»: en espera (puesto 2). «Clásica ELSA»: de pago, se aprueba y pide los datos del perfil. «Rodada de pago rechazado»: no se aprueba. «Gran Fondo Pro»: gratis por ser Pro. «Gran Fondo Bogotá»: inscripción externa. «Trail Andes privado»: solicitar inscripción. «Vuelta al Embalse»: cancelado. «Rodadores del Norte»: inscribirse siempre falla. «Rodada en curso»: valido entradas (23 de 37; `QR-usado` → YA USADO, `QR-cancelado` → NO VÁLIDO, otro → NO ENCONTRADA). «Rodada del club hoy»: la organizo (pagos, recordatorios, inscribir asistente). «Gran Fondo Ciudad de México»: otra zona horaria. «Gran Fondo Medellín»: el de Inicio. Pasado «Vuelta a la Sabana»: se puede registrar como actividad. Soy staff de ELSA; el primer evento propio se crea y el segundo pide Premium. Banderas `failLoads`, `failMore`, `failSaves`, `offline` y `emptyWorld`.
+- **Simulado en eventos** (`FakeEventsRemoteDataSource`, 600 ms; fechas relativas a hoy; la lista completa está en el archivo). «Rodada ELSA x Ālma»: inscrita, con QR y sorteo. «Subida a La Calera»: inscribirse funciona. «Fondo nocturno a Zipaquirá»: lleno, entra a la lista de espera. «Fondo de la 80»: en espera (puesto 2). «Clásica ELSA»: de pago, se aprueba y pide los datos del perfil. «Rodada de pago rechazado»: no se aprueba. «Gran Fondo Pro»: gratis por ser Pro. «Gran Fondo Bogotá»: inscripción externa. «Trail Andes privado»: solicitar inscripción. «Vuelta al Embalse»: cancelado. «Rodadores del Norte»: inscribirse siempre falla. «Rodada en curso»: valido entradas (23 de 37; `QR-usado` → YA USADO, `QR-cancelado` → NO VÁLIDO, otro → NO ENCONTRADA). «Rodada del club hoy»: la organizo (pagos, recordatorios, inscribir asistente). «Gran Fondo Ciudad de México»: otra zona horaria. «Gran Fondo Medellín»: el de Inicio. Pasado «Vuelta a la Sabana»: se puede registrar como actividad. Soy staff de ELSA; el primer evento propio se crea y el segundo pide Premium. Banderas `failLoads`, `failMore`, `failSaves`, `offline` y `emptyWorld`.
 - **Pendiente en eventos**: backend real (contrato arriba) y pasarela Wompi; escritorio, correos, push y feria (tableros descartados); avisos. Paquetes por decidir (no se agregó ninguno; hoy dicen «Muy pronto»):
 
 | Para | Paquete | Permisos / notas |
@@ -806,3 +867,13 @@ flutter build apk --dart-define-from-file=.env.prod
 | «Cerca de mí» | `geolocator` | iOS: `NSLocationWhenInUseUsageDescription`; Android: `ACCESS_COARSE_LOCATION` |
 
   Falta que diseño valide lo propuesto: las reglas de tiempo (4 h, 2 h, 12 semanas), editar el evento, confirmación al cancelar, agenda por meses, «Pasados» como pantalla, el resultado «SIN QR», validar a mano, la hora del lugar en otra zona, «Registrar como actividad», esqueletos, errores y vacíos, y los textos marcados `// propuesto`.
+- **Simulado en notificaciones** (`FakeNotificationsRemoteDataSource`, 500 ms; horas relativas a ahora; la lista completa está en el archivo): 23 en la bandeja, 7 sin leer. La invitación de Andrés Rojas a «Subida a La Calera» (aceptar me inscribe), la solicitud de Carlos Mejía a «Grupeta La Calera» (se aprueba) y la de Valentina Cárdenas (siempre falla y vuelve), una publicación borrada y un club que ya no existe (no disponibles) y la invitación a «Rodadores del Norte» (falla al aceptar). En la app llega una nueva sola a los 20 s (`notificationArrivalAfter`); en pruebas, `simulateArrival` y `simulateTap`. Push simulado (`FakePushNotificationsDataSource`: concede el permiso salvo con `grant: false`) y recordatorios en memoria (`FakeLocalRemindersDataSource`: la sesión de hoy a las 6:00 p. m., «Rodada ELSA x Ālma» un día antes y «Rodar 20 km» dos días antes de terminar). Banderas `failLoads`, `failMore`, `failSaves`, `offline` y `emptyWorld`.
+- **Pendiente en notificaciones**: backend real (contrato arriba); escritorio (NOT-002); guardar el destino tocado sin sesión entre aperturas (hoy en memoria); abrir los ajustes del teléfono. Falta que diseño valide lo propuesto: grupos por día, deslizar para borrar con «Deshacer», «Aceptada» / «Rechazada», el aviso dentro de la app, esqueletos, errores y vacíos, las casillas nuevas y el horario de silencio en Preferencias, y los textos marcados `// propuesto`. En Penpot la solicitud es de «Andrés Rojas» a «Club Gran Fondo»; en el simulador es Carlos Mejía a «Grupeta La Calera», el club que administro. Paquetes y configuración nativa por decidir (no se agregó ninguno ni se tocaron `Info.plist`, `AndroidManifest.xml` ni archivos de Firebase):
+
+| Para | Paquete | Permisos / notas |
+|---|---|---|
+| Push | `firebase_core` + `firebase_messaging` | `GoogleService-Info.plist` y `google-services.json`; iOS: capacidad Push Notifications, `UIBackgroundModes: remote-notification` y llave APNs en Firebase; Android 13+: `POST_NOTIFICATIONS` |
+| Recordatorios del teléfono | `flutter_local_notifications` + `timezone` | Android: `SCHEDULE_EXACT_ALARM` (o `USE_EXACT_ALARM`) y `RECEIVE_BOOT_COMPLETED`; iOS: nada más |
+| Abrir los ajustes del permiso | `app_settings` (o `permission_handler`) | — |
+
+  Se implementan detrás de `PushNotificationsDataSource` y `LocalRemindersDataSource`; el resto de la app no cambia.

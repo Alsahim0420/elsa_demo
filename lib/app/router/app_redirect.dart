@@ -27,3 +27,9 @@ String? appRedirect(
       AppRoutes.signedIn.contains(location) ? null : AppRoutes.home,
   };
 }
+
+/// ¿Se puede abrir ya el destino de una notificación? Solo con la sesión
+/// completa (sin la hoja de términos encima) y el onboarding hecho. Si no,
+/// se guarda y se abre al llegar a Inicio; [authRedirect] no cambia.
+bool canOpenDestination(AuthStatus auth, OnboardingStage onboarding) =>
+    auth == AuthStatus.authenticated && onboarding == OnboardingStage.done;

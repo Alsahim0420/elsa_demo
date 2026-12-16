@@ -45,6 +45,9 @@ abstract interface class EventsRepository {
   Future<Result<void>> cancel(String id, String reason);
   Future<Result<void>> invite(String id, List<String> personIds);
 
+  /// Rechaza una invitación (desde la bandeja de notificaciones).
+  Future<Result<void>> declineInvite(String id);
+
   Future<Result<EventPayments>> getPayments(String id);
   Future<Result<void>> registerAttendee(String id, AttendeeDraft draft);
   Future<Result<void>> removeAttendee(String id, String personId);

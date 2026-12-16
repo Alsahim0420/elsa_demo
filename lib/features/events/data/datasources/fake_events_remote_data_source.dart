@@ -19,7 +19,7 @@ import 'events_remote_data_source.dart';
 ///   activo («Eres 1 de 37») y «¿Confirmas tu asistencia?».
 /// - «Subida a La Calera» ([openId]): gratis, cupos ilimitados: inscribirse
 ///   funciona.
-/// - «Fondo nocturno por la Sabana» ([fullId]): **cupo lleno** (50 / 50):
+/// - «Fondo nocturno a Zipaquirá» ([fullId]): **cupo lleno** (50 / 50):
 ///   al inscribirse entra a la **lista de espera**.
 /// - «Gran Fondo Bogotá» ([externalId]): OFICIAL, **inscripción externa** y
 ///   punto por confirmar.
@@ -288,7 +288,7 @@ class FakeEventsRemoteDataSource implements EventsRemoteDataSource {
     _add(
       _event(
         fullId,
-        'Fondo nocturno por la Sabana',
+        'Fondo nocturno a Zipaquirá',
         _bogota(4, 18),
         level: EventLevel.advanced,
         km: 90,
@@ -1040,6 +1040,16 @@ class FakeEventsRemoteDataSource implements EventsRemoteDataSource {
   Future<void> invite(String id, List<String> personIds) async {
     await _wait(fail: failSaves);
     (invited[id] ??= []).addAll(personIds);
+  }
+
+  /// Invitaciones rechazadas: evento → personas.
+  final Map<String, Set<String>> declined = {};
+
+  @override
+  Future<void> declineInvite(String id, PersonRef me) async {
+    await _wait(fail: failSaves || id == joinFailsId);
+    _raw(id);
+    (declined[id] ??= {}).add(me.id);
   }
 
   @override

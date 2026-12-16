@@ -18,6 +18,8 @@ import '../../../events/presentation/bloc/event_actions/event_actions_bloc.dart'
 import '../../../events/presentation/bloc/events/events_bloc.dart';
 import '../../../events/presentation/widgets/event_actions.dart';
 import '../../../coach/presentation/pages/coach_tab.dart';
+import '../../../notifications/presentation/bloc/notifications/notifications_bloc.dart';
+import '../../../notifications/presentation/widgets/notifications_listener.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
 import '../../../profile/presentation/bloc/profile/profile_bloc.dart';
 import '../../../profile/presentation/pages/profile_tab.dart';
@@ -86,11 +88,13 @@ class HomeShellPage extends StatelessWidget {
       child: ClubActionsListener(
         child: ChallengeActionsListener(
           child: EventActionsListener(
-            child: _HomeShell(
-              initialTab: args.tab,
-              initialSection: args.trainingSection,
-              initialCommunity: args.communitySection,
-              onToggleTheme: onToggleTheme,
+            child: NotificationsListener(
+              child: _HomeShell(
+                initialTab: args.tab,
+                initialSection: args.trainingSection,
+                initialCommunity: args.communitySection,
+                onToggleTheme: onToggleTheme,
+              ),
             ),
           ),
         ),
@@ -126,6 +130,13 @@ class _HomeShellState extends State<_HomeShell> {
   CoachOrigin _coachOrigin = CoachOrigin.tab;
 
   bool get _inCoachChat => _tab == HomeTab.coach && _coachAgent != null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Con sesión: contador, permiso y recordatorios (el bloc es global).
+    context.read<NotificationsBloc>().add(const NotificationsStarted());
+  }
 
   /// Navegación inferior.
   void _select(HomeTab tab) => setState(() => _tab = tab);

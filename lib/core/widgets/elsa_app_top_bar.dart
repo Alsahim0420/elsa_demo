@@ -139,30 +139,39 @@ class ElsaNotificationBell extends StatelessWidget {
                   size: ElsaSize.iconLg,
                   color: c.textPrimary,
                 ),
-                if (counter != null)
-                  Positioned(
-                    top: -ElsaSpace.space1_5,
-                    left: ElsaSpace.space3,
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        minWidth: ElsaSpace.space4,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ElsaSpace.space1,
-                      ),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: c.bgSurfaceRaised,
-                        borderRadius: ElsaRadius.fullAll,
-                      ),
-                      child: Text(
-                        counter,
-                        style: context.elsaText.captionBold.copyWith(
-                          color: c.textPrimary,
-                        ),
-                      ),
-                    ),
+                Positioned(
+                  top: -ElsaSpace.space1_5,
+                  left: ElsaSpace.space3,
+                  // Propuesto: el contador entra y cambia con una escala
+                  // corta (sin animación si se reduce el movimiento).
+                  child: AnimatedSwitcher(
+                    duration: ElsaMotion.durationOf(context, ElsaMotion.fast),
+                    transitionBuilder: (child, animation) =>
+                        ScaleTransition(scale: animation, child: child),
+                    child: counter == null
+                        ? const SizedBox.shrink()
+                        : Container(
+                            key: ValueKey(counter),
+                            constraints: const BoxConstraints(
+                              minWidth: ElsaSpace.space4,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: ElsaSpace.space1,
+                            ),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: c.bgSurfaceRaised,
+                              borderRadius: ElsaRadius.fullAll,
+                            ),
+                            child: Text(
+                              counter,
+                              style: context.elsaText.captionBold.copyWith(
+                                color: c.textPrimary,
+                              ),
+                            ),
+                          ),
                   ),
+                ),
               ],
             ),
           ),

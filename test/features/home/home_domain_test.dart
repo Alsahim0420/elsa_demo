@@ -84,14 +84,11 @@ void main() {
     final r = await free.getHomeHeader(const NoParams());
     expect((r as Ok<HomeHeader>).value.plan.kind, PlanBadgeKind.free);
 
-    final renewing = HomeWorld()
-      ..home.premiumPeriod = PremiumPeriod.renewing
-      ..home.unreadNotifications = 12;
+    final renewing = HomeWorld()..home.premiumPeriod = PremiumPeriod.renewing;
     final h = (await renewing.getHomeHeader(
       const NoParams(),
     ) as Ok<HomeHeader>).value;
     expect(h.plan.kind, PlanBadgeKind.renewing);
-    expect(h.unreadNotifications, 12);
   });
 
   test('textos con datos', () {

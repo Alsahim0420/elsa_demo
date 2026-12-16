@@ -196,7 +196,7 @@ void main() {
     await tester.runAsync(setUpWorld);
     await signIn(tester);
     await openTab(tester);
-    await openEvent(tester, 'Fondo nocturno por la Sabana');
+    await openEvent(tester, 'Fondo nocturno a Zipaquirá');
     await tapText(tester, s.eventJoinWaitlistButton);
     expect(find.text(s.eventWaitlisted), findsOneWidget);
     expect(find.text(s.eventLeaveWaitlist), findsOneWidget);
@@ -310,7 +310,7 @@ void main() {
     await openTab(tester);
     for (final name in [
       'Rodada ELSA x Ālma',
-      'Fondo nocturno por la Sabana',
+      'Fondo nocturno a Zipaquirá',
       'Clásica ELSA',
       'Vuelta al Embalse',
       'Rodada en curso',
