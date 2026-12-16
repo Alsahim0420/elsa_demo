@@ -72,11 +72,8 @@ import '../../features/clubs/domain/usecases/answer_join_request.dart';
 import '../../features/clubs/domain/usecases/cancel_join_request.dart';
 import '../../features/clubs/domain/usecases/change_member_role.dart';
 import '../../features/clubs/domain/usecases/create_club.dart';
-import '../../features/clubs/domain/usecases/create_club_event.dart';
 import '../../features/clubs/domain/usecases/delete_club.dart';
 import '../../features/clubs/domain/usecases/get_club.dart';
-import '../../features/clubs/domain/usecases/get_club_event.dart';
-import '../../features/clubs/domain/usecases/get_club_events.dart';
 import '../../features/clubs/domain/usecases/get_club_highlights.dart';
 import '../../features/clubs/domain/usecases/get_club_members.dart';
 import '../../features/clubs/domain/usecases/get_club_messages.dart';
@@ -93,7 +90,6 @@ import '../../features/clubs/domain/usecases/publish_club_highlight.dart';
 import '../../features/clubs/domain/usecases/remove_club_member.dart';
 import '../../features/clubs/domain/usecases/search_clubs.dart';
 import '../../features/clubs/domain/usecases/send_club_message.dart';
-import '../../features/clubs/domain/usecases/set_attendance.dart';
 import '../../features/clubs/domain/usecases/update_club.dart';
 import '../../features/clubs/domain/usecases/watch_clubs.dart';
 import '../../features/clubs/presentation/bloc/club_actions/club_actions_bloc.dart';
@@ -101,7 +97,6 @@ import '../../features/clubs/presentation/bloc/club_benefit/club_benefit_bloc.da
 import '../../features/clubs/presentation/bloc/club_chat/club_chat_bloc.dart';
 import '../../features/clubs/presentation/bloc/club_content_form/club_content_form_bloc.dart';
 import '../../features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart';
-import '../../features/clubs/presentation/bloc/club_event/club_event_bloc.dart';
 import '../../features/clubs/presentation/bloc/club_form/club_form_bloc.dart';
 import '../../features/clubs/presentation/bloc/club_members/club_members_bloc.dart';
 import '../../features/clubs/presentation/bloc/club_search/club_search_bloc.dart';
@@ -122,6 +117,37 @@ import '../../features/coach/domain/usecases/retry_coach_message.dart';
 import '../../features/coach/domain/usecases/send_coach_message.dart';
 import '../../features/coach/presentation/bloc/coach_chat/coach_chat_bloc.dart';
 import '../../features/coach/presentation/bloc/coach_team/coach_team_bloc.dart';
+import '../../features/events/data/datasources/events_local_data_source.dart';
+import '../../features/events/data/datasources/events_remote_data_source.dart';
+import '../../features/events/data/datasources/fake_events_remote_data_source.dart';
+import '../../features/events/data/datasources/unavailable_event_device.dart';
+import '../../features/events/data/repositories/events_repository_impl.dart';
+import '../../features/events/domain/repositories/event_device.dart';
+import '../../features/events/domain/repositories/events_repository.dart';
+import '../../features/events/domain/usecases/cancel_event.dart';
+import '../../features/events/domain/usecases/device_actions.dart';
+import '../../features/events/domain/usecases/get_club_events.dart';
+import '../../features/events/domain/usecases/get_event.dart';
+import '../../features/events/domain/usecases/get_event_viewer.dart';
+import '../../features/events/domain/usecases/get_events.dart';
+import '../../features/events/domain/usecases/get_participants.dart';
+import '../../features/events/domain/usecases/invite_to_event.dart';
+import '../../features/events/domain/usecases/join_event.dart';
+import '../../features/events/domain/usecases/leave_event.dart';
+import '../../features/events/domain/usecases/manage_event.dart';
+import '../../features/events/domain/usecases/pay_event.dart';
+import '../../features/events/domain/usecases/record_event_activity.dart';
+import '../../features/events/domain/usecases/save_event.dart';
+import '../../features/events/domain/usecases/set_event_attendance.dart';
+import '../../features/events/domain/usecases/tickets.dart';
+import '../../features/events/domain/usecases/watch_events.dart';
+import '../../features/events/presentation/bloc/event_actions/event_actions_bloc.dart';
+import '../../features/events/presentation/bloc/event_check_in/event_check_in_bloc.dart';
+import '../../features/events/presentation/bloc/event_detail/event_detail_bloc.dart';
+import '../../features/events/presentation/bloc/event_form/event_form_bloc.dart';
+import '../../features/events/presentation/bloc/event_manage/event_manage_bloc.dart';
+import '../../features/events/presentation/bloc/events/events_bloc.dart';
+import '../../features/events/presentation/bloc/tickets/tickets_bloc.dart';
 import '../../features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import '../../features/goals/data/datasources/goals_athlete_data_source.dart';
 import '../../features/goals/data/datasources/goals_remote_data_source.dart';
@@ -316,6 +342,10 @@ final sl = GetIt.instance;
 ///   la espera al buscar deportistas.
 /// - Retos: servidor simulado; suma las actividades que traen las
 ///   integraciones y las sesiones hechas de objetivos.
+/// - Eventos: servidor simulado; las entradas y la lista de la puerta se
+///   guardan en el equipo para usarlas sin señal. Mapas, calendario,
+///   recordatorios, cámara, logos y compartir fuera dicen «Muy pronto»
+///   ([UnavailableEventDevice]) hasta decidir los paquetes.
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
@@ -345,6 +375,9 @@ Future<void> initDependencies({
   Duration clubsDebounce = const Duration(milliseconds: 350),
   ChallengesRemoteDataSource? challengesRemote,
   ChallengesLocalDataSource? challengesLocal,
+  EventsRemoteDataSource? eventsRemote,
+  EventsLocalDataSource? eventsLocal,
+  EventDevice? eventDevice,
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -919,11 +952,8 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => CancelJoinRequest(sl()))
     ..registerLazySingleton(() => ChangeMemberRole(sl()))
     ..registerLazySingleton(() => CreateClub(sl()))
-    ..registerLazySingleton(() => CreateClubEvent(sl()))
     ..registerLazySingleton(() => DeleteClub(sl()))
     ..registerLazySingleton(() => GetClub(sl()))
-    ..registerLazySingleton(() => GetClubEvent(sl()))
-    ..registerLazySingleton(() => GetClubEvents(sl()))
     ..registerLazySingleton(() => GetClubHighlights(sl()))
     ..registerLazySingleton(() => GetClubMembers(sl()))
     ..registerLazySingleton(() => GetClubMessages(sl()))
@@ -940,7 +970,6 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => RemoveClubMember(sl()))
     ..registerLazySingleton(() => SearchClubs(sl()))
     ..registerLazySingleton(() => SendClubMessage(sl()))
-    ..registerLazySingleton(() => SetAttendance(sl()))
     ..registerLazySingleton(() => UpdateClub(sl()))
     ..registerLazySingleton(() => WatchClubs(sl()))
     ..registerFactory(
@@ -968,6 +997,7 @@ Future<void> initDependencies({
         getRequests: sl(),
         watchClubs: sl(),
         watchChallenges: sl(),
+        watchEvents: sl(),
       ),
     )
     ..registerFactory(
@@ -987,20 +1017,13 @@ Future<void> initDependencies({
       ),
     )
     ..registerFactory(
-      () =>
-          ClubEventDetailBloc(getEvent: sl(), getClub: sl(), watchClubs: sl()),
+      () => ClubBenefitBloc(getParticipation: sl(), getEvents: sl()),
     )
-    ..registerFactory(() => ClubBenefitBloc(getParticipation: sl()))
     ..registerFactory(
       () => ClubChatBloc(getMessages: sl(), send: sl(), watch: sl()),
     )
     ..registerFactory(
-      () => ClubContentFormBloc(
-        getClub: sl(),
-        createEvent: sl(),
-        publish: sl(),
-        pickMedia: sl(),
-      ),
+      () => ClubContentFormBloc(getClub: sl(), publish: sl(), pickMedia: sl()),
     )
     // Uno solo: su aviso debe verse aunque se cierre la pantalla que lo
     // pidió (p. ej. al eliminar el club).
@@ -1014,7 +1037,6 @@ Future<void> initDependencies({
         removeMember: sl(),
         answerRequest: sl(),
         invite: sl(),
-        setAttendance: sl(),
         startPremium: sl(),
       ),
       dispose: (bloc) => bloc.close(),
@@ -1098,6 +1120,121 @@ Future<void> initDependencies({
         watchActivities: sl(),
         watchSessions: sl(),
         watchChallenges: sl(),
+      ),
+      dispose: (bloc) => bloc.close(),
+    );
+
+  // ── Eventos ───────────────────────────────────────────────────────────
+  sl
+    ..registerLazySingleton<EventsRemoteDataSource>(
+      () =>
+          eventsRemote ??
+          FakeEventsRemoteDataSource(
+            // El backend sabe dónde administra la persona; aquí lo dice el
+            // servidor simulado de clubes.
+            adminClubs: switch (sl<ClubsRemoteDataSource>()) {
+              final FakeClubsRemoteDataSource clubs => () => clubs.adminIds,
+              _ => null,
+            },
+          ),
+    )
+    ..registerLazySingleton<EventsLocalDataSource>(
+      () => eventsLocal ?? SecureEventsLocalDataSource(),
+    )
+    ..registerLazySingleton<EventDevice>(
+      () => eventDevice ?? const UnavailableEventDevice(),
+    )
+    ..registerLazySingleton<EventsRepository>(
+      () => EventsRepositoryImpl(remote: sl(), local: sl(), viewer: _viewer),
+    )
+    ..registerLazySingleton(() => CancelEvent(sl()))
+    ..registerLazySingleton(() => CheckIn(sl()))
+    ..registerLazySingleton(() => ExportEventToCalendar(sl()))
+    ..registerLazySingleton(() => FindNearbyCity(sl()))
+    ..registerLazySingleton(() => GetClubEvents(sl()))
+    ..registerLazySingleton(() => GetDoor(sl()))
+    ..registerLazySingleton(() => GetEvent(sl()))
+    ..registerLazySingleton(() => GetEventPayments(sl()))
+    ..registerLazySingleton(() => GetEventViewer(sl(), sl()))
+    ..registerLazySingleton(() => GetEvents(sl()))
+    ..registerLazySingleton(() => GetParticipants(sl()))
+    ..registerLazySingleton(() => GetReminderStats(sl()))
+    ..registerLazySingleton(() => GetTickets(sl()))
+    ..registerLazySingleton(() => InviteToEvent(sl()))
+    ..registerLazySingleton(
+      () => JoinEvent(sl(), () => sl<ProfileRepository>().current),
+    )
+    ..registerLazySingleton(() => LeaveEvent(sl()))
+    ..registerLazySingleton(() => OpenEventInMaps(sl()))
+    ..registerLazySingleton(() => OpenEventLink(sl()))
+    ..registerLazySingleton(
+      () => PayEvent(sl(), () => sl<ProfileRepository>().current),
+    )
+    ..registerLazySingleton(() => PickSponsorLogo(sl()))
+    ..registerLazySingleton(() => RecordEventActivity(sl(), sl()))
+    ..registerLazySingleton(() => RegisterAttendee(sl()))
+    ..registerLazySingleton(() => RemoveAttendee(sl()))
+    ..registerLazySingleton(() => SaveEvent(sl(), sl()))
+    ..registerLazySingleton(() => ScanTicket(sl()))
+    ..registerLazySingleton(() => ScheduleEventReminder(sl()))
+    ..registerLazySingleton(() => SetEventAttendance(sl()))
+    ..registerLazySingleton(() => ShareEventOutside(sl()))
+    ..registerLazySingleton(() => WatchEvents(sl()))
+    ..registerFactory(() => EventsBloc(getEvents: sl(), watchEvents: sl()))
+    ..registerFactory(
+      () => EventDetailBloc(
+        getEvent: sl(),
+        getViewer: sl(),
+        getParticipants: sl(),
+        watchEvents: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => EventFormBloc(
+        getEvent: sl(),
+        getClub: sl(),
+        getViewer: sl(),
+        save: sl(),
+        invite: sl(),
+        findAthletes: sl(),
+        pickLogo: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => EventCheckInBloc(
+        getEvents: sl(),
+        getViewer: sl(),
+        getDoor: sl(),
+        checkIn: sl(),
+        scan: sl(),
+      ),
+    )
+    ..registerFactory(() => TicketsBloc(getTickets: sl(), watchEvents: sl()))
+    ..registerFactory(
+      () => EventManageBloc(
+        getEvent: sl(),
+        getPayments: sl(),
+        getReminders: sl(),
+        watchEvents: sl(),
+      ),
+    )
+    // Uno solo: su aviso debe verse aunque se cierre la pantalla que lo
+    // pidió (p. ej. al cancelar la inscripción y volver).
+    ..registerLazySingleton(
+      () => EventActionsBloc(
+        join: sl(),
+        leave: sl(),
+        attendance: sl(),
+        pay: sl(),
+        cancel: sl(),
+        register: sl(),
+        remove: sl(),
+        record: sl(),
+        maps: sl(),
+        calendar: sl(),
+        reminder: sl(),
+        link: sl(),
+        share: sl(),
       ),
       dispose: (bloc) => bloc.close(),
     );

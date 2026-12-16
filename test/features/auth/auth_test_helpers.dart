@@ -8,6 +8,9 @@ import 'package:app_elsa_360/features/challenges/data/datasources/challenges_loc
 import 'package:app_elsa_360/features/challenges/data/datasources/fake_challenges_remote_data_source.dart';
 import 'package:app_elsa_360/features/clubs/data/datasources/fake_clubs_remote_data_source.dart';
 import 'package:app_elsa_360/features/coach/data/datasources/fake_coach_remote_data_source.dart';
+import 'package:app_elsa_360/features/events/data/datasources/events_local_data_source.dart';
+import 'package:app_elsa_360/features/events/data/datasources/fake_events_remote_data_source.dart';
+import 'package:app_elsa_360/features/events/domain/repositories/event_device.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
 import 'package:app_elsa_360/features/home/data/datasources/fake_home_remote_data_source.dart';
@@ -50,6 +53,9 @@ Future<void> initTestDependencies({
   FakeClubsRemoteDataSource? clubsRemote,
   FakeChallengesRemoteDataSource? challengesRemote,
   ChallengesLocalDataSource? challengesLocal,
+  FakeEventsRemoteDataSource? eventsRemote,
+  EventsLocalDataSource? eventsLocal,
+  EventDevice? eventDevice,
 }) {
   final clubs =
       clubsRemote ?? FakeClubsRemoteDataSource(latency: Duration.zero);
@@ -105,6 +111,14 @@ Future<void> initTestDependencies({
           latency: Duration.zero,
           myClubs: () => clubs.memberIds,
         ),
+    eventsRemote:
+        eventsRemote ??
+        FakeEventsRemoteDataSource(
+          latency: Duration.zero,
+          adminClubs: () => clubs.adminIds,
+        ),
+    eventsLocal: eventsLocal ?? InMemoryEventsLocalDataSource(),
+    eventDevice: eventDevice,
   );
 }
 

@@ -1,61 +1,5 @@
 import '../../../../core/domain/person_ref.dart';
 
-/// «Voy | No voy» (CLUB-024).
-enum ClubAttendance { none, going, notGoing }
-
-/// Evento de un club, en su versión sencilla (CLUB-024 y 030). La sección
-/// «12 · Eventos y salidas» lo amplía.
-class ClubEvent {
-  const ClubEvent({
-    required this.id,
-    required this.clubId,
-    required this.name,
-    required this.startsAt,
-    required this.place,
-    this.description = '',
-    this.attendees = const [],
-    this.attendeeCount = 0,
-    this.attendance = ClubAttendance.none,
-  });
-
-  final String id;
-  final String clubId;
-  final String name;
-  final DateTime startsAt;
-  final String place;
-  final String description;
-
-  /// Los primeros, para los avatares.
-  final List<PersonRef> attendees;
-  final int attendeeCount;
-  final ClubAttendance attendance;
-
-  bool isOver(DateTime now) => startsAt.isBefore(now);
-
-  /// Cambia mi respuesta y el conteo (a [me] se le ve en los avatares).
-  ClubEvent answered(ClubAttendance value, PersonRef? me) {
-    final was = attendance == ClubAttendance.going;
-    final goes = value == ClubAttendance.going;
-    return ClubEvent(
-      id: id,
-      clubId: clubId,
-      name: name,
-      startsAt: startsAt,
-      place: place,
-      description: description,
-      attendees: was == goes || me == null
-          ? attendees
-          : [
-              for (final p in attendees)
-                if (p.id != me.id) p,
-              if (goes) me,
-            ],
-      attendeeCount: attendeeCount + (goes ? 1 : 0) - (was ? 1 : 0),
-      attendance: value,
-    );
-  }
-}
-
 enum ClubHighlightKind { text, photo, route }
 
 /// Publicación del club en «Destacados» (CLUB-023 y 032).
@@ -117,26 +61,12 @@ class ClubBenefit {
   final ClubBenefitStatus status;
 }
 
-/// «Has participado en 3 eventos…» y el beneficio, si el club tiene uno.
+/// El beneficio del club, si tiene uno. Los eventos a los que fui («Has
+/// participado en 3 eventos…») salen de `features/events`.
 class ClubParticipation {
-  const ClubParticipation({this.events = const [], this.benefit});
+  const ClubParticipation({this.benefit});
 
-  final List<ClubEvent> events;
   final ClubBenefit? benefit;
-}
-
-class ClubEventDraft {
-  const ClubEventDraft({
-    required this.name,
-    required this.startsAt,
-    required this.place,
-    this.description = '',
-  });
-
-  final String name;
-  final DateTime startsAt;
-  final String place;
-  final String description;
 }
 
 class ClubHighlightDraft {

@@ -4,7 +4,6 @@ import '../../../../../core/error/result.dart';
 import '../../../domain/entities/club.dart';
 import '../../../domain/entities/club_content.dart';
 import '../../../domain/entities/club_failure.dart';
-import '../../../domain/usecases/create_club_event.dart';
 import '../../../domain/usecases/get_club.dart';
 import '../../../domain/usecases/pick_club_media.dart';
 import '../../../domain/usecases/publish_club_highlight.dart';
@@ -13,20 +12,18 @@ import '../../../domain/validators/club_validators.dart';
 part 'club_content_form_event.dart';
 part 'club_content_form_state.dart';
 
-/// Formularios de administrador: «Crear evento» (CLUB-030) y «Nuevo
-/// destacado» (CLUB-032). Los errores se ven tras el primer intento.
+/// «Nuevo destacado» (CLUB-032), solo administradores. Los errores se ven
+/// tras el primer intento. «Crear evento» (CLUB-030) es el formulario de
+/// `features/events`.
 class ClubContentFormBloc
     extends Bloc<ClubContentFormEvent, ClubContentFormState> {
   ClubContentFormBloc({
     required this._getClub,
-    required this._createEvent,
     required this._publish,
     required this._pickMedia,
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now,
-       super(const ClubContentFormState()) {
+  }) : super(const ClubContentFormState()) {
     on<ClubContentFormStarted>(
-      (e, emit) => emit(ClubContentFormState(kind: e.kind, clubId: e.clubId)),
+      (e, emit) => emit(ClubContentFormState(clubId: e.clubId)),
     );
     on<ClubContentFieldsChanged>(
       (e, emit) => emit(
@@ -49,29 +46,16 @@ class ClubContentFormBloc
   }
 
   final GetClub _getClub;
-  final CreateClubEvent _createEvent;
   final PublishClubHighlight _publish;
   final PickClubMedia _pickMedia;
-  final DateTime Function() _now;
 
   Map<ClubContentField, ClubFieldError> _validate(ClubContentFields f) {
-    final all = switch (state.kind) {
-      ClubContentKind.event => {
-        ClubContentField.name: ClubValidators.name(f.name),
-        ClubContentField.when: ClubValidators.moment(f.when, _now()),
-        ClubContentField.place: ClubValidators.place(f.place),
-        ClubContentField.description: ClubValidators.description(
-          f.description,
-          optional: true,
-        ),
-      },
-      ClubContentKind.highlight => {
-        ClubContentField.description: ClubValidators.text(f.description),
-        ClubContentField.media:
-            f.highlight != ClubHighlightKind.text && f.mediaUrl == null
-            ? ClubFieldError.mediaMissing
-            : null,
-      },
+    final all = {
+      ClubContentField.description: ClubValidators.text(f.description),
+      ClubContentField.media:
+          f.highlight != ClubHighlightKind.text && f.mediaUrl == null
+          ? ClubFieldError.mediaMissing
+          : null,
     };
     return {
       for (final e in all.entries)
@@ -79,34 +63,19 @@ class ClubContentFormBloc
     };
   }
 
-  Future<Result<void>> _save(Club club) async {
+  Future<Result<void>> _save(Club club) {
     final f = state.fields;
-    switch (state.kind) {
-      case ClubContentKind.event:
-        return _createEvent(
-          CreateClubEventParams(
-            club,
-            ClubEventDraft(
-              name: f.name.trim(),
-              startsAt: ClubValidators.parseMoment(f.when)!,
-              place: f.place.trim(),
-              description: f.description.trim(),
-            ),
-          ),
-        );
-      case ClubContentKind.highlight:
-        return _publish(
-          PublishClubHighlightParams(
-            club,
-            ClubHighlightDraft(
-              text: f.description.trim(),
-              kind: f.highlight,
-              pinned: f.pinned,
-              mediaUrl: f.mediaUrl,
-            ),
-          ),
-        );
-    }
+    return _publish(
+      PublishClubHighlightParams(
+        club,
+        ClubHighlightDraft(
+          text: f.description.trim(),
+          kind: f.highlight,
+          pinned: f.pinned,
+          mediaUrl: f.mediaUrl,
+        ),
+      ),
+    );
   }
 
   Future<void> _onSubmitted(

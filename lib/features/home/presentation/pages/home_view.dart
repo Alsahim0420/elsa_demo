@@ -76,12 +76,6 @@ class HomeView extends StatelessWidget {
     if (context.mounted) reload(context);
   }
 
-  void _soon(BuildContext context) => showElsaToast(
-    context,
-    message: context.strings.comingSoon,
-    status: ElsaStatus.info,
-  );
-
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
@@ -150,7 +144,8 @@ class HomeView extends StatelessWidget {
               ElsaMediaRow(
                 title: event.name,
                 body: s.homeEventBody(event.daysUntil(today)),
-                onTap: () => _soon(context),
+                onTap: () => Navigator.of(context)
+                    .pushNamed(AppRoutes.event, arguments: EventArgs(event.id)),
               ),
             );
           }

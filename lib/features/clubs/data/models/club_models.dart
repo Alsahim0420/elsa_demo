@@ -179,78 +179,6 @@ class JoinRequestModel {
   JoinRequest toEntity() => JoinRequest(id: id, person: person.toEntity());
 }
 
-/// Evento del club.
-@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
-class ClubEventModel {
-  const ClubEventModel({
-    required this.id,
-    required this.clubId,
-    required this.name,
-    required this.startsAt,
-    required this.place,
-    this.description = '',
-    this.attendees = const [],
-    this.attendeeCount = 0,
-    this.attendance = ClubAttendance.none,
-  });
-
-  factory ClubEventModel.fromJson(Map<String, dynamic> json) =>
-      _$ClubEventModelFromJson(json);
-
-  final String id;
-  final String clubId;
-  final String name;
-  final DateTime startsAt;
-  final String place;
-  final String description;
-  final List<ClubPersonModel> attendees;
-  final int attendeeCount;
-  final ClubAttendance attendance;
-
-  Map<String, dynamic> toJson() => _$ClubEventModelToJson(this);
-
-  ClubEvent toEntity() => ClubEvent(
-    id: id,
-    clubId: clubId,
-    name: name,
-    startsAt: startsAt,
-    place: place,
-    description: description,
-    attendees: [for (final x in attendees) x.toEntity()],
-    attendeeCount: attendeeCount,
-    attendance: attendance,
-  );
-}
-
-/// Crear un evento.
-@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
-class ClubEventRequestModel {
-  const ClubEventRequestModel({
-    required this.name,
-    required this.startsAt,
-    required this.place,
-    required this.description,
-  });
-
-  factory ClubEventRequestModel.fromJson(Map<String, dynamic> json) =>
-      _$ClubEventRequestModelFromJson(json);
-
-  factory ClubEventRequestModel.fromEntity(ClubEventDraft d) =>
-      ClubEventRequestModel(
-        name: d.name,
-        startsAt: d.startsAt,
-        place: d.place,
-        description: d.description,
-      );
-
-  final String name;
-  final DateTime startsAt;
-  final String place;
-  final String description;
-
-  Map<String, dynamic> toJson() => _$ClubEventRequestModelToJson(this);
-}
-
 /// Destacado.
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class ClubHighlightModel {
@@ -387,21 +315,18 @@ class ClubBenefitModel {
   );
 }
 
-/// Mis eventos con el club y su beneficio.
+/// El beneficio del club (los eventos a los que fui vienen de Eventos).
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class ClubParticipationModel {
-  const ClubParticipationModel({this.events = const [], this.benefit});
+  const ClubParticipationModel({this.benefit});
 
   factory ClubParticipationModel.fromJson(Map<String, dynamic> json) =>
       _$ClubParticipationModelFromJson(json);
 
-  final List<ClubEventModel> events;
   final ClubBenefitModel? benefit;
 
   Map<String, dynamic> toJson() => _$ClubParticipationModelToJson(this);
 
-  ClubParticipation toEntity() => ClubParticipation(
-    events: [for (final x in events) x.toEntity()],
-    benefit: benefit?.toEntity(),
-  );
+  ClubParticipation toEntity() =>
+      ClubParticipation(benefit: benefit?.toEntity());
 }

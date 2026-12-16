@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/club.dart';
-import '../../domain/entities/club_content.dart';
 import '../bloc/club_search/club_search_bloc.dart' show ClubMore;
 import 'club_actions.dart';
 import 'club_texts.dart';
@@ -25,23 +23,6 @@ class ClubRow extends StatelessWidget {
     detail: clubRowDetail(context.strings, club),
     image: clubImage(club.logoUrl),
     onTap: () => openClub(context, club),
-  );
-}
-
-/// Evento: «dom 13 dic · Parque Simón Bolívar».
-class ClubEventRow extends StatelessWidget {
-  const ClubEventRow({super.key, required this.event});
-
-  final ClubEvent event;
-
-  @override
-  Widget build(BuildContext context) => ElsaMediaListItem(
-    title: event.name,
-    titleMaxLines: 3,
-    date: context.strings.clubEventRow(event.startsAt, event.place),
-    onTap: () =>
-        Navigator.of(context)
-            .pushNamed(AppRoutes.clubEvent, arguments: ClubEventArgs(event.id)),
   );
 }
 

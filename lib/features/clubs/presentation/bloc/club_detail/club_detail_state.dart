@@ -37,7 +37,7 @@ final class ClubDetailState {
   final Club? club;
   final ClubSection section;
   final Map<ClubSection, ClubSectionStatus> sections;
-  final List<ClubEvent> events;
+  final List<Event> events;
   final List<Challenge> challenges;
   final List<ClubHighlight> highlights;
 
@@ -57,7 +57,7 @@ final class ClubDetailState {
     Club? Function()? club,
     ClubSection? section,
     Map<ClubSection, ClubSectionStatus>? sections,
-    List<ClubEvent>? events,
+    List<Event>? events,
     List<Challenge>? challenges,
     List<ClubHighlight>? highlights,
     String? Function()? cursor,

@@ -7,7 +7,7 @@ import '../../../../../core/usecase/usecase.dart';
 import '../../../../clubs/domain/entities/club.dart';
 import '../../../../clubs/domain/entities/club_change.dart';
 import '../../../../clubs/domain/usecases/watch_clubs.dart';
-import '../../../../clubs/presentation/bloc/club_event/club_event_bloc.dart'
+import '../../../../clubs/presentation/widgets/club_item_body.dart'
     show ClubItemStatus;
 import '../../../../integrations/domain/usecases/get_connections.dart';
 import '../../../../integrations/domain/usecases/sync_integration.dart';

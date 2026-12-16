@@ -7,6 +7,10 @@ import '../../../../challenges/domain/entities/challenge.dart';
 import '../../../../challenges/domain/entities/challenge_change.dart';
 import '../../../../challenges/domain/usecases/get_club_challenges.dart';
 import '../../../../challenges/domain/usecases/watch_challenges.dart';
+import '../../../../events/domain/entities/event.dart';
+import '../../../../events/domain/entities/event_change.dart';
+import '../../../../events/domain/usecases/get_club_events.dart';
+import '../../../../events/domain/usecases/watch_events.dart';
 import '../../../domain/entities/club.dart';
 import '../../../domain/entities/club_change.dart';
 import '../../../domain/entities/club_content.dart';
@@ -14,7 +18,6 @@ import '../../../domain/entities/club_failure.dart';
 import '../../../domain/entities/club_member.dart';
 import '../../../domain/services/club_permissions.dart';
 import '../../../domain/usecases/get_club.dart';
-import '../../../domain/usecases/get_club_events.dart';
 import '../../../domain/usecases/get_club_highlights.dart';
 import '../../../domain/usecases/get_join_requests.dart';
 import '../../../domain/usecases/watch_clubs.dart';
@@ -35,6 +38,7 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
     required this._getRequests,
     required WatchClubs watchClubs,
     required WatchChallenges watchChallenges,
+    required WatchEvents watchEvents,
   }) : super(const ClubDetailState()) {
     on<ClubDetailStarted>(_onStarted);
     on<ClubSectionSelected>((e, emit) async {
@@ -48,9 +52,13 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
     on<_ClubDetailChanged>(_onChanged);
     on<_ClubDetailUnlocked>((e, emit) => _loadVisible(emit));
     on<_ClubChallengeChanged>(_onChallenge);
+    on<_ClubEventChanged>(_onEvent);
     _changes = watchClubs().listen((c) => add(_ClubDetailChanged(c)));
     _challengeChanges = watchChallenges().listen((c) {
       if (c is ChallengeUpdated) add(_ClubChallengeChanged(c.challenge));
+    });
+    _eventChanges = watchEvents().listen((c) {
+      if (c is EventUpdated) add(_ClubEventChanged(c.event));
     });
   }
 
@@ -61,6 +69,7 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
   final GetJoinRequests _getRequests;
   late final StreamSubscription<ClubChange> _changes;
   late final StreamSubscription<ChallengeChange> _challengeChanges;
+  late final StreamSubscription<EventChange> _eventChanges;
 
   Future<void> _onStarted(
     ClubDetailStarted e,
@@ -116,7 +125,7 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
     emit(state.withStatus(section, ClubSectionStatus.loading));
     final id = club.id;
     final next = switch (section) {
-      ClubSection.events => switch (await _getEvents(id)) {
+      ClubSection.events => switch (await _getEvents(ClubEventsQuery(id))) {
         Ok(:final value) => state.copyWith(events: value),
         Err() => null,
       },
@@ -199,10 +208,6 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
         emit(
           state.copyWith(requests: _put(state.requests, request, (r) => r.id)),
         );
-      case ClubEventChanged(:final event) when event.clubId == id:
-        final events = _put(state.events, event, (x) => x.id)
-          ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
-        emit(state.copyWith(events: events));
       case ClubHighlightAdded(:final highlight) when highlight.clubId == id:
         final highlights = _put(state.highlights, highlight, (x) => x.id)
           ..sort(ClubHighlight.compare);
@@ -222,10 +227,24 @@ class ClubDetailBloc extends Bloc<ClubDetailEvent, ClubDetailState> {
     );
   }
 
+  /// Nuevo, editado, cancelado, o cambió mi inscripción (mismo evento que
+  /// en «12 · Eventos»).
+  void _onEvent(_ClubEventChanged e, Emitter<ClubDetailState> emit) {
+    final id = state.clubId;
+    final event = e.event;
+    final mine =
+        event.club?.id == id || event.alliedClubs.any((c) => c.id == id);
+    if (state.club == null || !mine) return;
+    final events = _put(state.events, event, (x) => x.id)
+      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+    emit(state.copyWith(events: events));
+  }
+
   @override
   Future<void> close() async {
     await _changes.cancel();
     await _challengeChanges.cancel();
+    await _eventChanges.cancel();
     return super.close();
   }
 }

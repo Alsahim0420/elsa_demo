@@ -299,41 +299,6 @@ class ClubsRepositoryImpl implements ClubsRepository, ClubContentRepository {
   // ── Contenido ───────────────────────────────────────────────────────────
 
   @override
-  Future<Result<List<ClubEvent>>> getEvents(String clubId) => _run(
-    () async => [
-      for (final e in await _remote.fetchEvents(clubId)) e.toEntity(),
-    ],
-  );
-
-  @override
-  Future<Result<ClubEvent>> getEvent(String eventId) =>
-      _run(() async => (await _remote.fetchEvent(eventId)).toEntity());
-
-  @override
-  Future<Result<ClubEvent>> createEvent(String clubId, ClubEventDraft draft) =>
-      _save(() async {
-        final e = (await _remote.createEvent(
-          clubId,
-          ClubEventRequestModel.fromEntity(draft),
-        )).toEntity();
-        _changes.add(ClubEventChanged(e));
-        return e;
-      });
-
-  @override
-  Future<Result<void>> setAttendance(
-    ClubEvent event,
-    ClubAttendance value,
-  ) async {
-    _changes.add(ClubEventChanged(event.answered(value, me)));
-    final r = await _save(
-      () => _remote.setAttendance(event.id, value, _meModel()),
-    );
-    if (r is Err) _changes.add(ClubEventChanged(event));
-    return r;
-  }
-
-  @override
   Future<Result<CursorPage<ClubHighlight>>> getHighlights(
     String clubId, {
     String? cursor,

@@ -1,46 +1,31 @@
 part of 'club_content_form_bloc.dart';
 
-enum ClubContentKind { event, highlight }
-
-enum ClubContentField { name, when, place, description, media }
+enum ClubContentField { description, media }
 
 enum ClubContentFormStatus { editing, saving, saved }
 
-/// Lo escrito, tal cual. [description] es también el texto del destacado.
+/// Lo escrito, tal cual. [description] es el texto del destacado.
 final class ClubContentFields {
   const ClubContentFields({
-    this.name = '',
-    this.when = '',
-    this.place = '',
     this.description = '',
     this.highlight = ClubHighlightKind.text,
     this.pinned = false,
     this.mediaUrl,
   });
 
-  final String name;
-  final String when;
-  final String place;
   final String description;
   final ClubHighlightKind highlight;
   final bool pinned;
   final String? mediaUrl;
 
-  bool get isBlank =>
-      '$name$when$place$description'.trim().isEmpty && mediaUrl == null;
+  bool get isBlank => description.trim().isEmpty && mediaUrl == null;
 
   ClubContentFields copyWith({
-    String? name,
-    String? when,
-    String? place,
     String? description,
     ClubHighlightKind? highlight,
     bool? pinned,
     String? mediaUrl,
   }) => ClubContentFields(
-    name: name ?? this.name,
-    when: when ?? this.when,
-    place: place ?? this.place,
     description: description ?? this.description,
     highlight: highlight ?? this.highlight,
     pinned: pinned ?? this.pinned,
@@ -55,7 +40,6 @@ final class ClubContentFields {
 
 final class ClubContentFormState {
   const ClubContentFormState({
-    this.kind = ClubContentKind.event,
     this.clubId = '',
     this.status = ClubContentFormStatus.editing,
     this.fields = const ClubContentFields(),
@@ -65,7 +49,6 @@ final class ClubContentFormState {
     this.mediaFailedId = 0,
   });
 
-  final ClubContentKind kind;
   final String clubId;
   final ClubContentFormStatus status;
   final ClubContentFields fields;
@@ -86,7 +69,6 @@ final class ClubContentFormState {
     ClubFailure? Function()? failure,
     int? mediaFailedId,
   }) => ClubContentFormState(
-    kind: kind,
     clubId: clubId,
     status: status ?? this.status,
     fields: fields ?? this.fields,

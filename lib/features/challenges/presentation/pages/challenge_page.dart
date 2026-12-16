@@ -6,8 +6,6 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../clubs/presentation/bloc/club_event/club_event_bloc.dart'
-    show ClubItemStatus;
 import '../../../clubs/presentation/widgets/club_item_body.dart';
 import '../../../clubs/presentation/widgets/club_rows.dart';
 import '../../domain/entities/challenge.dart';

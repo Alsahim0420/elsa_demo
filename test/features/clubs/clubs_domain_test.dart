@@ -384,7 +384,7 @@ void main() {
         failsWith(ClubFailureType.notFound),
       );
       expect(
-        await w.repository.getEvents(ClubsFake.trailId),
+        await w.repository.getHighlights(ClubsFake.trailId),
         failsWith(ClubFailureType.forbidden),
       );
       w.remote.offline = true;

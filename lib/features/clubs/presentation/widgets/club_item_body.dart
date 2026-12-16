@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_strings.dart';
-import '../bloc/club_event/club_event_bloc.dart' show ClubItemStatus;
 import 'club_rows.dart';
 
-/// Estados de un evento o un reto: carga, error, ya no existe y contenido.
+/// Estado de un elemento que se abre (un reto).
+enum ClubItemStatus { loading, ready, failure, gone }
+
+/// Estados de un reto: carga, error, ya no existe y contenido.
 class ClubItemBody extends StatelessWidget {
   const ClubItemBody({
     super.key,

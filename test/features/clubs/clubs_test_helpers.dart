@@ -15,10 +15,8 @@ import 'package:app_elsa_360/features/clubs/domain/usecases/answer_join_request.
 import 'package:app_elsa_360/features/clubs/domain/usecases/cancel_join_request.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/change_member_role.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/create_club.dart';
-import 'package:app_elsa_360/features/clubs/domain/usecases/create_club_event.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/delete_club.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/get_club.dart';
-import 'package:app_elsa_360/features/clubs/domain/usecases/get_club_events.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/get_club_highlights.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/get_club_members.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/get_club_messages.dart';
@@ -34,7 +32,6 @@ import 'package:app_elsa_360/features/clubs/domain/usecases/publish_club_highlig
 import 'package:app_elsa_360/features/clubs/domain/usecases/remove_club_member.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/search_clubs.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/send_club_message.dart';
-import 'package:app_elsa_360/features/clubs/domain/usecases/set_attendance.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/update_club.dart';
 import 'package:app_elsa_360/features/clubs/domain/usecases/watch_clubs.dart';
 import 'package:app_elsa_360/features/clubs/presentation/bloc/club_actions/club_actions_bloc.dart';
@@ -45,6 +42,11 @@ import 'package:app_elsa_360/features/clubs/presentation/bloc/club_form/club_for
 import 'package:app_elsa_360/features/clubs/presentation/bloc/club_members/club_members_bloc.dart';
 import 'package:app_elsa_360/features/clubs/presentation/bloc/club_search/club_search_bloc.dart';
 import 'package:app_elsa_360/features/clubs/presentation/bloc/my_clubs/my_clubs_bloc.dart';
+import 'package:app_elsa_360/features/events/data/datasources/events_local_data_source.dart';
+import 'package:app_elsa_360/features/events/data/datasources/fake_events_remote_data_source.dart';
+import 'package:app_elsa_360/features/events/data/repositories/events_repository_impl.dart';
+import 'package:app_elsa_360/features/events/domain/usecases/get_club_events.dart';
+import 'package:app_elsa_360/features/events/domain/usecases/watch_events.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
 import 'package:app_elsa_360/features/goals/data/repositories/goals_repository_impl.dart';
@@ -108,6 +110,21 @@ class ClubsWorld {
   );
   late final watchChallenges = WatchChallenges(challenges);
 
+  /// Los eventos del club son los de «12 · Eventos», como en la app.
+  late final eventsRemote = FakeEventsRemoteDataSource(
+    latency: Duration.zero,
+    emptyWorld: emptyWorld,
+    adminClubs: () => remote.adminIds,
+    now: () => testNow,
+  );
+  late final events = EventsRepositoryImpl(
+    remote: eventsRemote,
+    local: InMemoryEventsLocalDataSource(),
+    viewer: () => viewer,
+    now: () => testNow,
+  );
+  late final watchEvents = WatchEvents(events);
+
   late final goals = GoalsRepositoryImpl(
     remote: goalsRemote,
     gpxFiles: FakeGpxFileSource(),
@@ -150,12 +167,13 @@ class ClubsWorld {
   ClubDetailBloc detail() => _closing(
     ClubDetailBloc(
       getClub: GetClub(repository),
-      getEvents: GetClubEvents(repository),
+      getEvents: GetClubEvents(events),
       getChallenges: GetClubChallenges(challenges),
       getHighlights: GetClubHighlights(repository),
       getRequests: GetJoinRequests(repository),
       watchClubs: watch,
       watchChallenges: watchChallenges,
+      watchEvents: watchEvents,
     ),
   );
   ClubMembersBloc members() => _closing(
@@ -176,7 +194,6 @@ class ClubsWorld {
       removeMember: RemoveClubMember(repository),
       answerRequest: AnswerJoinRequest(repository),
       invite: InviteToClub(repository),
-      setAttendance: SetAttendance(repository),
       startPremium: StartPremium(goals),
     ),
   );
@@ -191,10 +208,8 @@ class ClubsWorld {
   ClubContentFormBloc contentForm() => _closing(
     ClubContentFormBloc(
       getClub: GetClub(repository),
-      createEvent: CreateClubEvent(repository),
       publish: PublishClubHighlight(repository),
       pickMedia: PickClubMedia(repository),
-      now: () => testNow,
     ),
   );
   ClubChatBloc chat() => _closing(

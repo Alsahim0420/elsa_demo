@@ -46,12 +46,6 @@ final class RequestRestored extends ClubChange {
   final JoinRequest request;
 }
 
-/// Evento nuevo o con otra respuesta.
-final class ClubEventChanged extends ClubChange {
-  const ClubEventChanged(this.event);
-  final ClubEvent event;
-}
-
 final class ClubHighlightAdded extends ClubChange {
   const ClubHighlightAdded(this.highlight);
   final ClubHighlight highlight;

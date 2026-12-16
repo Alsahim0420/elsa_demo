@@ -3,12 +3,13 @@ import 'package:app_elsa_360/core/l10n/app_strings.dart';
 import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/clubs/data/datasources/fake_clubs_remote_data_source.dart';
 import 'package:app_elsa_360/features/clubs/presentation/pages/club_chat_page.dart';
-import 'package:app_elsa_360/features/clubs/presentation/pages/club_content_form_page.dart';
 import 'package:app_elsa_360/features/clubs/presentation/pages/club_form_page.dart';
 import 'package:app_elsa_360/features/clubs/presentation/pages/club_members_page.dart';
 import 'package:app_elsa_360/features/clubs/presentation/pages/club_page.dart';
 import 'package:app_elsa_360/features/clubs/presentation/pages/club_search_page.dart';
 import 'package:app_elsa_360/features/clubs/presentation/pages/clubs_tab.dart';
+import 'package:app_elsa_360/features/events/presentation/pages/event_form_page.dart';
+import 'package:app_elsa_360/features/events/presentation/pages/event_page.dart';
 import 'package:app_elsa_360/features/home/presentation/pages/home_shell_page.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:app_elsa_360/features/onboarding/data/models/basic_profile_model.dart';
@@ -262,17 +263,12 @@ void main() {
     expect(find.text('Público · 1 miembro · Administrador'), findsOneWidget);
     await dismissToast(tester);
 
-    // Evento desde el vacío de administrador.
+    // «Crear evento» desde el vacío de administrador abre el formulario de
+    // Eventos (sus pruebas están en `events_flow_test.dart`).
     await tapText(tester, s.clubCreateEvent);
-    expect(find.byType(ClubContentFormPage), findsOneWidget);
-    await type(tester, s.clubEventNameHint, 'Subida a Patios');
-    await type(tester, s.clubDateHint, '010120990600');
-    expect(find.text('01/01/2099, 06:00'), findsOneWidget);
-    await type(tester, s.clubPlaceHint, 'Parque del Perro');
-    await tapText(tester, s.clubCreateSubmit);
-    expect(find.byType(ClubContentFormPage), findsNothing);
-    expect(find.text('Subida a Patios'), findsOneWidget);
-    await dismissToast(tester);
+    expect(find.byType(EventFormPage), findsOneWidget);
+    await back(tester);
+    expect(find.byType(EventFormPage), findsNothing);
 
     // Eliminar cierra el club y lo quita de la lista.
     await tap(tester, iconButton(s.moreOptions));
@@ -326,10 +322,9 @@ void main() {
     );
     await openFromCommunity(tester, 'Elsa Club');
 
+    // El evento del club es el mismo de «12 · Eventos».
     await tapText(tester, 'Rodada de los domingos al Alto de Patios');
-    expect(find.text('+5'), findsOneWidget);
-    await tapText(tester, s.clubGoing);
-    expect(find.text('+6'), findsOneWidget);
+    expect(find.byType(EventPage), findsOneWidget);
     await back(tester);
 
     await tapText(tester, s.clubParticipationRow(3, 1));

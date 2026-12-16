@@ -285,7 +285,7 @@ class _Header extends StatelessWidget {
                   variant: ElsaButtonVariant.outlineBrand,
                   expand: true,
                   onPressed: () =>
-                      showElsaToast(context, message: s.comingSoon),
+                      Navigator.of(context).pushNamed(AppRoutes.tickets),
                 ),
               ),
               const SizedBox(width: ElsaSpace.space3),

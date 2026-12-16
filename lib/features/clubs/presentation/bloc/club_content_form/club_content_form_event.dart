@@ -5,8 +5,7 @@ sealed class ClubContentFormEvent {
 }
 
 final class ClubContentFormStarted extends ClubContentFormEvent {
-  const ClubContentFormStarted(this.kind, this.clubId);
-  final ClubContentKind kind;
+  const ClubContentFormStarted(this.clubId);
   final String clubId;
 }
 

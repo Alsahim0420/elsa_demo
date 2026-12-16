@@ -1329,6 +1329,356 @@ abstract class AppStrings {
   String challengeCelebrationBody(String challenge, String total);
   String challengeShareTitle(String challenge);
   String challengeEnrolled(String club);
+
+  // ── Eventos y salidas (Penpot · 12) ───────────────────────────────────
+  String get eventsTitle;
+  String get communityEvents;
+  String get eventTitle;
+  String get eventPastTitle;
+  String get eventSeePast;
+  String get eventTabs;
+  String get eventMine;
+  String eventMineCount(int count);
+  String get eventDiscover;
+  String get eventCreate;
+  String get eventSearch;
+  String get eventFilters;
+  String get eventSport;
+  String get eventLocation;
+  String get eventDateFilter;
+  String get eventSort;
+  String get eventSortBy;
+  String get eventSoonest;
+  String get eventPopular;
+  String get eventClearAll;
+  String eventOptionCount(String label, int count);
+  String eventDateRange(DateTime? from, DateTime? to);
+  String eventCountSorted(int count, String sort);
+  String eventMonthHeader(DateTime month, int count);
+  String get eventFrom;
+  String get eventTo;
+  String get eventDays30;
+  String get eventMonths3;
+  String get eventMonths6;
+  String get eventSearchCity;
+  String get eventNearMe;
+  String get eventSportCycling;
+  String get eventSportRunning;
+  String get eventSportSwimming;
+  String get eventSportMtb;
+  String get eventLevelBeginner;
+  String get eventLevelIntermediate;
+  String get eventLevelAdvanced;
+  String eventDayTime(DateTime at);
+  String eventRow(DateTime at, String place);
+  String eventInDays(int days);
+  String get eventPlacePending;
+  String eventKm(double km);
+  String eventRegistered(int count);
+  String eventRegisteredOf(int count, int capacity);
+  String get eventUnlimited;
+  String eventMoney(int amount);
+  String get eventFree;
+  String get eventOfficial;
+  String get eventRegisteredBadge;
+  String get eventRequestedBadge;
+  String eventWaitlistBadge(int position);
+  String get eventFull;
+  String get eventCancelled;
+  String get eventFinished;
+  String get eventLive;
+  String get eventToday;
+  String get eventOrganizerBadge;
+  String get eventPrivate;
+  String get eventProFree;
+  String get eventJoinShort;
+  String get eventSeePhotos;
+  String get eventEmpty;
+  String get eventEmptyBody;
+  String get eventEmptyFilters;
+  String get eventEmptyFiltersBody;
+  String get eventEmptyMine;
+  String get eventEmptyMineBody;
+  String get eventEmptyPast;
+  String get eventEmptyPastBody;
+  String get eventDiscoverAction;
+  String get eventListError;
+  // Detalle (EVT-006, EVT-010).
+  String get eventSections;
+  String get eventInfo;
+  String get eventParticipants;
+  String eventOrganizedBy(String name);
+  String eventZoneTime(DateTime localStart, int offsetMinutes);
+  String eventCancelledBecause(String reason);
+  String get eventCancelledNotice;
+  String eventExternalNotice(String host);
+  String eventProDiscount(int percent);
+  String get eventDistanceLabel;
+  String eventDistance(double km);
+  String get eventDirections;
+  String get eventRouteMap;
+  String get eventCost;
+  String eventPriceWithPro(String price, String withPro);
+  String get eventDeadline;
+  String eventDeadlineValue(DateTime at);
+  String get eventRules;
+  String eventAllies(String clubs);
+  String eventSponsors(String names);
+  String eventWaitlistCount(int count);
+  String eventWaitlistPosition(int position);
+  String get eventConfirmAttendance;
+  String get eventGoing;
+  String get eventNotGoing;
+  String get eventAddCalendar;
+  String get eventRemindMe;
+  String get eventTicketNotice;
+  String get eventSeeTickets;
+  String get eventShareActivity;
+  String get eventRecordActivity;
+  String get eventParticipantsPrivate;
+  String get eventNoParticipants;
+  String get eventNoParticipantsBody;
+  String get eventParticipantsError;
+  String eventSpotsLeft(int count);
+  String get eventLoadError;
+  String get eventGone;
+  String get eventGoneBody;
+  String get eventEdit;
+  String get eventManage;
+  String get eventCancelAction;
+  String get eventShare;
+  String eventShareTitle(String name);
+  String eventShareDoneTitle(String name);
+  String get eventShareFeed;
+  String get eventCopyLink;
+  String get eventShareOutside;
+  String get eventLinkCopied;
+  // Acciones del detalle.
+  String get eventJoin;
+  String get eventJoinFree;
+  String eventPay(String price);
+  String get eventJoinExternal;
+  String get eventRequestJoin;
+  String get eventRequestSent;
+  String get eventJoinWaitlist;
+  String get eventJoinWaitlistButton;
+  String get eventFullButton;
+  String get eventWriteOrganizer;
+  String get eventRegistrationClosed;
+  String get eventCancelledButton;
+  String get eventStarted;
+  String get eventLeave;
+  String get eventLeaveWaitlist;
+  String get eventLeaveTitle;
+  String get eventLeaveWaitlistTitle;
+  String get eventConfirm;
+  String get eventValidateEntries;
+  String get eventCancelTitle;
+  String get eventCancelBody;
+  String get eventCancelReason;
+  String get eventCancelReasonHint;
+  String get eventCancelConfirm;
+  String get eventKeep;
+  String eventRemoveTitle(String name);
+  String get eventRemoveBody;
+  String get eventRemoveConfirm;
+  // Avisos.
+  String get eventJoined;
+  String get eventWaitlisted;
+  String get eventRequested;
+  String get eventLeftToast;
+  String get eventCancelledToast;
+  String get eventAttendeeRegistered;
+  String get eventAttendeeRemoved;
+  String get eventActivityRecorded;
+  String get eventCalendarAdded;
+  String get eventReminderSet;
+  String get eventOffline;
+  String get eventFullToast;
+  String get eventClosedToast;
+  String get eventForbidden;
+  String get eventMissingData;
+  String get eventInvalidAttendee;
+  String get eventActionFailed;
+  String get eventPlanLimit;
+  String get eventSaveFailed;
+  // Sorteo (EVT-032).
+  String eventRaffleActive(DateTime closesAt);
+  String get eventRaffleIn;
+  String get eventRaffleInBody;
+  String get eventRaffleOut;
+  String get eventRaffleWomenOnly;
+  String get eventRaffleJoinToEnter;
+  String eventRafflePrize(String prize);
+  String eventRaffleChance(int participants, int percent);
+  String get eventRaffleFinished;
+  String get eventRaffleDone;
+  String get eventRaffleWinners;
+  String eventRaffleWinner(int position, String name, String prize);
+  String eventRaffleSeed(String seed);
+  // Confirmar inscripción (EVT-011).
+  String get eventConfirmData;
+  String get eventConfirmDataBody;
+  String get eventDataDocument;
+  String get eventDataBlood;
+  String get eventDataPhone;
+  String get eventDataEmergency;
+  String get eventDataMissing;
+  String get eventContinue;
+  String get eventUpdateData;
+  // Pago (EVT-008).
+  String get eventPayTitle;
+  String get eventPayChecking;
+  String get eventPayCheckingBody;
+  String get eventPayApproved;
+  String get eventPayApprovedBody;
+  String get eventPayProcessing;
+  String get eventPayProcessingBody;
+  String get eventPayIncomplete;
+  String get eventPayIncompleteBody;
+  String get eventPayReopen;
+  String get eventPayDeclined;
+  String get eventPayDeclinedBody;
+  String get eventPayRetry;
+  // Crear y editar (EVT-004, EVT-005).
+  String get eventSteps;
+  String eventStep(int step, int total);
+  String get eventStepData;
+  String get eventStepSponsors;
+  String get eventStepInvite;
+  String get eventName;
+  String get eventNameHint;
+  String get eventLevel;
+  String get eventDateLabel;
+  String get eventTimeLabel;
+  String get eventPlace;
+  String get eventPlaceHint;
+  String get eventDistanceHint;
+  String get eventCapacityField;
+  String get eventDescriptionHint;
+  String get eventAddRule;
+  String eventRemoveRule(String rule);
+  String get eventRepeat;
+  String get eventRepeatWeeks;
+  String eventWeeks(int weeks);
+  String eventRepeatSummary(int count, DateTime last);
+  String get eventAddPhotos;
+  String get eventAlliesLabel;
+  String get eventElsaRole;
+  String get eventPrice;
+  String get eventPriceHint;
+  String get eventProDiscountLabel;
+  String get eventProDiscountHint;
+  String get eventExternalLink;
+  String get eventQrEntry;
+  String get eventParticipantsOnly;
+  String get eventSponsorsTitle;
+  String get eventSponsorsHint;
+  String get eventSponsorName;
+  String get eventSponsorNameHint;
+  String get eventAddSponsor;
+  String get eventRemoveSponsor;
+  String eventSponsorFormats(int mb);
+  String get eventImageFormat;
+  String get eventImageSize;
+  String get eventInviteTitle;
+  String eventInviteBody(String name);
+  String get eventSearchAthlete;
+  String get eventNoAthletes;
+  String eventInviteCount(int count);
+  String get eventSkip;
+  String get eventNext;
+  String get eventCreated;
+  String get eventSaved;
+  String get eventInviteFailed;
+  String get eventTooLong;
+  String get eventInvalidDate;
+  String get eventInvalidTime;
+  String get eventPastDate;
+  String get eventInvalidNumber;
+  String get eventTooMany;
+  String get eventInvalidUrl;
+  String get eventInvalidEmail;
+  // Gestión: pagos, inscribir asistente y recordatorios (EVT-014 a 016).
+  String get eventPayments;
+  String eventPaymentsSummary(
+    int approved,
+    String total,
+    int pending,
+    int review,
+  );
+  String get eventCheckWompi;
+  String get eventPaymentsError;
+  String get eventPaymentApproved;
+  String get eventPaymentPending;
+  String get eventPaymentExpired;
+  String get eventPaymentReview;
+  String eventRegisteredBy(String name);
+  String eventProDiscountAmount(String amount);
+  String get eventRegisterAttendee;
+  String get eventRegisterAttendeeBody;
+  String get eventAttendeeContact;
+  String get eventAttendeeContactHint;
+  String eventRegisterWithEmail(String email);
+  String get eventAttendeeName;
+  String get eventAttendeeMethod;
+  String get eventPaidCash;
+  String get eventCourtesy;
+  String get eventRegisterAction;
+  String get eventReminders;
+  String eventReminderStats(int sent, int openedPercent, int failed);
+  String get eventRemindersError;
+  String eventDoorOpensAt(DateTime at);
+  // Validar entradas (EVT-022, EVT-026).
+  String get eventStaff;
+  String get eventPickDoor;
+  String get eventNoDoorEvents;
+  String get eventNoDoorEventsBody;
+  String get eventDoorHint;
+  String get eventDoorOffline;
+  String get eventDoorError;
+  String eventCheckedIn(int done, int total);
+  String get eventAimCamera;
+  String get eventScan;
+  String get eventScanUnavailable;
+  String get eventNoQr;
+  String get eventSearchDoor;
+  String get eventManualCheckIn;
+  String eventEnteredShort(DateTime at);
+  String get eventCheckValid;
+  String get eventCheckUsed;
+  String get eventCheckInvalid;
+  String get eventCheckNotFound;
+  String get eventCheckNoQr;
+  String get eventCheckInvalidBody;
+  String get eventCheckNotFoundBody;
+  String get eventCheckNoQrBody;
+  String eventEntryAt(DateTime at);
+  String eventEnteredAt(DateTime at);
+  String eventValidatedBy(String name);
+  String eventDoor(String door);
+  String get eventReadNext;
+  // Mis QRs (EVT-024, EVT-025).
+  String get eventTickets;
+  String eventTicketsCurrent(int count);
+  String get eventTicketsHistory;
+  String get eventTicketsOffline;
+  String get eventTicketsError;
+  String get eventNoTickets;
+  String get eventNoHistory;
+  String get eventNoTicketsBody;
+  String get eventTicketFree;
+  String get eventTicketOnline;
+  String get eventTicketCash;
+  String get eventTicketCourtesy;
+  String get eventShowQr;
+  String get eventTicketUsed;
+  String get eventTicketVoid;
+  String eventTicketUsedOn(DateTime at);
+  String get eventTicketCancelled;
+  String get eventTicketTitle;
+  String eventTicketQrLabel(String code);
+  String get eventShowAtDoor;
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -4374,6 +4724,778 @@ class AppStringsEs extends AppStrings {
   String challengeShareTitle(String challenge) => 'Cumplí el reto «$challenge»'; // propuesto
   @override
   String challengeEnrolled(String club) => '$club ya está en el reto'; // propuesto
+
+  // ── Eventos y salidas (Penpot · 12) ───────────────────────────────────
+  @override
+  String get eventsTitle => 'Eventos';
+  @override
+  String get communityEvents => 'Eventos'; // propuesto
+  @override
+  String get eventTitle => 'Evento'; // propuesto
+  @override
+  String get eventPastTitle => 'Eventos pasados';
+  @override
+  String get eventSeePast => 'Ver eventos pasados';
+  @override
+  String get eventTabs => 'Tus eventos o descubrir'; // propuesto
+  @override
+  String get eventMine => 'Mis eventos';
+  @override
+  String eventMineCount(int count) => 'Mis eventos · $count';
+  @override
+  String get eventDiscover => 'Descubrir';
+  @override
+  String get eventCreate => 'Crear evento';
+  @override
+  String get eventSearch => 'Buscar eventos…';
+  @override
+  String get eventFilters => 'Filtros de eventos'; // propuesto
+  @override
+  String get eventSport => 'Deporte';
+  @override
+  String get eventLocation => 'Ubicación';
+  @override
+  String get eventDateFilter => 'Fecha';
+  @override
+  String get eventSort => 'Ordenar';
+  @override
+  String get eventSortBy => 'Ordenar por';
+  @override
+  String get eventSoonest => 'Más próximo';
+  @override
+  String get eventPopular => 'Más inscritos';
+  @override
+  String get eventClearAll => 'Limpiar todo';
+  @override
+  String eventOptionCount(String label, int count) => '$label · $count';
+  @override
+  String eventDateRange(DateTime? from, DateTime? to) {
+    String d(DateTime x) => '${x.day} ${_monthsShort[x.month - 1]}';
+    if (from != null && to != null) return '${d(from)} – ${d(to)}';
+    if (from != null) return 'Desde ${d(from)}'; // propuesto
+    return 'Hasta ${d(to!)}'; // propuesto
+  }
+
+  @override
+  String eventCountSorted(int count, String sort) =>
+      '${count == 1 ? '1 evento' : '${_thousands(count)} eventos'} · $sort';
+  @override
+  String eventMonthHeader(DateTime month, int count) =>
+      '${_cap(_months[month.month - 1])} ${month.year} · $count';
+  @override
+  String get eventFrom => 'Desde';
+  @override
+  String get eventTo => 'Hasta';
+  @override
+  String get eventDays30 => '30 días';
+  @override
+  String get eventMonths3 => '3 meses';
+  @override
+  String get eventMonths6 => '6 meses';
+  @override
+  String get eventSearchCity => 'Buscar ciudad…';
+  @override
+  String get eventNearMe => 'Cerca de mí'; // propuesto
+  @override
+  String get eventSportCycling => 'Ciclismo';
+  @override
+  String get eventSportRunning => 'Running';
+  @override
+  String get eventSportSwimming => 'Natación';
+  @override
+  String get eventSportMtb => 'MTB';
+  @override
+  String get eventLevelBeginner => 'Principiante';
+  @override
+  String get eventLevelIntermediate => 'Intermedio';
+  @override
+  String get eventLevelAdvanced => 'Avanzado';
+  @override
+  String eventDayTime(DateTime at) =>
+      '${_clubDay(at)}${at.year == DateTime.now().year ? '' : ' ${at.year}'}'
+      ' · ${coachTime(at)}';
+  @override
+  String eventRow(DateTime at, String place) =>
+      '${eventDayTime(at)} · ${place.split(',').first}'; // propuesto
+  @override
+  String eventInDays(int days) => days == 1 ? 'Mañana' : 'En $days días'; // «Mañana» propuesto
+  @override
+  String get eventPlacePending => 'punto por confirmar';
+  @override
+  String eventKm(double km) => '${_decimal((km * 10).round() / 10)} km';
+  @override
+  String eventRegistered(int count) =>
+      count == 1 ? '1 inscrito' : '${_thousands(count)} inscritos';
+  @override
+  String eventRegisteredOf(int count, int capacity) =>
+      '${_thousands(count)} / ${_thousands(capacity)}';
+  @override
+  String get eventUnlimited => 'Cupos ilimitados';
+  @override
+  String eventMoney(int amount) => '\$ ${_thousands(amount)}';
+  @override
+  String get eventFree => 'Gratis';
+  @override
+  String get eventOfficial => 'OFICIAL';
+  @override
+  String get eventRegisteredBadge => 'Inscrito';
+  @override
+  String get eventRequestedBadge => 'Solicitud enviada'; // propuesto
+  @override
+  String eventWaitlistBadge(int position) => 'En espera · $position.º'; // propuesto
+  @override
+  String get eventFull => 'Cupo lleno';
+  @override
+  String get eventCancelled => 'Cancelado';
+  @override
+  String get eventFinished => 'Finalizado';
+  @override
+  String get eventLive => 'En curso';
+  @override
+  String get eventToday => 'Hoy';
+  @override
+  String get eventOrganizerBadge => 'Organizo'; // propuesto
+  @override
+  String get eventPrivate => 'Privado'; // propuesto
+  @override
+  String get eventProFree => 'Gratis por ser Pro';
+  @override
+  String get eventJoinShort => 'Inscribirme';
+  @override
+  String get eventSeePhotos => 'Ver fotos';
+  @override
+  String get eventEmpty => 'Aún no hay eventos'; // propuesto
+  @override
+  String get eventEmptyBody =>
+      'Cuando haya salidas cerca de ti, las verás aquí.'; // propuesto
+  @override
+  String get eventEmptyFilters => 'Ningún evento coincide con estos filtros.';
+  @override
+  String get eventEmptyFiltersBody => 'Prueba con otras fechas o deportes.'; // propuesto
+  @override
+  String get eventEmptyMine => 'Aún no tienes eventos'; // propuesto
+  @override
+  String get eventEmptyMineBody => 'Inscríbete a una salida y aparecerá aquí.'; // propuesto
+  @override
+  String get eventEmptyPast => 'Aún no tienes eventos pasados'; // propuesto
+  @override
+  String get eventEmptyPastBody => 'Los eventos a los que vayas quedarán aquí.'; // propuesto
+  @override
+  String get eventDiscoverAction => 'Descubrir eventos'; // propuesto
+  @override
+  String get eventListError => 'No pudimos cargar los eventos'; // propuesto
+
+  // Detalle (EVT-006, EVT-010).
+  @override
+  String get eventSections => 'Secciones del evento'; // propuesto
+  @override
+  String get eventInfo => 'Info';
+  @override
+  String get eventParticipants => 'Participantes';
+  @override
+  String eventOrganizedBy(String name) => 'Organiza: $name';
+  @override
+  String eventZoneTime(DateTime localStart, int offsetMinutes) {
+    final sign = offsetMinutes < 0 ? '−' : '+';
+    final abs = offsetMinutes.abs();
+    final h = abs ~/ 60;
+    final m = abs % 60;
+    final zone =
+        'UTC$sign$h${m == 0 ? '' : ':${m.toString().padLeft(2, '0')}'}';
+    return 'En el lugar: ${coachTime(localStart)} ($zone)'; // propuesto
+  }
+
+  @override
+  String eventCancelledBecause(String reason) => 'Evento cancelado · $reason';
+  @override
+  String get eventCancelledNotice => 'Evento cancelado'; // propuesto
+  @override
+  String eventExternalNotice(String host) =>
+      'La inscripción se hace en $host. Usa el correo de tu cuenta ELSA para '
+      'que tu inscripción aparezca aquí.';
+  @override
+  String eventProDiscount(int percent) =>
+      'Con ELSA Pro tienes $percent % de descuento';
+  @override
+  String get eventDistanceLabel => 'Distancia';
+  @override
+  String eventDistance(double km) => eventKm(km);
+  @override
+  String get eventDirections => 'Cómo llegar'; // propuesto
+  @override
+  String get eventRouteMap => 'Mapa de ruta';
+  @override
+  String get eventCost => 'Costo';
+  @override
+  String eventPriceWithPro(String price, String withPro) =>
+      '$withPro con Pro (antes $price)'; // propuesto
+  @override
+  String get eventDeadline => 'Fecha límite';
+  @override
+  String eventDeadlineValue(DateTime at) =>
+      '${_clubDay(at)}, ${coachTime(at)} ${at.hour < 12 ? 'a. m.' : 'p. m.'}';
+  @override
+  String get eventRules => 'Reglas';
+  @override
+  String eventAllies(String clubs) => 'Clubes aliados · $clubs';
+  @override
+  String eventSponsors(String names) => 'Patrocinan · $names'; // propuesto
+  @override
+  String eventWaitlistCount(int count) => count == 1
+      ? '1 persona en lista de espera'
+      : '$count personas en lista de espera'; // propuesto
+  @override
+  String eventWaitlistPosition(int position) =>
+      'Estás en lista de espera: puesto $position. Si alguien cancela, te '
+      'inscribimos y te avisamos.'; // propuesto
+  @override
+  String get eventConfirmAttendance => '¿Vas a ir?'; // propuesto
+  @override
+  String get eventGoing => 'Voy'; // propuesto
+  @override
+  String get eventNotGoing => 'No voy'; // propuesto
+  @override
+  String get eventAddCalendar => 'Agregar al calendario'; // propuesto
+  @override
+  String get eventRemindMe => 'Recordarme'; // propuesto
+  @override
+  String get eventTicketNotice =>
+      'Tu entrada con QR está en Mis QRs. Muéstrala en la puerta.'; // propuesto
+  @override
+  String get eventSeeTickets => 'Ver mis QRs';
+  @override
+  String get eventShareActivity => 'Compartir'; // propuesto
+  @override
+  String get eventRecordActivity => 'Registrar como actividad'; // propuesto
+  @override
+  String get eventParticipantsPrivate => 'Solo los inscritos ven quién va.'; // propuesto
+  @override
+  String get eventNoParticipants => 'Aún no hay inscritos'; // propuesto
+  @override
+  String get eventNoParticipantsBody => 'Sé la primera persona en inscribirte.'; // propuesto
+  @override
+  String get eventParticipantsError => 'No pudimos cargar los participantes'; // propuesto
+  @override
+  String eventSpotsLeft(int count) =>
+      count == 1 ? 'Queda 1 cupo' : 'Quedan ${_thousands(count)} cupos'; // propuesto
+  @override
+  String get eventLoadError => 'No pudimos cargar el evento'; // propuesto
+  @override
+  String get eventGone => 'Este evento ya no está disponible'; // propuesto
+  @override
+  String get eventGoneBody => 'Puede que lo hayan borrado o que sea privado.'; // propuesto
+  @override
+  String get eventEdit => 'Editar evento'; // propuesto
+  @override
+  String get eventManage => 'Gestionar'; // propuesto
+  @override
+  String get eventCancelAction => 'Cancelar evento'; // propuesto
+  @override
+  String get eventShare => 'Compartir';
+  @override
+  String eventShareTitle(String name) => 'Voy a $name'; // propuesto
+  @override
+  String eventShareDoneTitle(String name) => 'Fui a $name'; // propuesto
+  @override
+  String get eventShareFeed => 'Publicar en el feed'; // propuesto
+  @override
+  String get eventCopyLink => 'Copiar enlace'; // propuesto
+  @override
+  String get eventShareOutside => 'Compartir fuera de ELSA'; // propuesto
+  @override
+  String get eventLinkCopied => 'Enlace copiado'; // propuesto
+
+  // Acciones del detalle.
+  @override
+  String get eventJoin => 'Inscribirme';
+  @override
+  String get eventJoinFree => 'Inscribirme gratis';
+  @override
+  String eventPay(String price) => 'Pagar evento · $price';
+  @override
+  String get eventJoinExternal => 'Inscribirme en la web'; // propuesto
+  @override
+  String get eventRequestJoin => 'Solicitar unirme'; // propuesto
+  @override
+  String get eventRequestSent => 'Solicitud enviada'; // propuesto
+  @override
+  String get eventJoinWaitlist => 'Unirme a la lista de espera'; // propuesto
+  @override
+  String get eventJoinWaitlistButton => 'Unirme a la lista de espera'; // propuesto
+  @override
+  String get eventFullButton => 'Cupo lleno';
+  @override
+  String get eventWriteOrganizer => 'Escribir al organizador'; // propuesto
+  @override
+  String get eventRegistrationClosed => 'Inscripciones cerradas'; // propuesto
+  @override
+  String get eventCancelledButton => 'Evento cancelado'; // propuesto
+  @override
+  String get eventStarted => 'El evento ya empezó'; // propuesto
+  @override
+  String get eventLeave => 'Cancelar inscripción';
+  @override
+  String get eventLeaveWaitlist => 'Salir de la lista de espera'; // propuesto
+  @override
+  String get eventLeaveTitle => '¿Cancelar inscripción?';
+  @override
+  String get eventLeaveWaitlistTitle => '¿Salir de la lista de espera?'; // propuesto
+  @override
+  String get eventConfirm => 'Confirmar';
+  @override
+  String get eventValidateEntries => 'Validar entradas';
+  @override
+  String get eventCancelTitle => '¿Cancelar el evento?'; // propuesto
+  @override
+  String get eventCancelBody =>
+      'Avisaremos a los inscritos. Esta acción no se puede deshacer.'; // propuesto
+  @override
+  String get eventCancelReason => 'Motivo'; // propuesto
+  @override
+  String get eventCancelReasonHint => 'Ej: Por lluvia fuerte en la vía'; // propuesto
+  @override
+  String get eventCancelConfirm => 'Cancelar evento'; // propuesto
+  @override
+  String get eventKeep => 'Mantener'; // propuesto
+  @override
+  String eventRemoveTitle(String name) => '¿Quitar a $name?'; // propuesto
+  @override
+  String get eventRemoveBody => 'Dejará de estar inscrito y le avisaremos.'; // propuesto
+  @override
+  String get eventRemoveConfirm => 'Quitar'; // propuesto
+
+  // Avisos.
+  @override
+  String get eventJoined => 'Listo, ya estás inscrito'; // propuesto
+  @override
+  String get eventWaitlisted => 'Quedaste en la lista de espera'; // propuesto
+  @override
+  String get eventRequested => 'Le enviamos tu solicitud al organizador'; // propuesto
+  @override
+  String get eventLeftToast => 'Cancelaste tu inscripción'; // propuesto
+  @override
+  String get eventCancelledToast => 'Cancelaste el evento'; // propuesto
+  @override
+  String get eventAttendeeRegistered => 'Asistente inscrito'; // propuesto
+  @override
+  String get eventAttendeeRemoved => 'Quitaste al asistente'; // propuesto
+  @override
+  String get eventActivityRecorded =>
+      'Registramos la actividad y suma a tus retos'; // propuesto
+  @override
+  String get eventCalendarAdded => 'Lo agregamos a tu calendario'; // propuesto
+  @override
+  String get eventReminderSet => 'Te lo recordaremos'; // propuesto
+  @override
+  String get eventOffline =>
+      'Sin conexión. Revisa tu internet e inténtalo de nuevo.'; // propuesto
+  @override
+  String get eventFullToast =>
+      'Se llenó el cupo. Puedes unirte a la lista de espera.'; // propuesto
+  @override
+  String get eventClosedToast => 'Las inscripciones ya cerraron'; // propuesto
+  @override
+  String get eventForbidden => 'No tienes permiso para hacer esto'; // propuesto
+  @override
+  String get eventMissingData =>
+      'Completa tus datos para inscribirte a un evento oficial.'; // propuesto
+  @override
+  String get eventInvalidAttendee =>
+      'Revisa el correo o el nombre del asistente.'; // propuesto
+  @override
+  String get eventActionFailed => 'No pudimos hacerlo. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get eventPlanLimit =>
+      'Con el plan Free puedes tener 1 evento propio activo.'; // propuesto
+  @override
+  String get eventSaveFailed => 'No pudimos guardar el evento'; // propuesto
+
+  // Sorteo (EVT-032).
+  @override
+  String eventRaffleActive(DateTime closesAt) =>
+      'Sorteo · cierra el ${eventDeadlineValue(closesAt)}'; // propuesto
+  @override
+  String get eventRaffleIn => 'Estás participando'; // propuesto
+  @override
+  String get eventRaffleInBody => 'Ya estás en el sorteo por estar inscrito.'; // propuesto
+  @override
+  String get eventRaffleOut => 'No participas en este sorteo'; // propuesto
+  @override
+  String get eventRaffleWomenOnly => 'Este sorteo es solo para mujeres.'; // propuesto
+  @override
+  String get eventRaffleJoinToEnter =>
+      'Inscríbete al evento para entrar al sorteo.'; // propuesto
+  @override
+  String eventRafflePrize(String prize) => 'Premio: $prize'; // propuesto
+  @override
+  String eventRaffleChance(int participants, int percent) =>
+      '${participants == 1 ? '1 participante' : '${_thousands(participants)} participantes'}'
+      ' · $percent % de probabilidad'; // propuesto
+  @override
+  String get eventRaffleFinished => 'Sorteo realizado'; // propuesto
+  @override
+  String get eventRaffleDone => 'Realizado con acta'; // propuesto
+  @override
+  String get eventRaffleWinners => 'Ganadores'; // propuesto
+  @override
+  String eventRaffleWinner(int position, String name, String prize) =>
+      '$position. $name · $prize'; // propuesto
+  @override
+  String eventRaffleSeed(String seed) => 'Semilla del acta: $seed'; // propuesto
+
+  // Confirmar inscripción (EVT-011).
+  @override
+  String get eventConfirmData => 'Confirma tus datos';
+  @override
+  String get eventConfirmDataBody =>
+      'Revisa que tus datos sigan al día antes de inscribirte.';
+  @override
+  String get eventDataDocument => 'Documento';
+  @override
+  String get eventDataBlood => 'Tipo de sangre';
+  @override
+  String get eventDataPhone => 'Número de contacto';
+  @override
+  String get eventDataEmergency => 'Contacto de emergencia';
+  @override
+  String get eventDataMissing => 'Sin dato'; // propuesto
+  @override
+  String get eventContinue => 'Continuar';
+  @override
+  String get eventUpdateData => 'Actualizar datos';
+
+  // Pago (EVT-008).
+  @override
+  String get eventPayTitle => 'Pago del evento';
+  @override
+  String get eventPayChecking => 'Revisando tu pago';
+  @override
+  String get eventPayCheckingBody =>
+      'Un momento, estamos consultando el estado con Wompi.';
+  @override
+  String get eventPayApproved => '¡Pago aprobado!';
+  @override
+  String get eventPayApprovedBody =>
+      'Ya estás inscrito y en el chat del evento. Te enviamos la confirmación '
+      'por correo.';
+  @override
+  String get eventPayProcessing => 'Tu pago está en proceso';
+  @override
+  String get eventPayProcessingBody =>
+      'Wompi aún no lo confirma. Te inscribimos apenas se apruebe; puedes '
+      'cerrar esta ventana.';
+  @override
+  String get eventPayIncomplete => 'Completa tu pago';
+  @override
+  String get eventPayIncompleteBody =>
+      'Tu cupo está reservado por unos minutos. Si cerraste la pasarela sin '
+      'pagar, puedes abrirla de nuevo.';
+  @override
+  String get eventPayReopen => 'Abrir el pago de nuevo';
+  @override
+  String get eventPayDeclined => 'El pago no fue aprobado';
+  @override
+  String get eventPayDeclinedBody =>
+      'No se hizo ningún cobro. Puedes intentarlo de nuevo con otro medio de '
+      'pago.';
+  @override
+  String get eventPayRetry => 'Intentar de nuevo';
+
+  // Crear y editar (EVT-004, EVT-005).
+  @override
+  String get eventSteps => 'Pasos para crear el evento'; // propuesto
+  @override
+  String eventStep(int step, int total) => 'Paso $step de $total';
+  @override
+  String get eventStepData => 'Datos';
+  @override
+  String get eventStepSponsors => 'Patrocinio';
+  @override
+  String get eventStepInvite => 'Invitar';
+  @override
+  String get eventName => 'Nombre del evento';
+  @override
+  String get eventNameHint => 'Ej: Subida a La Calera';
+  @override
+  String get eventLevel => 'Nivel';
+  @override
+  String get eventDateLabel => 'Fecha';
+  @override
+  String get eventTimeLabel => 'Hora';
+  @override
+  String get eventPlace => 'Punto de salida';
+  @override
+  String get eventPlaceHint => 'Ej: Parque Simón Bolívar, Bogotá';
+  @override
+  String get eventDistanceHint => 'Ej: 42';
+  @override
+  String get eventCapacityField => 'Cupos máximos';
+  @override
+  String get eventDescriptionHint => 'Cuenta la ruta, el ritmo y qué llevar.'; // propuesto
+  @override
+  String get eventAddRule => 'Añadir regla...';
+  @override
+  String eventRemoveRule(String rule) => 'Quitar la regla «$rule»'; // propuesto
+  @override
+  String get eventRepeat => 'Repetir salida';
+  @override
+  String get eventRepeatWeeks => 'Cada semana, durante'; // propuesto
+  @override
+  String eventWeeks(int weeks) => weeks == 1 ? '1 semana' : '$weeks semanas'; // propuesto
+  @override
+  String eventRepeatSummary(int count, DateTime last) =>
+      '${count == 1 ? 'Se crea 1 salida' : 'Se crean $count salidas'}, '
+      'la última el ${_clubDay(last)}'; // propuesto
+  @override
+  String get eventAddPhotos => 'Agregar fotos';
+  @override
+  String get eventAlliesLabel => 'Clubes aliados';
+  @override
+  String get eventElsaRole =>
+      'Como staff de ELSA puedes cobrar el evento, dar descuento Pro y pedir '
+      'entrada con QR.'; // propuesto
+  @override
+  String get eventPrice => 'Precio del evento (COP)';
+  @override
+  String get eventPriceHint => 'Dejar vacío o 0 si el evento es gratis';
+  @override
+  String get eventProDiscountLabel => 'Descuento Pro (%)';
+  @override
+  String get eventProDiscountHint => '100 = gratis';
+  @override
+  String get eventExternalLink => 'Enlace de inscripción externo';
+  @override
+  String get eventQrEntry => 'Entrada con QR';
+  @override
+  String get eventParticipantsOnly => 'Inscritos solo para inscritos';
+  @override
+  String get eventSponsorsTitle => 'Patrocinadores (máx. 5)';
+  @override
+  String get eventSponsorsHint => 'PNG transparente, ~400x400 px.';
+  @override
+  String get eventSponsorName => 'Nombre del patrocinador'; // propuesto
+  @override
+  String get eventSponsorNameHint => 'Ej: Café Andino'; // propuesto
+  @override
+  String get eventAddSponsor => 'Agregar patrocinador';
+  @override
+  String get eventRemoveSponsor => 'Eliminar';
+  @override
+  String eventSponsorFormats(int mb) => 'JPG, PNG o WEBP de hasta $mb MB'; // propuesto
+  @override
+  String get eventImageFormat => 'Formato no permitido (usa JPG, PNG o WEBP)';
+  @override
+  String get eventImageSize => 'La imagen supera 2 MB';
+  @override
+  String get eventInviteTitle => 'Invitar seguidores';
+  @override
+  String eventInviteBody(String name) =>
+      'Selecciona a los deportistas que quieres invitar a tu evento "$name"';
+  @override
+  String get eventSearchAthlete => 'Buscar deportista...';
+  @override
+  String get eventNoAthletes => 'No encontramos deportistas'; // propuesto
+  @override
+  String eventInviteCount(int count) => 'INVITAR ($count)';
+  @override
+  String get eventSkip => 'OMITIR';
+  @override
+  String get eventNext => 'Siguiente';
+  @override
+  String get eventCreated => 'Evento creado'; // propuesto
+  @override
+  String get eventSaved => 'Cambios guardados'; // propuesto
+  @override
+  String get eventInviteFailed =>
+      'El evento quedó creado, pero no pudimos enviar las invitaciones.'; // propuesto
+  @override
+  String get eventTooLong => 'Es demasiado largo'; // propuesto
+  @override
+  String get eventInvalidDate => 'Usa el formato DD/MM/AAAA'; // propuesto
+  @override
+  String get eventInvalidTime => 'Usa el formato HH:MM'; // propuesto
+  @override
+  String get eventPastDate => 'Elige una fecha y hora futuras'; // propuesto
+  @override
+  String get eventInvalidNumber => 'Escribe un número válido'; // propuesto
+  @override
+  String get eventTooMany => 'Llegaste al máximo'; // propuesto
+  @override
+  String get eventInvalidUrl => 'Escribe un enlace que empiece por https://'; // propuesto
+  @override
+  String get eventInvalidEmail => 'Escribe un correo válido'; // propuesto
+
+  // Gestión: pagos, inscribir asistente y recordatorios (EVT-014 a 016).
+  @override
+  String get eventPayments => 'Pagos';
+  @override
+  String eventPaymentsSummary(
+    int approved,
+    String total,
+    int pending,
+    int review,
+  ) =>
+      '${approved == 1 ? '1 aprobado' : '$approved aprobados'} · $total · '
+      '${pending == 1 ? '1 pendiente' : '$pending pendientes'} · '
+      '$review en revisión';
+  @override
+  String get eventCheckWompi => 'Consultar en Wompi';
+  @override
+  String get eventPaymentsError => 'No pudimos cargar los pagos'; // propuesto
+  @override
+  String get eventPaymentApproved => 'Aprobado';
+  @override
+  String get eventPaymentPending => 'Pendiente';
+  @override
+  String get eventPaymentExpired => 'Vencido';
+  @override
+  String get eventPaymentReview => 'En revisión';
+  @override
+  String eventRegisteredBy(String name) => 'Registró: $name';
+  @override
+  String eventProDiscountAmount(String amount) => 'Descuento Pro: $amount';
+  @override
+  String get eventRegisterAttendee => 'Inscribir asistente';
+  @override
+  String get eventRegisterAttendeeBody =>
+      'Para quien pagó en efectivo o tiene cortesía. Si no tiene cuenta en '
+      'ELSA, escribe su correo. Queda registrado quién lo inscribió.';
+  @override
+  String get eventAttendeeContact => 'Correo'; // propuesto
+  @override
+  String get eventAttendeeContactHint => 'Busca por nombre o escribe un correo';
+  @override
+  String eventRegisterWithEmail(String email) =>
+      'Inscribir con el correo $email';
+  @override
+  String get eventAttendeeName => 'Nombre (opcional)';
+  @override
+  String get eventAttendeeMethod => 'Método';
+  @override
+  String get eventPaidCash => 'Pagó en efectivo';
+  @override
+  String get eventCourtesy => 'Cortesía';
+  @override
+  String get eventRegisterAction => 'Inscribir';
+  @override
+  String get eventReminders => 'Recordatorios';
+  @override
+  String eventReminderStats(int sent, int openedPercent, int failed) =>
+      '${_thousands(sent)} enviados · Abiertos $openedPercent% · '
+      'Fallidos $failed';
+  @override
+  String get eventRemindersError => 'No pudimos cargar los recordatorios'; // propuesto
+  @override
+  String eventDoorOpensAt(DateTime at) =>
+      'Validar entradas se abre a las ${coachTime(at)}'; // propuesto
+
+  // Validar entradas (EVT-022, EVT-026).
+  @override
+  String get eventStaff => 'Staff';
+  @override
+  String get eventPickDoor => 'Elige el evento cuyas entradas vas a validar.';
+  @override
+  String get eventNoDoorEvents => 'Hoy no hay eventos por validar'; // propuesto
+  @override
+  String get eventNoDoorEventsBody =>
+      'Aquí aparecen los eventos con entrada QR desde 2 horas antes.'; // propuesto
+  @override
+  String get eventDoorHint => 'Lee los QR de las entradas en la puerta.';
+  @override
+  String get eventDoorOffline => 'Sin señal: validando con la lista guardada';
+  @override
+  String get eventDoorError => 'No pudimos cargar la lista'; // propuesto
+  @override
+  String eventCheckedIn(int done, int total) => 'Ingresaron $done de $total';
+  @override
+  String get eventAimCamera => 'Apunta la cámara al QR de la entrada.';
+  @override
+  String get eventScan => 'Leer QR'; // propuesto
+  @override
+  String get eventScanUnavailable =>
+      'La cámara llegará muy pronto. Busca por documento o correo.'; // propuesto
+  @override
+  String get eventNoQr => 'Sin QR';
+  @override
+  String get eventSearchDoor => 'Buscar por documento o correo';
+  @override
+  String get eventManualCheckIn => 'Marcar ingreso manual';
+  @override
+  String eventEnteredShort(DateTime at) => 'Entró ${coachTime(at)}';
+  @override
+  String get eventCheckValid => 'VÁLIDO';
+  @override
+  String get eventCheckUsed => 'YA USADO';
+  @override
+  String get eventCheckInvalid => 'NO VÁLIDO';
+  @override
+  String get eventCheckNotFound => 'NO ENCONTRADA';
+  @override
+  String get eventCheckNoQr => 'SIN QR';
+  @override
+  String get eventCheckInvalidBody => 'Canceló su inscripción';
+  @override
+  String get eventCheckNotFoundBody =>
+      'Este QR no es una entrada de este evento.';
+  @override
+  String get eventCheckNoQrBody => 'Este evento no usa entrada con QR.';
+  @override
+  String eventEntryAt(DateTime at) =>
+      'Entrada registrada a las ${coachTime(at)}';
+  @override
+  String eventEnteredAt(DateTime at) => 'Entró a las ${coachTime(at)}';
+  @override
+  String eventValidatedBy(String name) => 'La validó $name';
+  @override
+  String eventDoor(String door) => 'Puerta: $door';
+  @override
+  String get eventReadNext => 'Leer la siguiente';
+
+  // Mis QRs (EVT-024, EVT-025).
+  @override
+  String get eventTickets => 'Mis QRs';
+  @override
+  String eventTicketsCurrent(int count) => 'Vigentes ($count)';
+  @override
+  String get eventTicketsHistory => 'Historial';
+  @override
+  String get eventTicketsOffline =>
+      'Sin conexión: tus entradas siguen disponibles para mostrar en la puerta.';
+  @override
+  String get eventTicketsError => 'No pudimos cargar tus entradas'; // propuesto
+  @override
+  String get eventNoTickets => 'Aún no tienes entradas'; // propuesto
+  @override
+  String get eventNoHistory => 'Aún no tienes entradas usadas'; // propuesto
+  @override
+  String get eventNoTicketsBody =>
+      'Cuando te inscribas a un evento con QR, tu entrada aparecerá aquí.'; // propuesto
+  @override
+  String get eventTicketFree => 'Evento gratis';
+  @override
+  String get eventTicketOnline => 'Pago en línea';
+  @override
+  String get eventTicketCash => 'Pago en efectivo'; // propuesto
+  @override
+  String get eventTicketCourtesy => 'Cortesía'; // propuesto
+  @override
+  String get eventShowQr => 'Mostrar QR';
+  @override
+  String get eventTicketUsed => 'USADA';
+  @override
+  String get eventTicketVoid => 'ANULADA'; // propuesto
+  @override
+  String eventTicketUsedOn(DateTime at) =>
+      'Usada el ${_clubDay(at)}, ${coachTime(at)} '
+      '${at.hour < 12 ? 'a. m.' : 'p. m.'}';
+  @override
+  String get eventTicketCancelled => 'El evento se canceló';
+  @override
+  String get eventTicketTitle => 'QR de la entrada';
+  @override
+  String eventTicketQrLabel(String code) => 'Código QR de la entrada $code'; // propuesto
+  @override
+  String get eventShowAtDoor => 'Muéstralo en la puerta del evento.';
 
   /// «dom 13 dic».
   static String _clubDay(DateTime d) =>

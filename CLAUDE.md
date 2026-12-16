@@ -93,8 +93,9 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   campo «Nivel», «Recordatorios de entreno», `ElsaSelectField`, el diálogo
   «¿Salir sin guardar?» y el color de la zona 6. Cambiar la foto dice «Muy
   pronto»: falta decidir con Pablo el paquete de cámara o galería.
-  Términos y Privacidad: falta la URL. Mis QRs, Ver todo, Deporte principal
-  y Zona de privacidad del mapa dicen «Muy pronto».
+  Términos y Privacidad: falta la URL. Ver todo, Deporte principal y Zona
+  de privacidad del mapa dicen «Muy pronto». «Mis QRs» abre `/mis-qrs`
+  (eventos).
 
 - Feed social (`features/social/`, solo móvil): Inicio muestra «Feed social»
   (solo a quien sigo) y «Mi feed» (lo mío). Todo pasa por `SocialChange`:
@@ -122,9 +123,9 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   y «Clubes» de Mi Perfil comparten `MyClubsBloc`. Todo pasa por
   `ClubChange`: no guardar conteos ni roles en otra parte. Permisos en
   `ClubPermissions` (tabla en la guía); roles solo Miembro y Administrador.
-  Free: 5 clubes contando solicitudes. Eventos (12) y chat (16) amplían
-  `club_content.dart`, no lo duplican; los retos del club viven en
-  `features/challenges/`. Falta que diseño valide lo
+  Free: 5 clubes contando solicitudes. El chat (16) amplía
+  `club_content.dart`, no lo duplica; los eventos del club viven en
+  `features/events/` y los retos en `features/challenges/`. Falta que diseño valide lo
   propuesto: buscar, crear y editar club, miembros y roles, menú ⋯, textos,
   vacíos y errores. Por decidir con Pablo: paquetes para el QR
   (`qr_flutter`), la cámara (escaneo CLUB-036), el logo y las fotos
@@ -143,6 +144,23 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   «muy exigente». Insignias pendientes (sin diseño). Lo que no
   se pudo enviar se guarda en el teléfono (`ChallengesLocalDataSource`).
   «Retos» de Mi Perfil sale de aquí (`GetMyChallenges`).
+
+- Eventos (`features/events/`, solo móvil): Comunidad · Eventos, `/evento`,
+  `/evento/datos`, `/evento/gestion`, `/evento/validar` y `/mis-qrs`. Una
+  sola entidad `Event` para salidas, oficiales y de clubes (`ClubEvent`
+  desapareció). Todo pasa por `EventChange`: no guardar inscritos ni cupos
+  en otra parte. Reglas propuestas en `EventRules` (fin = inicio + 4 h,
+  cancelar hasta que empieza, puerta desde 2 h antes, repetir máximo 12
+  semanas) y permisos en `EventPermissions`; el backend debe aplicar las
+  mismas. Free: 1 evento propio por venir. Pago con Wompi lo abre el
+  backend (simulado). Mis QRs y la puerta funcionan sin conexión.
+  Descartados: escritorio, correos, push y feria. Falta que diseño valide lo
+  propuesto: las reglas de tiempo, editar, agenda por meses, «Pasados»,
+  «SIN QR», validar a mano, hora del lugar, «Registrar como actividad» y
+  los textos. Por decidir con Pablo (hoy «Muy pronto», `EventDevice`):
+  `url_launcher` (mapas y enlace), `add_2_calendar`,
+  `flutter_local_notifications`, `mobile_scanner`, `qr_flutter`,
+  `image_picker`, `share_plus` y `geolocator` («Cerca de mí»).
 
 ## Entorno
 

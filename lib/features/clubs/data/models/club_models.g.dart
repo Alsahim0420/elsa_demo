@@ -154,62 +154,6 @@ JoinRequestModel _$JoinRequestModelFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$JoinRequestModelToJson(JoinRequestModel instance) =>
     <String, dynamic>{'id': instance.id, 'person': instance.person.toJson()};
 
-ClubEventModel _$ClubEventModelFromJson(Map<String, dynamic> json) =>
-    ClubEventModel(
-      id: json['id'] as String,
-      clubId: json['club_id'] as String,
-      name: json['name'] as String,
-      startsAt: DateTime.parse(json['starts_at'] as String),
-      place: json['place'] as String,
-      description: json['description'] as String? ?? '',
-      attendees:
-          (json['attendees'] as List<dynamic>?)
-              ?.map((e) => ClubPersonModel.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
-      attendeeCount: (json['attendee_count'] as num?)?.toInt() ?? 0,
-      attendance:
-          $enumDecodeNullable(_$ClubAttendanceEnumMap, json['attendance']) ??
-          ClubAttendance.none,
-    );
-
-Map<String, dynamic> _$ClubEventModelToJson(ClubEventModel instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'club_id': instance.clubId,
-      'name': instance.name,
-      'starts_at': instance.startsAt.toIso8601String(),
-      'place': instance.place,
-      'description': instance.description,
-      'attendees': instance.attendees.map((e) => e.toJson()).toList(),
-      'attendee_count': instance.attendeeCount,
-      'attendance': _$ClubAttendanceEnumMap[instance.attendance]!,
-    };
-
-const _$ClubAttendanceEnumMap = {
-  ClubAttendance.none: 'none',
-  ClubAttendance.going: 'going',
-  ClubAttendance.notGoing: 'notGoing',
-};
-
-ClubEventRequestModel _$ClubEventRequestModelFromJson(
-  Map<String, dynamic> json,
-) => ClubEventRequestModel(
-  name: json['name'] as String,
-  startsAt: DateTime.parse(json['starts_at'] as String),
-  place: json['place'] as String,
-  description: json['description'] as String,
-);
-
-Map<String, dynamic> _$ClubEventRequestModelToJson(
-  ClubEventRequestModel instance,
-) => <String, dynamic>{
-  'name': instance.name,
-  'starts_at': instance.startsAt.toIso8601String(),
-  'place': instance.place,
-  'description': instance.description,
-};
-
 ClubHighlightModel _$ClubHighlightModelFromJson(Map<String, dynamic> json) =>
     ClubHighlightModel(
       id: json['id'] as String,
@@ -316,11 +260,6 @@ const _$ClubBenefitStatusEnumMap = {
 ClubParticipationModel _$ClubParticipationModelFromJson(
   Map<String, dynamic> json,
 ) => ClubParticipationModel(
-  events:
-      (json['events'] as List<dynamic>?)
-          ?.map((e) => ClubEventModel.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
   benefit: json['benefit'] == null
       ? null
       : ClubBenefitModel.fromJson(json['benefit'] as Map<String, dynamic>),
@@ -328,7 +267,4 @@ ClubParticipationModel _$ClubParticipationModelFromJson(
 
 Map<String, dynamic> _$ClubParticipationModelToJson(
   ClubParticipationModel instance,
-) => <String, dynamic>{
-  'events': instance.events.map((e) => e.toJson()).toList(),
-  'benefit': instance.benefit?.toJson(),
-};
+) => <String, dynamic>{'benefit': instance.benefit?.toJson()};

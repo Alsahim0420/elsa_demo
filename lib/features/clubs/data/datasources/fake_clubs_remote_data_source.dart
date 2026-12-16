@@ -9,8 +9,8 @@ import 'clubs_remote_data_source.dart';
 /// relativas a hoy.
 ///
 /// **Mis clubes**
-/// - «Elsa Club» ([elsaId]): público, 184 miembros, soy miembro. Eventos,
-///   13 destacados (dos páginas), chat y el beneficio desbloqueado. Sus
+/// - «Elsa Club» ([elsaId]): público, 184 miembros, soy miembro. Sus
+///   eventos están en `FakeEventsRemoteDataSource`. 13 destacados (dos páginas), chat y el beneficio desbloqueado. Sus
 ///   retos están en `FakeChallengesRemoteDataSource`.
 /// - «Grupeta La Calera» ([caleraId]): privado, soy el **único
 ///   administrador** (salir muestra CLUB-028), con dos solicitudes: Carlos
@@ -77,7 +77,6 @@ class FakeClubsRemoteDataSource implements ClubsRemoteDataSource {
   /// Miembros sin contar a la persona con sesión.
   final Map<String, List<ClubMemberModel>> _others = {};
   final Map<String, List<JoinRequestModel>> _requests = {};
-  final Map<String, ClubEventModel> _events = {};
   final Map<String, List<ClubHighlightModel>> _highlights = {};
   final Map<String, List<ClubMessageModel>> _messages = {};
   final List<String> _suggested = [];
@@ -230,58 +229,6 @@ class FakeClubsRemoteDataSource implements ClubsRemoteDataSource {
 
     final now = _now();
     final today = DateTime(now.year, now.month, now.day);
-    DateTime at(int days, int hour) =>
-        DateTime(today.year, today.month, today.day + days, hour);
-    final sunday = DateTime.sunday - today.weekday;
-    final nextSunday = sunday <= 0 ? sunday + 7 : sunday;
-    void event(
-      String id,
-      String clubId,
-      String name,
-      DateTime when,
-      String place, {
-      ClubAttendance attendance = ClubAttendance.none,
-    }) => _events[id] = ClubEventModel(
-      id: id,
-      clubId: clubId,
-      name: name,
-      startsAt: when,
-      place: place,
-      description:
-          'Salida en grupo a ritmo controlado. Lleva casco, luces y dos '
-          'caramañolas.',
-      attendees: [for (final m in _people(3)) m.person],
-      attendeeCount: 8,
-      attendance: attendance,
-    );
-
-    const ride = 'Rodada de los domingos al Alto de Patios';
-    const night = 'Fondo nocturno por la Sabana';
-    const clinic = 'Clínica de mecánica básica';
-    const park = 'Parque Simón Bolívar, Bogotá';
-    event('e-patios', elsaId, ride, at(nextSunday, 6), park);
-    event(
-      'e-sabana',
-      elsaId,
-      night,
-      at(nextSunday + 6, 18),
-      'Embalse del Neusa',
-    );
-    event('e-uci-1', uciId, clinic, at(nextSunday, 9), park);
-    event('e-uci-2', uciId, ride, at(nextSunday + 6, 6), 'Embalse del Neusa');
-    event('e-club', sabanaId, night, at(nextSunday + 2, 18), park);
-    const went = ClubAttendance.going;
-    event('e-past-1', elsaId, clinic, at(-12, 9), park, attendance: went);
-    event('e-past-2', elsaId, ride, at(-20, 6), park, attendance: went);
-    event(
-      'e-past-3',
-      elsaId,
-      night,
-      at(-33, 18),
-      'Embalse del Neusa',
-      attendance: went,
-    );
-
     DateTime ago(int hours) => now.subtract(Duration(hours: hours));
     ClubHighlightModel h(
       String id,
@@ -399,6 +346,12 @@ class FakeClubsRemoteDataSource implements ClubsRemoteDataSource {
   Set<String> get memberIds => {
     for (final c in _clubs.values)
       if (c.standing == ClubStanding.member) c.id,
+  };
+
+  /// Clubes que administro (los usa el servidor simulado de eventos).
+  Set<String> get adminIds => {
+    for (final c in _clubs.values)
+      if (c.standing == ClubStanding.member && c.role == ClubRole.admin) c.id,
   };
 
   static String _plain(String v) {
@@ -632,68 +585,6 @@ class FakeClubsRemoteDataSource implements ClubsRemoteDataSource {
   }
 
   @override
-  Future<List<ClubEventModel>> fetchEvents(String clubId) async {
-    await _wait(fail: failLoads);
-    _visible(clubId);
-    final now = _now();
-    return [
-      for (final e in _events.values)
-        if (e.clubId == clubId && e.startsAt.isAfter(now)) e,
-    ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
-  }
-
-  @override
-  Future<ClubEventModel> fetchEvent(String eventId) async {
-    await _wait(fail: failLoads);
-    final e = _events[eventId];
-    if (e == null) _throw(ClubsException.notFound);
-    _visible(e.clubId);
-    return e;
-  }
-
-  @override
-  Future<ClubEventModel> createEvent(
-    String clubId,
-    ClubEventRequestModel request,
-  ) async {
-    await _wait(fail: failSaves);
-    _asAdmin(clubId);
-    final id = 'e-new${++_ids}';
-    return _events[id] = ClubEventModel(
-      id: id,
-      clubId: clubId,
-      name: request.name,
-      startsAt: request.startsAt,
-      place: request.place,
-      description: request.description,
-    );
-  }
-
-  @override
-  Future<void> setAttendance(
-    String eventId,
-    ClubAttendance value,
-    ClubPersonModel me,
-  ) async {
-    await _wait(fail: failSaves);
-    final e = _events[eventId];
-    if (e == null) _throw(ClubsException.notFound);
-    _asMember(e.clubId);
-    final x = e.toEntity().answered(value, me.toEntity());
-    _events[eventId] = ClubEventModel(
-      id: x.id,
-      clubId: x.clubId,
-      name: x.name,
-      startsAt: x.startsAt,
-      place: x.place,
-      description: x.description,
-      attendees: [for (final p in x.attendees) ClubPersonModel.fromEntity(p)],
-      attendeeCount: x.attendeeCount,
-      attendance: value,
-    );
-  }
-
-  @override
   Future<ClubHighlightPageModel> fetchHighlights(
     String clubId, {
     String? cursor,
@@ -760,13 +651,6 @@ class FakeClubsRemoteDataSource implements ClubsRemoteDataSource {
     _asMember(clubId);
     final now = _now();
     return ClubParticipationModel(
-      events: [
-        for (final e in _events.values)
-          if (e.clubId == clubId &&
-              e.startsAt.isBefore(now) &&
-              e.attendance == ClubAttendance.going)
-            e,
-      ],
       benefit: clubId == elsaId
           ? ClubBenefitModel(
               title: '20% en tienda',

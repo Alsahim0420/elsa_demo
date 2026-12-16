@@ -1314,10 +1314,70 @@ class _Gallery extends StatelessWidget {
             Center(child: ElsaCelebration(semanticLabel: 'Meta cumplida')),
           ],
         ),
+        const _Section(
+          title: 'Eventos (EVT-002 a EVT-032 y propuestos)',
+          children: [
+            ElsaMonthHeader(label: 'Noviembre 2026 · 2'),
+            ElsaEventCard(
+              title: 'Medio Fondo UCI World Series - Medellín',
+              when: 'dom 29 nov · 6:00 · Avanzado · punto por confirmar',
+              badges: [(label: 'OFICIAL', status: ElsaStatus.info)],
+              facts: '90 km · 37 inscritos',
+              actionLabel: 'Inscribirme',
+              onAction: _noop,
+              onTap: _noop,
+            ),
+            ElsaEventCard(
+              title: 'Trotada ELSA',
+              when: 'dom 29 nov · 6:00 · Principiante',
+              badges: [(label: 'Cupo lleno', status: ElsaStatus.danger)],
+              facts: '7,1 km · 50 / 50',
+              onTap: _noop,
+            ),
+            ElsaEventCard(
+              title: 'Rodada ELSA',
+              when: 'sáb 5 dic · 6:00 · Intermedio',
+              badges: [(label: 'Cancelado', status: ElsaStatus.danger)],
+              facts: '49,3 km',
+              muted: true,
+            ),
+            ElsaEventCapacity(label: '37 / 100 inscritos', value: 0.37),
+            ElsaRulesList(
+              rules: [
+                'Llevar casco obligatorio',
+                'Bicicleta en buenas condiciones',
+              ],
+              onRemove: _noopIndex,
+              removeLabel: _removeRule,
+            ),
+            ElsaRaffleCard(
+              overline: 'Sorteo · cierra el vie 20 nov',
+              title: 'Estás participando',
+              message: 'Ya estás en el sorteo por estar inscrito.',
+              prize: 'Premio: Casco de ruta',
+              footer: '37 participantes · 3 % de probabilidad',
+            ),
+            ElsaCheckInResult(
+              label: 'VÁLIDO',
+              status: ElsaStatus.success,
+              title: 'Laura Gómez · Inscripción general',
+              lines: ['Pago en línea', 'Entrada registrada a las 6:10'],
+            ),
+            ElsaCheckInResult(
+              label: 'YA USADO',
+              status: ElsaStatus.warning,
+              lines: ['Entró a las 6:10', 'La validó Andrés Rojas'],
+            ),
+          ],
+        ),
       ],
     );
   }
 }
+
+void _noopIndex(int _) {}
+
+String _removeRule(String rule) => 'Quitar la regla «$rule»';
 
 class _Section extends StatelessWidget {
   const _Section({

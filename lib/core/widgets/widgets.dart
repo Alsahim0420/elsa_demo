@@ -22,6 +22,7 @@ export 'elsa_date_field.dart';
 export 'elsa_device_item.dart';
 export 'elsa_dialog.dart';
 export 'elsa_digits_mask.dart';
+export 'elsa_event.dart';
 export 'elsa_icons.dart';
 export 'elsa_line_chart.dart';
 export 'elsa_list.dart';

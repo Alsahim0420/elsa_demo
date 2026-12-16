@@ -12,9 +12,8 @@ import '../../domain/entities/club.dart';
 import '../../domain/entities/club_content.dart';
 import '../../domain/services/club_permissions.dart';
 import '../bloc/club_actions/club_actions_bloc.dart';
-import '../bloc/club_content_form/club_content_form_bloc.dart'
-    show ClubContentKind;
 import '../bloc/club_detail/club_detail_bloc.dart';
+import '../../../events/presentation/widgets/event_rows.dart';
 import '../widgets/club_actions.dart';
 import '../widgets/club_rows.dart';
 import '../widgets/club_texts.dart';
@@ -383,10 +382,6 @@ class _Section extends StatelessWidget {
         break;
     }
 
-    void form(ClubContentKind kind) => Navigator.of(context).pushNamed(
-      AppRoutes.clubContentForm,
-      arguments: ClubContentFormArgs(kind, club.id),
-    );
     final (
       List<Widget> rows,
       VoidCallback open,
@@ -398,11 +393,11 @@ class _Section extends StatelessWidget {
       String adminBody,
     ) = switch (section) {
       ClubSection.events => (
-        [
-          for (final e in state.events)
-            ClubEventRow(key: ValueKey(e.id), event: e),
-        ],
-        () => form(ClubContentKind.event),
+        [for (final e in state.events) EventRow(key: ValueKey(e.id), event: e)],
+        () => Navigator.of(context).pushNamed(
+          AppRoutes.eventForm,
+          arguments: EventFormArgs(clubId: club.id),
+        ),
         ClubAction.createEvent,
         s.clubCreateEvent,
         ElsaIcons.calendarDots,
@@ -431,7 +426,10 @@ class _Section extends StatelessWidget {
           for (final h in state.highlights)
             _Highlight(key: ValueKey(h.id), highlight: h),
         ],
-        () => form(ClubContentKind.highlight),
+        () => Navigator.of(context).pushNamed(
+          AppRoutes.clubContentForm,
+          arguments: ClubContentFormArgs(club.id),
+        ),
         ClubAction.publishHighlight,
         s.clubNewHighlight,
         ElsaIcons.star,

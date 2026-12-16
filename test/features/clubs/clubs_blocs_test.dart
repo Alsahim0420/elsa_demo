@@ -1,3 +1,4 @@
+import 'package:app_elsa_360/core/error/result.dart';
 import 'package:app_elsa_360/features/clubs/domain/entities/club.dart';
 import 'package:app_elsa_360/features/clubs/domain/entities/club_content.dart';
 import 'package:app_elsa_360/features/clubs/domain/entities/club_failure.dart';
@@ -280,24 +281,21 @@ void main() {
       expect(off.notice, ClubNotice.offline);
     });
 
-    test('«Voy» y «Participar» llegan al club, y se revierten', () async {
+    test('inscribirme a un evento llega al club, y se revierte', () async {
       final bloc = w.detail();
       final s = await w.openDetail(bloc, ClubsFake.elsaId);
       final e = s.events.first;
-      final going = until(
-        bloc.stream,
-        (s) => s.events.first.attendance == ClubAttendance.going,
+      final joined = until(bloc.stream, (s) => s.events.first.my.isIn);
+      w.eventsRemote.failSaves = true;
+      final r = w.events.join(e.id);
+      expect(
+        (await joined).events.first.registeredCount,
+        e.registeredCount + 1,
       );
-      w.remote.failSaves = true;
-      final notice = w.act(
-        w.actions(),
-        ClubEventAnswered(e, ClubAttendance.going),
-      );
-      expect((await going).events.first.attendeeCount, e.attendeeCount + 1);
-      await notice;
+      expect(await r, isA<Err<void>>());
       await Future<void>.delayed(Duration.zero);
-      expect(bloc.state.events.first.attendance, ClubAttendance.none);
-      expect(bloc.state.events.first.attendeeCount, e.attendeeCount);
+      expect(bloc.state.events.first.my.isIn, isFalse);
+      expect(bloc.state.events.first.registeredCount, e.registeredCount);
     });
   });
 
@@ -429,44 +427,6 @@ void main() {
       expect((await failed).draft.logoUrl, isNull);
     });
 
-    test('crear un evento lo suma al club', () async {
-      final detail = w.detail();
-      await w.openDetail(detail, ClubsFake.caleraId);
-      final bloc = w.contentForm();
-      bloc
-        ..add(
-          const ClubContentFormStarted(
-            ClubContentKind.event,
-            ClubsFake.caleraId,
-          ),
-        )
-        ..add(const ClubContentFormSubmitted());
-      final s = await until(bloc.stream, (s) => s.showErrors);
-      expect(s.errors.keys, {
-        ClubContentField.name,
-        ClubContentField.when,
-        ClubContentField.place,
-      });
-      final saved = until(
-        bloc.stream,
-        (s) => s.status == ClubContentFormStatus.saved,
-      );
-      bloc
-        ..add(
-          const ClubContentFieldsChanged(
-            ClubContentFields(
-              name: 'Subida a Patios',
-              when: '13/12/2026, 06:00',
-              place: 'Parque Simón Bolívar',
-            ),
-          ),
-        )
-        ..add(const ClubContentFormSubmitted());
-      await saved;
-      await Future<void>.delayed(Duration.zero);
-      expect(detail.state.events.single.name, 'Subida a Patios');
-    });
-
     test('destacado: la foto pide elegir una', () async {
       final detail = w.detail();
       await w.openDetail(
@@ -482,12 +442,7 @@ void main() {
       );
       final errors = until(highlight.stream, (s) => s.showErrors);
       highlight
-        ..add(
-          const ClubContentFormStarted(
-            ClubContentKind.highlight,
-            ClubsFake.caleraId,
-          ),
-        )
+        ..add(const ClubContentFormStarted(ClubsFake.caleraId))
         ..add(const ClubContentFieldsChanged(photo))
         ..add(const ClubContentFormSubmitted());
       expect((await errors).errors.keys, {ClubContentField.media});

@@ -6,9 +6,11 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../challenges/presentation/pages/challenges_tab.dart';
 import '../../../clubs/presentation/pages/clubs_tab.dart';
+import '../../../events/presentation/pages/events_view.dart';
 
-/// Pestaña Comunidad: Clubes (CLUB-022) y Retos (RET-007). El selector es
-/// propuesto: en Penpot las dos pantallas tienen activa la misma pestaña.
+/// Pestaña Comunidad: Clubes (CLUB-022), Retos (RET-007) y Eventos
+/// (EVT-002). El selector es propuesto: en Penpot las pantallas tienen
+/// activa la misma pestaña.
 class CommunityTab extends StatelessWidget {
   const CommunityTab({
     super.key,
@@ -36,6 +38,7 @@ class CommunityTab extends StatelessWidget {
             options: {
               CommunitySection.clubs: s.communityClubs,
               CommunitySection.challenges: s.communityChallenges,
+              CommunitySection.events: s.communityEvents,
             },
             selected: section,
             semanticLabel: s.communitySections,
@@ -46,6 +49,7 @@ class CommunityTab extends StatelessWidget {
           child: switch (section) {
             CommunitySection.clubs => const ClubsTab(),
             CommunitySection.challenges => const ChallengesTab(),
+            CommunitySection.events => const EventsView(),
           },
         ),
       ],

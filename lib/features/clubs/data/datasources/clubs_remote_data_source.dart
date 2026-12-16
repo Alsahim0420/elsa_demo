@@ -1,5 +1,4 @@
 import '../../domain/entities/club.dart';
-import '../../domain/entities/club_content.dart';
 import '../models/club_models.dart';
 
 /// Servidor de clubes (contrato en docs/arquitectura.md · «Clubes»). Lanza
@@ -41,18 +40,6 @@ abstract interface class ClubsRemoteDataSource {
     required bool accept,
   });
   Future<String> createInvitation(String clubId);
-
-  Future<List<ClubEventModel>> fetchEvents(String clubId);
-  Future<ClubEventModel> fetchEvent(String eventId);
-  Future<ClubEventModel> createEvent(
-    String clubId,
-    ClubEventRequestModel request,
-  );
-  Future<void> setAttendance(
-    String eventId,
-    ClubAttendance value,
-    ClubPersonModel me,
-  );
 
   Future<ClubHighlightPageModel> fetchHighlights(
     String clubId, {

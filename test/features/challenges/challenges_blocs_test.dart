@@ -14,7 +14,7 @@ import 'package:app_elsa_360/features/challenges/presentation/bloc/challenge_lis
 import 'package:app_elsa_360/features/challenges/presentation/bloc/challenge_progress/challenge_progress_bloc.dart';
 import 'package:app_elsa_360/features/challenges/presentation/bloc/challenge_ranking/challenge_ranking_bloc.dart';
 import 'package:app_elsa_360/features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart';
-import 'package:app_elsa_360/features/clubs/presentation/bloc/club_event/club_event_bloc.dart'
+import 'package:app_elsa_360/features/clubs/presentation/widgets/club_item_body.dart'
     show ClubItemStatus;
 import 'package:app_elsa_360/features/clubs/presentation/bloc/club_search/club_search_bloc.dart'
     show ClubMore;

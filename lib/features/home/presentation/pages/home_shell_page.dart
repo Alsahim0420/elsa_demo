@@ -14,6 +14,9 @@ import '../../../clubs/presentation/bloc/club_actions/club_actions_bloc.dart';
 import '../../../clubs/presentation/bloc/my_clubs/my_clubs_bloc.dart';
 import '../../../clubs/presentation/widgets/club_actions.dart';
 import '../../../coach/domain/entities/coach_agent.dart';
+import '../../../events/presentation/bloc/event_actions/event_actions_bloc.dart';
+import '../../../events/presentation/bloc/events/events_bloc.dart';
+import '../../../events/presentation/widgets/event_actions.dart';
 import '../../../coach/presentation/pages/coach_tab.dart';
 import '../../../onboarding/presentation/bloc/getting_started/getting_started_bloc.dart';
 import '../../../profile/presentation/bloc/profile/profile_bloc.dart';
@@ -67,6 +70,10 @@ class HomeShellPage extends StatelessWidget {
         create: (_) =>
             sl<ChallengeListBloc>()..add(const ChallengeListStarted()),
       ),
+      // Se carga al abrir Comunidad · Eventos por primera vez.
+      BlocProvider(create: (_) => sl<EventsBloc>()..add(const EventsStarted())),
+      // Único para toda la app: ver [EventActionsListener].
+      BlocProvider.value(value: sl<EventActionsBloc>()),
       BlocProvider(
         create: (_) =>
             sl<GettingStartedBloc>()..add(const GettingStartedStarted()),
@@ -78,11 +85,13 @@ class HomeShellPage extends StatelessWidget {
     child: PostActionsListener(
       child: ClubActionsListener(
         child: ChallengeActionsListener(
-          child: _HomeShell(
-            initialTab: args.tab,
-            initialSection: args.trainingSection,
-            initialCommunity: args.communitySection,
-            onToggleTheme: onToggleTheme,
+          child: EventActionsListener(
+            child: _HomeShell(
+              initialTab: args.tab,
+              initialSection: args.trainingSection,
+              initialCommunity: args.communitySection,
+              onToggleTheme: onToggleTheme,
+            ),
           ),
         ),
       ),

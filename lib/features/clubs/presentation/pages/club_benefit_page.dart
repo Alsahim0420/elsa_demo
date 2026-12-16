@@ -6,6 +6,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../events/presentation/widgets/event_rows.dart';
 import '../../domain/entities/club_content.dart';
 import '../bloc/club_benefit/club_benefit_bloc.dart';
 import '../widgets/club_rows.dart';
@@ -41,11 +42,11 @@ class ClubBenefitPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  s.clubParticipation(p.events.length, args.name),
+                  s.clubParticipation(state.events.length, args.name),
                   style: context.elsaText.bodySm,
                 ),
                 clubGap,
-                for (final e in p.events) ...[ClubEventRow(event: e), clubGap],
+                for (final e in state.events) ...[EventRow(event: e), clubGap],
                 if (p.benefit case final b?) _Benefit(benefit: b),
               ],
             ),

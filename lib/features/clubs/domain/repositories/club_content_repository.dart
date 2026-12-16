@@ -2,16 +2,10 @@ import '../../../../core/domain/cursor_page.dart';
 import '../../../../core/error/result.dart';
 import '../entities/club_content.dart';
 
-/// Contenido de un club: eventos, destacados, chat y beneficio (los retos
-/// son de `features/challenges`). Los cambios salen por
-/// `ClubsRepository.changes`.
+/// Contenido de un club: destacados, chat y beneficio (los retos son de
+/// `features/challenges` y los eventos, de `features/events`). Los cambios
+/// salen por `ClubsRepository.changes`.
 abstract interface class ClubContentRepository {
-  /// Los próximos, del más cercano al más lejano.
-  Future<Result<List<ClubEvent>>> getEvents(String clubId);
-  Future<Result<ClubEvent>> getEvent(String eventId);
-  Future<Result<ClubEvent>> createEvent(String clubId, ClubEventDraft draft);
-  Future<Result<void>> setAttendance(ClubEvent event, ClubAttendance value);
-
   Future<Result<CursorPage<ClubHighlight>>> getHighlights(
     String clubId, {
     String? cursor,

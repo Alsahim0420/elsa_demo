@@ -5,7 +5,6 @@ import '../../features/challenges/presentation/pages/challenge_page.dart';
 import '../../features/clubs/presentation/pages/club_benefit_page.dart';
 import '../../features/clubs/presentation/pages/club_chat_page.dart';
 import '../../features/clubs/presentation/pages/club_content_form_page.dart';
-import '../../features/clubs/presentation/pages/club_event_page.dart';
 import '../../features/clubs/presentation/pages/club_form_page.dart';
 import '../../features/clubs/presentation/pages/club_members_page.dart';
 import '../../features/clubs/presentation/pages/club_page.dart';
@@ -19,6 +18,12 @@ import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/verify_account_page.dart';
 import '../../features/auth/presentation/widgets/auth_loading_view.dart';
 import '../../features/design_system/design_system_page.dart';
+import '../../features/events/presentation/pages/event_check_in_page.dart';
+import '../../features/events/presentation/pages/event_form_page.dart';
+import '../../features/events/presentation/pages/event_manage_page.dart';
+import '../../features/events/presentation/pages/event_page.dart';
+import '../../features/events/presentation/pages/events_page.dart';
+import '../../features/events/presentation/pages/tickets_page.dart';
 import '../../features/goals/presentation/pages/goal_detail_page.dart';
 import '../../features/goals/presentation/pages/own_race_page.dart';
 import '../../features/goals/presentation/pages/race_plan_entry_page.dart';
@@ -164,10 +169,28 @@ class AppRouter {
     ),
     AppRoutes.clubBenefitCode when args is ClubBenefitCodeArgs =>
       ClubBenefitCodePage(args: args, onToggleTheme: onToggleTheme),
-    AppRoutes.clubEvent when args is ClubEventArgs => ClubEventPage(
+    AppRoutes.events => EventsPage(
+      args: args is EventsArgs ? args : const EventsArgs(),
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.pastEvents => PastEventsPage(onToggleTheme: onToggleTheme),
+    AppRoutes.event when args is EventArgs => EventPage(
       args: args,
       onToggleTheme: onToggleTheme,
     ),
+    AppRoutes.eventForm => EventFormPage(
+      args: args is EventFormArgs ? args : const EventFormArgs(),
+    ),
+    AppRoutes.eventManage when args is EventArgs => EventManagePage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.checkIn => EventCheckInPage(
+      args: args is CheckInArgs ? args : const CheckInArgs(),
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.tickets => TicketsPage(onToggleTheme: onToggleTheme),
+    AppRoutes.ticket when args is TicketArgs => TicketPage(args: args),
     AppRoutes.clubContentForm when args is ClubContentFormArgs =>
       ClubContentFormPage(args: args),
     AppRoutes.challenge when args is ChallengeArgs => ChallengePage(
@@ -183,7 +206,9 @@ class AppRouter {
     AppRoutes.clubChat ||
     AppRoutes.clubBenefit ||
     AppRoutes.clubBenefitCode ||
-    AppRoutes.clubEvent ||
+    AppRoutes.event ||
+    AppRoutes.eventManage ||
+    AppRoutes.ticket ||
     AppRoutes.clubContentForm ||
     AppRoutes.challenge ||
     AppRoutes.challengeForm ||

@@ -1,11 +1,10 @@
 import '../../features/challenges/domain/entities/challenge.dart';
 import '../../features/challenges/presentation/bloc/challenge_detail/challenge_detail_bloc.dart'
     show ChallengeTab;
-import '../../features/clubs/presentation/bloc/club_content_form/club_content_form_bloc.dart'
-    show ClubContentKind;
 import '../../features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart'
     show ClubSection;
 import '../../features/coach/domain/entities/coach_agent.dart';
+import '../../features/events/domain/entities/event_ticket.dart';
 import '../../features/integrations/domain/entities/integration_provider.dart';
 import '../../features/profile/domain/entities/profile.dart';
 import '../../features/social/domain/entities/social_post.dart';
@@ -68,12 +67,21 @@ abstract final class AppRoutes {
   static const clubChat = '/club/chat';
   static const clubBenefit = '/club/beneficio';
   static const clubBenefitCode = '/club/beneficio/codigo';
-  static const clubEvent = '/club/evento';
   static const clubContentForm = '/club/publicar';
 
   /// Retos (Penpot · 11).
   static const challenge = '/reto';
   static const challengeForm = '/reto/datos';
+
+  /// Eventos y salidas (Penpot · 12).
+  static const events = '/eventos';
+  static const pastEvents = '/eventos/pasados';
+  static const event = '/evento';
+  static const eventForm = '/evento/datos';
+  static const eventManage = '/evento/gestion';
+  static const checkIn = '/evento/validar';
+  static const tickets = '/mis-qrs';
+  static const ticket = '/mis-qrs/entrada';
 
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
@@ -112,10 +120,17 @@ abstract final class AppRoutes {
     clubChat,
     clubBenefit,
     clubBenefitCode,
-    clubEvent,
     clubContentForm,
     challenge,
     challengeForm,
+    events,
+    pastEvents,
+    event,
+    eventForm,
+    eventManage,
+    checkIn,
+    tickets,
+    ticket,
   };
 
   /// Accesibles con cualquier estado (herramientas internas).
@@ -152,7 +167,7 @@ enum TrainingSection { today, week, history, nutrition, wellness }
 
 /// Secciones de la pestaña Comunidad (propuesto: Penpot dibuja las dos sin
 /// decir cómo se pasa de una a otra).
-enum CommunitySection { clubs, challenges }
+enum CommunitySection { clubs, challenges, events }
 
 /// Argumentos de [AppRoutes.home]: la pestaña que se abre (y la sección de
 /// Entreno o de Comunidad).
@@ -271,12 +286,6 @@ class ClubFormArgs {
   final String? clubId;
 }
 
-/// Argumentos de [AppRoutes.clubEvent].
-class ClubEventArgs {
-  const ClubEventArgs(this.eventId);
-  final String eventId;
-}
-
 /// Argumentos de [AppRoutes.challenge].
 class ChallengeArgs {
   const ChallengeArgs(this.challengeId, {this.tab});
@@ -293,11 +302,9 @@ class ChallengeFormArgs {
   final Challenge? editing;
 }
 
-/// Argumentos de [AppRoutes.clubContentForm]: crear evento, reto o
-/// destacado.
+/// Argumentos de [AppRoutes.clubContentForm]: nuevo destacado.
 class ClubContentFormArgs {
-  const ClubContentFormArgs(this.kind, this.clubId);
-  final ClubContentKind kind;
+  const ClubContentFormArgs(this.clubId);
   final String clubId;
 }
 
@@ -307,4 +314,38 @@ class ClubBenefitCodeArgs {
 
   /// «20% en tienda».
   final String title;
+}
+
+/// Argumentos de [AppRoutes.events]: la pestaña que se abre.
+class EventsArgs {
+  const EventsArgs({this.mine = false});
+
+  /// «Mis eventos» (si no, «Descubrir»).
+  final bool mine;
+}
+
+/// Argumentos de [AppRoutes.event] y [AppRoutes.eventManage].
+class EventArgs {
+  const EventArgs(this.eventId);
+  final String eventId;
+}
+
+/// Argumentos de [AppRoutes.eventForm]: crear (del club [clubId]) o editar
+/// [eventId].
+class EventFormArgs {
+  const EventFormArgs({this.eventId, this.clubId});
+  final String? eventId;
+  final String? clubId;
+}
+
+/// Argumentos de [AppRoutes.checkIn]: el evento, si se abre desde él.
+class CheckInArgs {
+  const CheckInArgs({this.eventId});
+  final String? eventId;
+}
+
+/// Argumentos de [AppRoutes.ticket] (EVT-025).
+class TicketArgs {
+  const TicketArgs(this.ticket);
+  final EventTicket ticket;
 }

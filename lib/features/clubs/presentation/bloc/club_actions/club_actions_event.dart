@@ -56,10 +56,3 @@ final class ClubInviteRequested extends ClubActionsEvent {
   const ClubInviteRequested(this.club);
   final Club club;
 }
-
-/// «Voy» o «No voy».
-final class ClubEventAnswered extends ClubActionsEvent {
-  const ClubEventAnswered(this.event, this.value);
-  final ClubEvent event;
-  final ClubAttendance value;
-}
