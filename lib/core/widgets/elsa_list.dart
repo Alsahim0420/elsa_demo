@@ -241,12 +241,16 @@ class ElsaMediaListItem extends StatelessWidget {
               ),
             ),
             const SizedBox(width: ElsaSpace.space4),
-            metric ??
-                Icon(
-                  ElsaIcons.caretRight,
-                  size: ElsaSize.iconSm,
-                  color: c.textPrimary,
-                ),
+            // Con letra grande o pantalla estrecha la métrica no pasa de la
+            // mitad: su texto baja de línea y el título conserva su espacio.
+            if (metric != null)
+              Flexible(child: metric!)
+            else
+              Icon(
+                ElsaIcons.caretRight,
+                size: ElsaSize.iconSm,
+                color: c.textPrimary,
+              ),
           ],
         ),
       ),

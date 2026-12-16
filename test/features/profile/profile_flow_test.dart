@@ -311,4 +311,18 @@ void main() {
     await wait(tester);
     expect(find.text('Laura Gómez'), findsOneWidget);
   });
+
+  testWidgets('Mi Perfil en teléfono pequeño y letra grande: las '
+      'actividades recientes no se desbordan', (tester) async {
+    await tester.runAsync(setUpWorld);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await signIn(tester, size: const Size(320, 568));
+    await tapText(tester, s.navProfile);
+    final item = find.byType(ElsaMediaListItem).first;
+    await tester.ensureVisible(item);
+    await wait(tester);
+    expect(find.byType(ElsaMediaListItem), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 }
