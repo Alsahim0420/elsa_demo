@@ -1,0 +1,59 @@
+﻿Código,Módulo,Tarea,Estado,Qué falta,ID ClickUp,Enlace
+ACC-MOV-02,ACC,"Crear la cuenta, verificar el correo y recuperar la contraseña",Hecha (falta backend),,1dfmnrzj4dx,https://app.clickup.com/t/1dfmnrzj4dx
+ONB-MOV-01,ONB,Mostrar la pantalla de dispositivo tras el registro en cada enlace de entrada,Casi hecha,"Enlaces de entrada con el título del destino, por revisar",1dfmnrzj4e0,https://app.clickup.com/t/1dfmnrzj4e0
+ONB-MOV-02,ONB,Pedir solo los datos básicos que faltan antes del objetivo,Hecha (falta backend),,1dfmnrzj4e1,https://app.clickup.com/t/1dfmnrzj4e1
+ONB-MOV-03,ONB,"Configurar el entreno con el asistente: objetivo, datos y disponibilidad",Casi hecha,Revisar la regla Pro para cambiar la disponibilidad,1dfmnrzj4e2,https://app.clickup.com/t/1dfmnrzj4e2
+ONB-MOV-04,ONB,Mostrar la tarjeta de primeros pasos y reabrirla desde el perfil,Casi hecha,Revisar el número de pasos (8),1dfmnrzj4e3,https://app.clickup.com/t/1dfmnrzj4e3
+OBJ-MOV-01,OBJ,"Elegir un objetivo del catálogo, crear la entrada e inscribirse",Casi hecha,Revisar el límite de objetivos en Freemium,1dfmnrzj4e4,https://app.clickup.com/t/1dfmnrzj4e4
+OBJ-MOV-02,OBJ,"Preparar mi carrera: Mi propia carrera, plan de carrera y vista previa",Casi hecha,Revisar las reglas del GPX,1dfmnrzj4e5,https://app.clickup.com/t/1dfmnrzj4e5
+OBJ-MOV-06,OBJ,Mostrar el detalle de la sesión planificada y sus acciones,Hecha (falta backend),,1dfmnrzj4e6,https://app.clickup.com/t/1dfmnrzj4e6
+INI-MOV-01,INI,Componer Inicio con el feed y la columna derecha,Casi hecha,"Revisar la tarjeta del coach, la de evento, la carga lenta (más de 5 s) y el gris sin conexión",1dfmnrzj4e7,https://app.clickup.com/t/1dfmnrzj4e7
+INI-MOV-02,INI,Construir la barra superior de la app en móvil,Casi hecha,Revisar la revocación al cerrar sesión y el comportamiento sin conexión,1dfmnrzj4e8,https://app.clickup.com/t/1dfmnrzj4e8
+ENT-MOV-01,ENT,"Construir la pestaña Hoy en móvil con el carrusel, el plan y el calendario",Hecha (falta backend),,1dfmnrzj4e9,https://app.clickup.com/t/1dfmnrzj4e9
+ENT-MOV-02,ENT,Construir Recuperación en Hoy con dispositivo y con métricas a mano en móvil,A medias,Métricas a mano incompletas; pregunta abierta PRE-ENT-2,1dfmnrzj4ea,https://app.clickup.com/t/1dfmnrzj4ea
+ENT-MOV-03,ENT,"Construir la pestaña Semana en móvil con volumen, balance, zonas y rendimiento",Hecha (falta backend),,1dfmnrzj4ec,https://app.clickup.com/t/1dfmnrzj4ec
+ACT-MOV-01,ACT,Conectar y gestionar mis dispositivos en el móvil,Casi hecha,Revisar los segundos de espera de «Sincronizar ahora»,1dfmnrzj4ed,https://app.clickup.com/t/1dfmnrzj4ed
+ACT-MOV-02,ACT,Compartir mi ubicación durante un evento y cortarla,A medias,Ubicación en segundo plano real (paquete geolocator por decidir),1dfmnrzj4ee,https://app.clickup.com/t/1dfmnrzj4ee
+ACT-MOV-04,ACT,Leer mis entrenos de Apple Health y enviarlos a ELSA,A medias,Flujo hecho con datos de prueba; HealthKit real necesita el paquete health,1dfmnrzj4ef,https://app.clickup.com/t/1dfmnrzj4ef
+PER-MOV-01,PER,Mostrar Mi Perfil y sus estadísticas por periodo y deporte en el móvil,Casi hecha,Bloque de puntos del Club ELSA (módulo 18),1dfmnrzj4eg,https://app.clickup.com/t/1dfmnrzj4eg
+PER-MOV-02,PER,"Construir Editar perfil, los datos personales y el aviso de guardado en móvil",Hecha (falta backend),Cambiar la foto dice «Muy pronto» (paquete de cámara por decidir),1dfmnrzj4eh,https://app.clickup.com/t/1dfmnrzj4eh
+PER-MOV-03,PER,Construir Zonas de entrenamiento y Disponibilidad semanal en móvil,Hecha (falta backend),,1dfmnrzj4ej,https://app.clickup.com/t/1dfmnrzj4ej
+PER-MOV-04,PER,Construir Preferencias y Privacidad en móvil,A medias,"Reglas de menores de 18, canales de notificación y zona de privacidad del mapa («Muy pronto»)",1dfmnrzj4er,https://app.clickup.com/t/1dfmnrzj4er
+COA-MOV-01,COA,Construir el chat con los agentes IA en móvil,Casi hecha,Analizar comida espera el paquete de cámara; la app dice Premium en vez de Pro,1dfmnrzj4eu,https://app.clickup.com/t/1dfmnrzj4eu
+COA-MOV-02,COA,"Construir la invitación, la aceptación y la revocación en móvil",Sin empezar,Capa Coach humano,1dfmnrzj4ev,https://app.clickup.com/t/1dfmnrzj4ev
+COA-MOV-03,COA,Construir Mis pupilos y el detalle de cada pupilo en móvil,Sin empezar,Capa Coach humano,1dfmnrzj4ew,https://app.clickup.com/t/1dfmnrzj4ew
+COA-MOV-04,COA,Construir la importación y la exportación del entrenador en móvil,Sin empezar,Capa Coach humano,1dfmnrzj4ex,https://app.clickup.com/t/1dfmnrzj4ex
+FEED-MOV-01,FEED,Mostrar el Feed social y Mi feed con la tarjeta de actividad,Casi hecha,Textos «Estás al día» y «Cargando más»; comprobar que el filtro se guarda al reabrir; mapa y gráfica son un hueco con icono,1dfmnrzj4ey,https://app.clickup.com/t/1dfmnrzj4ey
+FEED-MOV-05,FEED,Dar me gusta y comentar una actividad desde el feed,Casi hecha,«Compartir» fuera de la app (paquete share_plus por decidir),1dfmnrzj4ez,https://app.clickup.com/t/1dfmnrzj4ez
+FEED-MOV-06,FEED,"Descubrir deportistas, seguirlos y resolver solicitudes de seguimiento",A medias,"Faltan «Solicitado», las solicitudes de seguimiento y el aviso «Al menos 2 letras»",1dfmnrzj4f0,https://app.clickup.com/t/1dfmnrzj4f0
+FEED-MOV-07,FEED,Elegir quién ve una actividad,Casi hecha,Regla de menores de 18 («Todos» desactivado),1dfmnrzj4f1,https://app.clickup.com/t/1dfmnrzj4f1
+CLUB-MOV-01,CLUB,"Mostrar Tus clubes en Inicio, Comunidad y el club con sus secciones",Casi hecha,Revisar el texto «Este club es privado…»,1dfmnrzj4f2,https://app.clickup.com/t/1dfmnrzj4f2
+CLUB-MOV-04,CLUB,"Unirse, solicitar y salir del club y resolver solicitudes",Casi hecha,Revisar «Solicitud rechazada» y el caso de la persona expulsada,1dfmnrzj4f3,https://app.clickup.com/t/1dfmnrzj4f3
+CLUB-MOV-05,CLUB,Escribir en el chat del club,Casi hecha,El texto vacío no es «Sin mensajes aún. ¡Di hola!»; comprobar el límite de 2000 caracteres,1dfmnrzj4f4,https://app.clickup.com/t/1dfmnrzj4f4
+CLUB-MOV-06,CLUB,"Crear eventos, retos y destacados del club como administrador",Casi hecha,Aviso en la bandeja (no hay notificaciones push),1dfmnrzj4f7,https://app.clickup.com/t/1dfmnrzj4f7
+CLUB-MOV-07,CLUB,Quitar toda mención a «grupetas» de los textos de la app,A medias,Queda «Ej.: Grupeta La Calera»; falta la prueba de textos; no hay inglés ni japonés,1dfmnrzj4gm,https://app.clickup.com/t/1dfmnrzj4gm
+CLUB-MOV-08,CLUB,Mostrar mis participaciones del club y canjear los beneficios con su QR,A medias,El QR es un hueco (qr_flutter por decidir); falta la pantalla de escaneo de la tienda,1dfmnrzj4h3,https://app.clickup.com/t/1dfmnrzj4h3
+CLUB-MOV-09,CLUB,"Mostrar el panel del club con beneficios, exportación y carga por CSV",Sin empezar,En Penpot solo existe para escritorio,1dfmnrzj4h4,https://app.clickup.com/t/1dfmnrzj4h4
+RET-MOV-01,RET,"Mostrar el detalle del reto con barras, ritmo, ranking, clubes y reglas",Casi hecha,Ranking por género y por periodo; «Da {n} puntos»,1dfmnrzj4h5,https://app.clickup.com/t/1dfmnrzj4h5
+RET-MOV-02,RET,"Mostrar la lista de retos con tarjeta única, filtros y orden",Casi hecha,Orden «Más cercano de alcanzar» (por defecto); puntos,1dfmnrzj4h6,https://app.clickup.com/t/1dfmnrzj4h6
+RET-MOV-08,RET,Unirse a un reto y salir de él desde el detalle,Casi hecha,Exigir género declarado; texto «¡Te uniste al reto!»; puntos con «Ver mi Club ELSA»,1dfmnrzj4h7,https://app.clickup.com/t/1dfmnrzj4h7
+EVT-MOV-01,EVT,"Mostrar la lista de eventos con próximos primero, filtros y estados",Sin empezar,Módulo de eventos,1dfmnrzj4h8,https://app.clickup.com/t/1dfmnrzj4h8
+EVT-MOV-02,EVT,Crear un evento en tres pasos desde el teléfono,Sin empezar,Solo existe crear un evento dentro de un club,1dfmnrzj4h9,https://app.clickup.com/t/1dfmnrzj4h9
+EVT-MOV-03,EVT,"Mostrar el detalle del evento, inscribirse, salir y compartir su QR",Sin empezar,Módulo de eventos,1dfmnrzj4ha,https://app.clickup.com/t/1dfmnrzj4ha
+EVT-MOV-04,EVT,Mostrar Mis QRs sin conexión y validar entradas con la cámara,Sin empezar,«Mis QRs» dice «Muy pronto»,1dfmnrzj4hc,https://app.clickup.com/t/1dfmnrzj4hc
+EVT-MOV-06,EVT,Abrir el evento al tocar el recordatorio,Sin empezar,Depende de las notificaciones push,1dfmnrzj4hd,https://app.clickup.com/t/1dfmnrzj4hd
+EVT-MOV-08,EVT,Participar en el sorteo del evento,Sin empezar,Módulo de eventos,1dfmnrzj4he,https://app.clickup.com/t/1dfmnrzj4he
+NOT-MOV-01,NOT,"Pedir el permiso de push, ver la bandeja y abrir el aviso al tocar el push",Sin empezar,Solo existen las preferencias de notificaciones,1dfmnrzj4hf,https://app.clickup.com/t/1dfmnrzj4hf
+PAG-MOV-01,PAG,"Abrir el muro de la función, empezar la prueba y canjear un código de campaña desde la app móvil",Sin empezar,Hoy Premium se activa al instante (simulado),1dfmnrzj4hg,https://app.clickup.com/t/1dfmnrzj4hg
+PAG-MOV-02,PAG,Reconocer y restaurar en la app móvil la suscripción de tienda de V1,Sin empezar,,1dfmnrzj4hh,https://app.clickup.com/t/1dfmnrzj4hh
+CHAT-MOV-01,CHAT,"Mostrar las conversaciones, el hilo y los no leídos en móvil",Sin empezar,Solo existe el chat dentro de cada club,1dfmnrzj4hj,https://app.clickup.com/t/1dfmnrzj4hj
+CLB-MOV-01,CLB,"Mostrar la pestaña Club ELSA con puntos, nivel y progreso",Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hk,https://app.clickup.com/t/1dfmnrzj4hk
+CLB-MOV-02,CLB,"Mostrar el historial de puntos, los lotes por vencer y los saldos por marca",Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hm,https://app.clickup.com/t/1dfmnrzj4hm
+CLB-MOV-03,CLB,Mostrar el ranking de puntos del Club,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hn,https://app.clickup.com/t/1dfmnrzj4hn
+CLB-MOV-04,CLB,Mostrar los puntos que dejaste de ganar al cierre de mes,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hp,https://app.clickup.com/t/1dfmnrzj4hp
+CLB-MOV-05,CLB,Mostrar catálogo y detalle de productos de aliados con descuento por plan,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hr,https://app.clickup.com/t/1dfmnrzj4hr
+CLB-MOV-06,CLB,Armar el carrito con «Usar mis puntos» y pagar con Wompi,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4ht,https://app.clickup.com/t/1dfmnrzj4ht
+CLB-MOV-07,CLB,Seguir pedidos y pedir devoluciones,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hu,https://app.clickup.com/t/1dfmnrzj4hu
+CLB-MOV-08,CLB,Canjear el bono de carrera y ver el código con su vigencia,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hv,https://app.clickup.com/t/1dfmnrzj4hv
+CLB-MOV-09,CLB,Mostrar los beneficios de nivel y la ventana de la salida gratis,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hw,https://app.clickup.com/t/1dfmnrzj4hw
+CLB-MOV-10,CLB,Invitar con un enlace de referido y ver los puntos ganados por referidos,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hx,https://app.clickup.com/t/1dfmnrzj4hx
