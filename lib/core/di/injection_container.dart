@@ -36,6 +36,16 @@ import '../../features/auth/presentation/bloc/password_reset/password_reset_bloc
 import '../../features/auth/presentation/bloc/register/register_bloc.dart';
 import '../../features/auth/presentation/bloc/terms/terms_bloc.dart';
 import '../../features/auth/presentation/bloc/verify_account/verify_account_bloc.dart';
+import '../../features/billing/data/datasources/billing_data_sources.dart';
+import '../../features/billing/data/datasources/fake_billing_data_sources.dart';
+import '../../features/billing/data/repositories/billing_repository_impl.dart';
+import '../../features/billing/domain/repositories/billing_repository.dart';
+import '../../features/billing/domain/usecases/billing_usecases.dart';
+import '../../features/billing/presentation/bloc/checkout/checkout_bloc.dart';
+import '../../features/billing/presentation/bloc/entitlements/entitlements_bloc.dart';
+import '../../features/billing/presentation/bloc/my_plan/my_plan_bloc.dart';
+import '../../features/billing/presentation/bloc/redeem_gift/redeem_gift_bloc.dart';
+import '../../features/billing/presentation/bloc/restore/restore_bloc.dart';
 import '../../features/challenges/data/datasources/challenges_local_data_source.dart';
 import '../../features/challenges/data/datasources/challenges_remote_data_source.dart';
 import '../../features/challenges/data/datasources/fake_challenges_remote_data_source.dart';
@@ -184,7 +194,6 @@ import '../../features/goals/domain/usecases/get_goal_ranking.dart';
 import '../../features/goals/domain/usecases/get_race_plan.dart';
 import '../../features/goals/domain/usecases/get_session.dart';
 import '../../features/goals/domain/usecases/get_sessions_between.dart';
-import '../../features/goals/domain/usecases/get_subscription_tier.dart';
 import '../../features/goals/domain/usecases/get_week_sessions.dart';
 import '../../features/goals/domain/usecases/import_gpx.dart';
 import '../../features/goals/domain/usecases/join_goal.dart';
@@ -196,7 +205,6 @@ import '../../features/goals/domain/usecases/search_goals.dart';
 import '../../features/goals/domain/usecases/search_race_routes.dart';
 import '../../features/goals/domain/usecases/send_session_to_device.dart';
 import '../../features/goals/domain/usecases/skip_session.dart';
-import '../../features/goals/domain/usecases/start_premium.dart';
 import '../../features/goals/domain/usecases/undo_session_done.dart';
 import '../../features/goals/domain/usecases/watch_session_changes.dart';
 import '../../features/goals/presentation/bloc/goal_detail/goal_detail_bloc.dart';
@@ -210,7 +218,6 @@ import '../../features/home/data/datasources/fake_home_remote_data_source.dart';
 import '../../features/home/data/datasources/home_remote_data_source.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
-import '../../features/home/domain/usecases/get_home_header.dart';
 import '../../features/home/domain/usecases/get_home_highlights.dart';
 import '../../features/home/domain/usecases/get_training_snapshot.dart';
 import '../../features/home/presentation/bloc/home/home_bloc.dart';
@@ -366,6 +373,10 @@ final sl = GetIt.instance;
 /// - Notificaciones: servidor, push y recordatorios simulados (sin
 ///   paquetes). Con [notificationArrivalAfter] llega una nueva sola, una vez,
 ///   para ver el aviso y la campana (`null` la apaga).
+/// - Pagos y suscripción: backend, pasarelas (Wompi, Nequi, Stripe) y
+///   tienda simulados, sin paquetes. En la app la persona está en su prueba
+///   de 7 días con 5 por delante ([BillingScenario.trial]). [billingNow] es
+///   el reloj de los derechos.
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
@@ -403,6 +414,10 @@ Future<void> initDependencies({
   LocalRemindersDataSource? localReminders,
   NotificationsLocalDataSource? notificationsLocal,
   Duration? notificationArrivalAfter = const Duration(seconds: 20),
+  BillingRemoteDataSource? billingRemote,
+  ExternalPaymentsDataSource? externalPayments,
+  StorePurchasesDataSource? storePurchases,
+  DateTime Function()? billingNow,
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -540,6 +555,88 @@ Future<void> initDependencies({
       () => AccountBloc(signOut: sl(), deactivate: sl(), delete: sl()),
     );
 
+  // ── Pagos y suscripción (antes que lo que consulta los derechos) ──────
+  final clock = billingNow ?? DateTime.now;
+  sl
+    ..registerLazySingleton<BillingRemoteDataSource>(
+      () =>
+          billingRemote ??
+          FakeBillingRemoteDataSource(
+            scenario: BillingScenario.trial,
+            confirmPendingAfter: const Duration(seconds: 30),
+          ),
+    )
+    ..registerLazySingleton<ExternalPaymentsDataSource>(
+      () => externalPayments ?? FakeExternalPayments(),
+    )
+    ..registerLazySingleton<StorePurchasesDataSource>(
+      () => storePurchases ?? FakeStorePurchases(),
+    )
+    ..registerLazySingleton<BillingRepository>(
+      () => BillingRepositoryImpl(
+        remote: sl(),
+        external: sl(),
+        store: sl(),
+        viewer: _viewer,
+      ),
+    )
+    ..registerLazySingleton(() => HasEntitlement(sl(), clock))
+    ..registerLazySingleton(() => WatchEntitlements(sl(), clock))
+    ..registerLazySingleton(() => WatchSubscription(sl()))
+    ..registerLazySingleton(() => GetSubscription(sl()))
+    ..registerLazySingleton(() => VerifyPurchase(sl()))
+    ..registerLazySingleton(() => GetPlans(sl()))
+    ..registerLazySingleton(() => ApplyCode(sl()))
+    ..registerLazySingleton(() => GetPaymentContracts(sl()))
+    ..registerLazySingleton(() => RegisterCard(sl()))
+    ..registerLazySingleton(() => RequestNequi(sl()))
+    ..registerLazySingleton(() => ConfirmNequi(sl()))
+    ..registerLazySingleton(() => PurchasePlan(sl(), clock))
+    ..registerLazySingleton(() => PayExternally(sl()))
+    ..registerLazySingleton(() => StartTrial(sl()))
+    ..registerLazySingleton(() => ChangePlan(sl()))
+    ..registerLazySingleton(() => CancelRenewal(sl()))
+    ..registerLazySingleton(() => RestorePurchases(sl()))
+    ..registerLazySingleton(() => RedeemGift(sl()))
+    // Uno solo: los derechos se ven en toda la app.
+    ..registerLazySingleton(
+      () => EntitlementsBloc(
+        watch: sl(),
+        getSubscription: sl(),
+        startTrial: sl(),
+        getPlans: sl(),
+        now: clock,
+      ),
+      dispose: (bloc) => bloc.close(),
+    )
+    ..registerFactory(
+      () => CheckoutBloc(
+        getPlans: sl(),
+        watch: sl(),
+        applyCode: sl(),
+        getContracts: sl(),
+        registerCard: sl(),
+        requestNequi: sl(),
+        confirmNequi: sl(),
+        purchase: sl(),
+        payExternally: sl(),
+        verify: sl(),
+        now: clock,
+      ),
+    )
+    ..registerFactory(
+      () => MyPlanBloc(
+        watch: sl(),
+        getSubscription: sl(),
+        getPlans: sl(),
+        changePlan: sl(),
+        cancelRenewal: sl(),
+        now: clock,
+      ),
+    )
+    ..registerFactory(() => RestoreBloc(restore: sl()))
+    ..registerFactory(() => RedeemGiftBloc(redeem: sl()));
+
   // ── Onboarding · datos ────────────────────────────────────────────────
   sl
     ..registerLazySingleton<OnboardingRemoteDataSource>(
@@ -612,10 +709,15 @@ Future<void> initDependencies({
 
   // ── Objetivos y plan · datos ──────────────────────────────────────────
   sl
-    ..registerLazySingleton<GoalsRemoteDataSource>(
-      () =>
-          goalsRemote ?? FakeGoalsRemoteDataSource(activeGoalId: 'g-medellin'),
-    )
+    ..registerLazySingleton<GoalsRemoteDataSource>(() {
+      final remote =
+          goalsRemote ?? FakeGoalsRemoteDataSource(activeGoalId: 'g-medellin');
+      // El simulador sabe si hay Pro por la suscripción, como el backend.
+      if (remote is FakeGoalsRemoteDataSource) {
+        remote.isPro = () => sl<HasEntitlement>().current.pro;
+      }
+      return remote;
+    })
     ..registerLazySingleton<GpxFileSource>(
       () => gpxFiles ?? const FilePickerGpxFileSource(),
     )
@@ -653,8 +755,6 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => RescheduleSession(sl()))
     ..registerLazySingleton(() => AdjustSession(sl()))
     ..registerLazySingleton(() => SendSessionToDevice(sl()))
-    ..registerLazySingleton(() => GetSubscriptionTier(sl()))
-    ..registerLazySingleton(() => StartPremium(sl()))
     ..registerLazySingleton(() => GetAthleteWeight(sl()))
     // ── Objetivos y plan · presentación ─────────────────────────────────
     ..registerFactory(
@@ -693,22 +793,22 @@ Future<void> initDependencies({
     ..registerFactory(
       () => RacePlanBloc(
         getRacePlan: sl(),
-        getSubscriptionTier: sl(),
+        hasEntitlement: sl(),
+        watchEntitlements: sl(),
         regenerateRacePlan: sl(),
         changeRaceDate: sl(),
-        startPremium: sl(),
       ),
     )
     ..registerFactory(
       () => SessionDetailBloc(
         getSession: sl(),
-        getSubscriptionTier: sl(),
+        hasEntitlement: sl(),
+        watchEntitlements: sl(),
         markSessionDone: sl(),
         undoSessionDone: sl(),
         skipSession: sl(),
         rescheduleSession: sl(),
         sendSessionToDevice: sl(),
-        startPremium: sl(),
       ),
     )
     ..registerFactory(() => WeekSessionsBloc(getWeekSessions: sl()));
@@ -723,16 +823,13 @@ Future<void> initDependencies({
     )
     // ── Inicio · dominio ────────────────────────────────────────────────
     // El entreno sale de los casos de uso de objetivos.
-    ..registerLazySingleton(() => GetHomeHeader(sl(), sl()))
     ..registerLazySingleton(() => GetTrainingSnapshot(sl(), sl()))
     ..registerLazySingleton(() => GetHomeHighlights(sl()))
     // ── Inicio · presentación ───────────────────────────────────────────
     ..registerFactory(
       () => HomeBloc(
-        getHomeHeader: sl(),
         getTrainingSnapshot: sl(),
         getHomeHighlights: sl(),
-        startPremium: sl(),
         watchSessionChanges: sl(),
         slowAfter: homeSlowAfter,
       ),
@@ -883,7 +980,6 @@ Future<void> initDependencies({
         accept: sl(),
         reject: sl(),
         clearHistory: sl(),
-        startPremium: sl(),
       ),
     );
 
@@ -1062,7 +1158,6 @@ Future<void> initDependencies({
         removeMember: sl(),
         answerRequest: sl(),
         invite: sl(),
-        startPremium: sl(),
       ),
       dispose: (bloc) => bloc.close(),
     );
@@ -1118,11 +1213,7 @@ Future<void> initDependencies({
       ),
     )
     ..registerFactory(
-      () => ChallengeRankingBloc(
-        getRanking: sl(),
-        startPremium: sl(),
-        watchChallenges: sl(),
-      ),
+      () => ChallengeRankingBloc(getRanking: sl(), watchChallenges: sl()),
     )
     ..registerFactory(() => ChallengeFormBloc(save: sl()))
     // Uno solo: su aviso debe verse aunque se cierre la pantalla que lo

@@ -42,7 +42,8 @@ final class SessionSendPressed extends SessionDetailEvent {
   const SessionSendPressed();
 }
 
-/// «Quiero ser Premium» (simulado).
-final class SessionPremiumRequested extends SessionDetailEvent {
-  const SessionPremiumRequested();
+/// Cambiaron los derechos (se compró Pro, terminó la prueba…).
+final class _EntitlementsChanged extends SessionDetailEvent {
+  const _EntitlementsChanged(this.entitlements);
+  final Entitlements entitlements;
 }

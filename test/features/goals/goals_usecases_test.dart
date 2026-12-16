@@ -7,7 +7,6 @@ import 'package:app_elsa_360/features/goals/domain/entities/race_plan.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/race_route.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/ranking.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/session.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/change_race_date.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/create_goal.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/find_similar_goals.dart';
@@ -22,7 +21,6 @@ import 'package:app_elsa_360/features/goals/domain/usecases/reschedule_session.d
 import 'package:app_elsa_360/features/goals/domain/usecases/save_own_race.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/search_goals.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/search_race_routes.dart';
-import 'package:app_elsa_360/features/goals/domain/usecases/start_premium.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/undo_session_done.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -250,17 +248,14 @@ void main() {
       );
     });
 
-    test('mover una sesión es solo Premium', () async {
+    test('mover una sesión es solo Pro', () async {
       final move = RescheduleSession(w.repository);
       final params = RescheduleSessionParams(
         'sesion-hoy',
         DateTime(2026, 12, 12),
       );
       expect(fail(await move(params)), GoalFailureType.premiumRequired);
-      expect(
-        ok(await StartPremium(w.repository)(const NoParams())),
-        SubscriptionTier.premium,
-      );
+      w.billing.setPro(true);
       expect(ok(await move(params)).date, DateTime(2026, 12, 12));
     });
   });

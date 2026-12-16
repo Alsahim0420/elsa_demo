@@ -354,7 +354,7 @@ class FakeCoachRemoteDataSource implements CoachRemoteDataSource {
     if (_has(text, ['receta'])) {
       if (!request.premium) {
         return const _FakeReply(
-          'Las recetas a tu medida son parte de Premium.',
+          'Las recetas a tu medida son parte de Pro.',
           card: CoachCardModel(type: CoachCardModel.premiumRequiredType),
         );
       }

@@ -38,7 +38,6 @@ import 'package:app_elsa_360/features/events/presentation/bloc/tickets/tickets_b
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
 import 'package:app_elsa_360/features/goals/data/repositories/goals_repository_impl.dart';
-import 'package:app_elsa_360/features/goals/domain/usecases/get_subscription_tier.dart';
 import 'package:app_elsa_360/features/profile/domain/entities/profile.dart';
 import 'package:app_elsa_360/features/social/data/datasources/fake_social_remote_data_source.dart';
 import 'package:app_elsa_360/features/social/data/datasources/post_photo_source.dart';
@@ -46,6 +45,7 @@ import 'package:app_elsa_360/features/social/data/repositories/social_repository
 import 'package:app_elsa_360/features/social/domain/usecases/find_athletes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../billing/billing_test_helpers.dart';
 import '../goals/goals_test_helpers.dart';
 
 export '../goals/goals_test_helpers.dart' show testNow, until;
@@ -101,7 +101,10 @@ class EventsWorld {
     gpxFiles: FakeGpxFileSource(),
     athlete: StubAthlete(),
   );
-  late final tier = GetSubscriptionTier(goals);
+
+  /// Freemium; `billing.setPro(true)` simula la compra.
+  final billing = StubBilling();
+  late final tier = billing.has;
 
   late final challengesRemote = FakeChallengesRemoteDataSource(
     latency: Duration.zero,

@@ -8,7 +8,6 @@ import '../../domain/entities/race_plan.dart';
 import '../../domain/entities/race_route.dart';
 import '../../domain/entities/ranking.dart';
 import '../../domain/entities/session.dart';
-import '../../domain/entities/subscription.dart';
 import '../../domain/repositories/goals_repository.dart';
 import '../datasources/goals_athlete_data_source.dart';
 import '../datasources/goals_exception.dart';
@@ -237,14 +236,6 @@ class GoalsRepositoryImpl implements GoalsRepository {
   @override
   Future<Result<void>> sendSessionToDevice(String id, SessionMode mode) =>
       _save(() => _remote.sendToDevice(id, mode));
-
-  @override
-  Future<Result<SubscriptionTier>> getSubscriptionTier() =>
-      _run(_remote.fetchTier);
-
-  @override
-  Future<Result<SubscriptionTier>> startPremium() =>
-      _save(_remote.startPremium);
 
   @override
   Future<Result<double?>> getAthleteWeight() async => Ok(_athlete.weightKg);

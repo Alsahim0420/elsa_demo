@@ -1,43 +1,37 @@
 import '../../../../core/error/result.dart';
 import '../../../../core/usecase/usecase.dart';
+import '../../../billing/domain/usecases/billing_usecases.dart';
 import '../../../goals/domain/entities/session.dart';
-import '../../../goals/domain/entities/subscription.dart';
 import '../../../goals/domain/usecases/get_session.dart';
-import '../../../goals/domain/usecases/get_subscription_tier.dart';
 import '../../../goals/domain/usecases/get_week_sessions.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
 import '../entities/coach_agent.dart';
 import '../entities/coach_context.dart';
 
 /// Arma el contexto del coach con los dominios de perfil y plan: nombre,
-/// Premium y la sesión en juego (la abierta en `/sesion`, o la de hoy, o la
+/// si tiene Pro (de los derechos de Pagos) y la sesión en juego (la abierta en `/sesion`, o la de hoy, o la
 /// siguiente planeada de la semana).
 class ReadCoachContext {
   ReadCoachContext(
     this._profile,
-    this._tier,
+    this._has,
     this._session,
     this._week, {
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
   final ProfileRepository _profile;
-  final GetSubscriptionTier _tier;
+  final HasEntitlement _has;
   final GetSession _session;
   final GetWeekSessions _week;
   final DateTime Function() _now;
 
   Future<CoachContext> call(CoachOrigin origin, String? sessionId) async {
-    final (tier, session) = await (
-      _tier(const NoParams()),
-      _pickSession(sessionId),
-    ).wait;
+    final session = await _pickSession(sessionId);
     final name = _profile.current?.firstName;
     return CoachContext(
       origin: origin,
-      premium:
-          tier is Ok<SubscriptionTier> &&
-          tier.value == SubscriptionTier.premium,
+      premium: _has.current.pro,
       firstName: name == null || name.isEmpty ? null : name,
       session: session == null
           ? null

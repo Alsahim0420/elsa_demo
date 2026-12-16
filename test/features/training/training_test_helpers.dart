@@ -1,7 +1,6 @@
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
 import 'package:app_elsa_360/features/goals/data/repositories/goals_repository_impl.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/get_active_goal.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/get_sessions_between.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/mark_session_done.dart';
@@ -33,7 +32,7 @@ class TrainingWorld {
     bool hasDevice = true,
   }) : goals = FakeGoalsRemoteDataSource(
          latency: Duration.zero,
-         tier: SubscriptionTier.premium,
+         isPro: () => true,
          activeGoalId: activeGoalId,
          restToday: restToday,
          now: () => testNow,

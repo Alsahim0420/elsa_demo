@@ -1,6 +1,5 @@
 import '../../../../core/error/result.dart';
 import '../../domain/entities/home_failure.dart';
-import '../../domain/entities/home_header.dart';
 import '../../domain/entities/home_highlights.dart';
 import '../../domain/repositories/home_repository.dart';
 import '../datasources/home_exception.dart';
@@ -20,10 +19,6 @@ class HomeRepositoryImpl implements HomeRepository {
       return const Err(HomeFailure(HomeFailureType.unknown));
     }
   }
-
-  @override
-  Future<Result<HomeAccount>> getAccount() =>
-      _run(() async => (await _remote.fetchAccount()).toEntity());
 
   @override
   Future<Result<HomeHighlights>> getHighlights() =>

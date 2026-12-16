@@ -215,8 +215,11 @@ class EventsRepositoryImpl implements EventsRepository {
   @override
   Future<Result<PaymentCheck>> pay(String id) => _save((me) async {
     final check = await _remote.pay(id, me);
-    if (check == PaymentCheck.approved) {
+    // Aprobado, pendiente o rechazado: el evento muestra cómo quedó.
+    if (check != PaymentCheck.incomplete) {
       _publish(_store(await _remote.fetchEvent(id, me)));
+    }
+    if (check == PaymentCheck.approved) {
       _changes
         ..add(EventParticipantsChanged(id))
         ..add(const EventTicketsChanged());

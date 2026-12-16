@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
@@ -11,11 +13,10 @@ import '../../domain/validators/goal_validators.dart';
 import '../bloc/session_detail/session_detail_bloc.dart';
 import '../widgets/goals_page_scaffold.dart';
 import '../widgets/goals_texts.dart';
-import '../widgets/premium_sheet.dart';
 
 /// `OBJ-010/009 · Detalle de la sesión`: planeada, hecha (con «Deshacer ·
-/// 72h») o saltada. «Reprogramar» abre `OBJ-011` con Premium o la hoja
-/// Premium con Free.
+/// 72h») o saltada. «Reprogramar» abre `OBJ-011` con Pro o el muro
+/// de Pro (PAG-003); si compra, sigue a reprogramar.
 class SessionDetailPage extends StatelessWidget {
   const SessionDetailPage({super.key, required this.args, this.onToggleTheme});
 
@@ -38,10 +39,8 @@ class _SessionView extends StatelessWidget {
   static Future<void> reschedule(BuildContext context) async {
     final bloc = context.read<SessionDetailBloc>();
     final state = bloc.state;
-    if (!state.isPremium) {
-      if (await showPremiumSheet(context)) {
-        bloc.add(const SessionPremiumRequested());
-      }
+    if (!state.isPro &&
+        !await requestPro(context, ProFeature.planAdjustments)) {
       return;
     }
     if (!context.mounted) return;
@@ -53,13 +52,12 @@ class _SessionView extends StatelessWidget {
     if (date != null) bloc.add(SessionRescheduleSubmitted(date));
   }
 
-  /// «Enviar al dispositivo»: con Free, antes la hoja Premium (ACT-005).
+  /// «Enviar al dispositivo»: con Freemium, antes el muro de Pro (ACT-005);
+  /// si compra, se envía.
   Future<void> send(BuildContext context) async {
     final bloc = context.read<SessionDetailBloc>();
-    if (!bloc.state.isPremium) {
-      if (await showPremiumSheet(context, reason: PremiumReason.sendToDevice)) {
-        bloc.add(const SessionPremiumRequested());
-      }
+    if (!bloc.state.isPro &&
+        !await requestPro(context, ProFeature.sendToDevice)) {
       return;
     }
     bloc.add(const SessionSendPressed());
@@ -92,8 +90,6 @@ class _SessionView extends StatelessWidget {
           message: s.sessionSendFailed,
           status: ElsaStatus.danger,
         );
-      case SessionNotice.premium:
-        showElsaToast(context, message: s.premiumActivated);
       case SessionNotice.none:
         break;
     }

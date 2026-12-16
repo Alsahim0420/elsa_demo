@@ -184,7 +184,9 @@ void main() {
       actions.add(EventPayRequested(paid));
       final s = await done;
       expect(s.payment, PaymentCheck.approved);
-      expect((await w.event(EventsFake.paidId)).my.isRegistered, isTrue);
+      final mine = await w.event(EventsFake.paidId);
+      expect(mine.my.isRegistered, isTrue);
+      expect(mine.my.payment, EventPaymentState.none);
     });
 
     test('pago rechazado: no me inscribe', () async {
@@ -194,7 +196,37 @@ void main() {
       final done = until(actions.stream, (s) => s.payment != null);
       actions.add(EventPayRequested(e));
       expect((await done).payment, PaymentCheck.declined);
-      expect((await w.event(EventsFake.declinedId)).my.isIn, isFalse);
+      final after = await w.event(EventsFake.declinedId);
+      expect(after.my.isIn, isFalse);
+      // El evento muestra que el pago no se aprobó.
+      expect(after.my.payment, EventPaymentState.failed);
+    });
+
+    test('pago en proceso: no me inscribe y el evento lo muestra', () async {
+      w.profile = _complete;
+      w.remote.payProcessing = true;
+      final actions = w.actions();
+      final e = await w.event(EventsFake.paidId);
+      final before = e.registeredCount;
+      final done = until(actions.stream, (s) => s.payment != null);
+      actions.add(EventPayRequested(e));
+      expect((await done).payment, PaymentCheck.processing);
+      final after = await w.event(EventsFake.paidId);
+      expect(after.my.isRegistered, isFalse);
+      expect(after.my.payment, EventPaymentState.pending);
+      expect(after.registeredCount, before);
+
+      // La pasarela aprueba al reintentar: queda inscrita y sin aviso.
+      w.remote.payProcessing = false;
+      final approved = until(
+        actions.stream,
+        (s) => s.payment == PaymentCheck.approved,
+      );
+      actions.add(EventPayRequested(after));
+      await approved;
+      final paid = await w.event(EventsFake.paidId);
+      expect(paid.my.isRegistered, isTrue);
+      expect(paid.my.payment, EventPaymentState.none);
     });
 
     test('cancelar inscripción y cancelar el evento', () async {

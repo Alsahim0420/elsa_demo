@@ -5,7 +5,6 @@ import '../entities/race_plan.dart';
 import '../entities/race_route.dart';
 import '../entities/ranking.dart';
 import '../entities/session.dart';
-import '../entities/subscription.dart';
 
 /// Objetivos del catálogo, carreras propias, planes de carrera y sesiones.
 abstract interface class GoalsRepository {
@@ -73,22 +72,17 @@ abstract interface class GoalsRepository {
 
   Future<Result<PlannedSession>> undoSessionDone(String id);
 
-  /// Mueve la sesión a [date] (solo Premium).
+  /// Mueve la sesión a [date] (solo Pro).
   Future<Result<PlannedSession>> rescheduleSession(String id, DateTime date);
 
   /// Ajusta carga, duración o día de la sesión (propuesta del coach
-  /// aceptada). No pide Premium.
+  /// aceptada). No pide Pro.
   Future<Result<PlannedSession>> adjustSession(
     String id,
     SessionAdjustment adjustment,
   );
 
   Future<Result<void>> sendSessionToDevice(String id, SessionMode mode);
-
-  Future<Result<SubscriptionTier>> getSubscriptionTier();
-
-  /// Activa Premium (simulado: no hay pagos todavía).
-  Future<Result<SubscriptionTier>> startPremium();
 
   /// Peso de la persona (de sus datos básicos), si ya lo dio.
   Future<Result<double?>> getAthleteWeight();

@@ -6,7 +6,6 @@ import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/account_deactivated_page.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/login_page.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/goals/presentation/pages/race_plan_setup_page.dart';
 import 'package:app_elsa_360/features/home/presentation/pages/home_shell_page.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
@@ -18,6 +17,7 @@ import 'package:app_elsa_360/features/profile/domain/entities/profile.dart';
 import 'package:app_elsa_360/features/profile/domain/repositories/profile_repository.dart';
 import 'package:app_elsa_360/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:app_elsa_360/features/profile/presentation/pages/zones_page.dart';
+import 'package:app_elsa_360/features/billing/data/datasources/fake_billing_data_sources.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,10 +34,13 @@ void main() {
   Future<void> setUpWorld() async {
     local = InMemoryOnboardingLocalDataSource();
     await initTestDependencies(
+      billingRemote: FakeBillingRemoteDataSource(
+        latency: Duration.zero,
+        scenario: BillingScenario.proAnnual,
+      ),
       onboardingLocal: local,
       goalsRemote: FakeGoalsRemoteDataSource(
         latency: Duration.zero,
-        tier: SubscriptionTier.premium,
         activeGoalId: 'g-medellin',
       ),
     );

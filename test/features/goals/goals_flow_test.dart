@@ -15,10 +15,13 @@ import 'package:app_elsa_360/features/onboarding/data/models/onboarding_progress
 import 'package:app_elsa_360/features/onboarding/data/models/training_plan_summary_model.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/basic_profile.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/integration.dart';
+import 'package:app_elsa_360/features/billing/domain/entities/pro_feature.dart';
+import 'package:app_elsa_360/features/billing/presentation/widgets/billing_texts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_test_helpers.dart';
+import '../billing/billing_flow_helpers.dart';
 import '../onboarding/onboarding_test_helpers.dart';
 import 'goals_test_helpers.dart' show pickedGpx;
 
@@ -92,7 +95,7 @@ void main() {
   }
 
   testWidgets('catálogo: buscar, detalle y ranking, reemplazar el plan, '
-      'datos del plan, vista previa Free y plan Premium', (tester) async {
+      'datos del plan, vista previa Freemium y plan Pro', (tester) async {
     await openTraining(tester);
 
     await tapText(tester, s.findGoal);
@@ -131,6 +134,10 @@ void main() {
     expect(find.text(s.hydrationTitle), findsNothing);
 
     await tapText(tester, s.becomePremium);
+    expect(find.text(s.wallTitle(ProFeature.racePlans)), findsOneWidget);
+    await tapText(tester, s.wantPro);
+    await buyProAndContinue(tester);
+    await drainToasts(tester);
     expect(find.text(s.myPlanNormal.toUpperCase()), findsOneWidget);
     expect(find.text(s.milestonesTitle.toUpperCase()), findsNothing);
     await tapText(tester, s.tabAll);
@@ -141,7 +148,7 @@ void main() {
     await drainToasts(tester);
   });
 
-  testWidgets('sesiones: Premium para reprogramar; saltada → hecha → '
+  testWidgets('sesiones: Pro para reprogramar; saltada → hecha → '
       'deshacer', (tester) async {
     await openTraining(tester);
 
@@ -152,11 +159,10 @@ void main() {
     expect(find.byType(ElsaSessionProfile), findsNWidgets(3));
 
     await tapText(tester, s.reschedule);
-    expect(find.text(s.premiumTitle), findsOneWidget);
-    await tapText(tester, s.wantPremium);
-    expect(find.text(s.premiumActivated), findsOneWidget);
-
-    await tapText(tester, s.reschedule);
+    expect(find.text(s.wallTitle(ProFeature.planAdjustments)), findsOneWidget);
+    await tapText(tester, s.wantPro);
+    // Compra y vuelve a reprogramar, donde iba.
+    await buyProAndContinue(tester);
     expect(find.text(s.rescheduleTitle), findsOneWidget);
     await tapText(tester, s.moveSession);
     expect(find.text(s.validationDayRequired), findsOneWidget);

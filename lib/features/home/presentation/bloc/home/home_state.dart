@@ -4,8 +4,6 @@ enum HomeSectionStatus { loading, ready, failure }
 
 final class HomeState {
   const HomeState({
-    this.headerStatus = HomeSectionStatus.loading,
-    this.header,
     this.trainingStatus = HomeSectionStatus.loading,
     this.training,
     this.highlightsStatus = HomeSectionStatus.loading,
@@ -13,10 +11,6 @@ final class HomeState {
     this.slow = false,
     this.refreshing = false,
   });
-
-  /// Barra superior (chip del plan y notificaciones).
-  final HomeSectionStatus headerStatus;
-  final HomeHeader? header;
 
   /// Cuenta regresiva y tarjeta de hoy.
   final HomeSectionStatus trainingStatus;
@@ -32,11 +26,7 @@ final class HomeState {
   /// Refrescando (deslizar para refrescar).
   final bool refreshing;
 
-  List<HomeSectionStatus> get _sections => [
-    headerStatus,
-    trainingStatus,
-    highlightsStatus,
-  ];
+  List<HomeSectionStatus> get _sections => [trainingStatus, highlightsStatus];
 
   bool get anyLoading => _sections.contains(HomeSectionStatus.loading);
   bool get anyFailure => _sections.contains(HomeSectionStatus.failure);
@@ -54,8 +44,6 @@ final class HomeState {
           highlightsStatus == HomeSectionStatus.failure);
 
   HomeState copyWith({
-    HomeSectionStatus? headerStatus,
-    HomeHeader? Function()? header,
     HomeSectionStatus? trainingStatus,
     TrainingSnapshot? Function()? training,
     HomeSectionStatus? highlightsStatus,
@@ -63,8 +51,6 @@ final class HomeState {
     bool? slow,
     bool? refreshing,
   }) => HomeState(
-    headerStatus: headerStatus ?? this.headerStatus,
-    header: header != null ? header() : this.header,
     trainingStatus: trainingStatus ?? this.trainingStatus,
     training: training != null ? training() : this.training,
     highlightsStatus: highlightsStatus ?? this.highlightsStatus,

@@ -259,14 +259,15 @@ void main() {
       expect((await w.club(c.id)).standing, ClubStanding.none);
     });
 
-    test('límite del plan: pide Premium y, al aceptar, entra', () async {
+    test('límite del plan: pide Pro y, al comprarlo, entra', () async {
       final actions = w.actions();
       await w.act(actions, ClubJoinRequested(await w.club(ClubsFake.uciId)));
       final other = await w.club('c-x1');
       final s = await w.act(actions, ClubJoinRequested(other));
       expect(s.notice, ClubNotice.planLimit);
       expect(s.club?.id, other.id);
-      final joined = await w.act(actions, ClubPremiumAccepted(s.club!));
+      w.billing.setPro(true);
+      final joined = await w.act(actions, ClubJoinRequested(s.club!));
       expect(joined.notice, ClubNotice.joined);
       expect((await w.club(other.id)).isMember, isTrue);
     });

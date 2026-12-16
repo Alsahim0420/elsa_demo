@@ -6,7 +6,8 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../goals/presentation/widgets/premium_sheet.dart';
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../../domain/entities/club.dart';
 import '../../domain/entities/club_member.dart';
 import '../bloc/club_actions/club_actions_bloc.dart';
@@ -133,7 +134,8 @@ Future<void> confirmRemoveMember(
 
 /// Muestra los avisos de [ClubActionsBloc]. Va una sola vez, en el
 /// contenedor de Inicio: así se ven aunque la pantalla que los pidió ya se
-/// haya cerrado. Copia el enlace de invitación y abre la hoja Premium.
+/// haya cerrado. Copia el enlace de invitación y, al llegar al límite de clubes, abre el
+/// muro de Pro: si compra, entra al club.
 class ClubActionsListener extends StatelessWidget {
   const ClubActionsListener({super.key, required this.child});
 
@@ -145,11 +147,8 @@ class ClubActionsListener extends StatelessWidget {
     final name = state.name;
     if (state.notice == ClubNotice.planLimit) {
       final club = state.club;
-      final wants = await showPremiumSheet(
-        context,
-        reason: PremiumReason.joinClubs,
-      );
-      if (wants && club != null) actions.add(ClubPremiumAccepted(club));
+      final unlocked = await requestPro(context, ProFeature.clubs);
+      if (unlocked && club != null) actions.add(ClubJoinRequested(club));
       return;
     }
     if (state.notice == ClubNotice.invited) {

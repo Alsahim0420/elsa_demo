@@ -7,8 +7,8 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../goals/presentation/pages/goal_gate_sheet.dart';
-import '../../../goals/presentation/widgets/premium_sheet.dart';
-import '../../../home/presentation/bloc/home/home_bloc.dart';
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../bloc/training_today/training_today_bloc.dart';
 import '../bloc/training_week/training_week_bloc.dart';
 import '../widgets/training_card.dart';
@@ -71,12 +71,10 @@ class _TrainingContent extends StatelessWidget {
     if (context.mounted) _reload(context);
   }
 
-  /// «Quiero mi plan de entrenamiento»: Premium (simulado: se activa al
-  /// instante) y luego elegir el objetivo del plan.
+  /// «Quiero mi plan de entrenamiento»: el muro de Pro y, si compra, elegir
+  /// el objetivo del plan.
   Future<void> _wantPlan(BuildContext context) async {
-    final home = context.read<HomeBloc>();
-    if (!await showPremiumSheet(context)) return;
-    home.add(const HomePremiumRequested());
+    if (!await requestPro(context, ProFeature.planAdjustments)) return;
     if (context.mounted) await _generatePlan(context);
   }
 

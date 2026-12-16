@@ -32,6 +32,11 @@ import 'push_notifications_data_source.dart';
 /// y la manda por el push simulado; con [arrivalAfter] llega sola una vez
 /// tras abrir la bandeja o el contador por primera vez (en la app, 20 s).
 ///
+/// **Plan Pro**: los avisos de la suscripción (`proTrialEnding`,
+/// `proPaymentConfirmed`, `proRenewalFailed`) los manda el servidor de
+/// pagos; aquí se prueban con `simulateArrival(type: …)` y llevan a «Mi
+/// plan». No están en la bandeja inicial.
+///
 /// **Recordatorios**: la sesión de hoy a las 6:00 p. m., «Rodada ELSA x
 /// Ālma» un día antes y «Rodar 20 km» dos días antes de terminar.
 ///
@@ -126,10 +131,15 @@ class FakeNotificationsRemoteDataSource
       type: type,
       createdAt: _now(),
       actor: const NotificationActorModel(id: 'a-julian', name: 'Julián Mora'),
-      target: NotificationTargetModel(
-        kind: NotificationTargetKind.post,
-        id: 'mine-${me.id}-1',
-      ),
+      target: type.category == NotificationCategory.account
+          ? const NotificationTargetModel(
+              kind: NotificationTargetKind.plan,
+              id: 'plan',
+            )
+          : NotificationTargetModel(
+              kind: NotificationTargetKind.post,
+              id: 'mine-${me.id}-1',
+            ),
     );
     _of(me).insert(0, n);
     final json = n.toJson();

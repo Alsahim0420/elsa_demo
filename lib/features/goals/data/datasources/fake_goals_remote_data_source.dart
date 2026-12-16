@@ -4,7 +4,6 @@ import '../../domain/entities/goal.dart';
 import '../../domain/entities/race_plan.dart';
 import '../../domain/entities/ranking.dart';
 import '../../domain/entities/session.dart';
-import '../../domain/entities/subscription.dart';
 import '../../domain/validators/goal_validators.dart';
 import '../models/active_goal_model.dart';
 import '../models/goal_model.dart';
@@ -34,7 +33,8 @@ import 'goals_remote_data_source.dart';
 ///   semanas pasadas (casi todo hecho; la sesión del miércoles saltada en
 ///   semanas alternas) y la próxima planificada, con la semana tipo
 ///   [_template].
-/// - Empieza en [tier] Free; «Quiero ser Premium» la cambia al instante.
+/// - Mover y enviar al dispositivo piden Pro: lo dice [isPro] (en la app,
+///   los derechos de Pagos; por defecto, Freemium).
 /// - Con [activeGoalId] la persona ya está unida a ese objetivo y lleva el
 ///   40 % de su plan (como en Inicio de Penpot); sin él, no tiene objetivo.
 /// - Con [restToday] hoy no hay sesión (día de descanso).
@@ -45,11 +45,12 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
     this.failLoads = false,
     this.failSaves = false,
     this.failSend = false,
-    this.tier = SubscriptionTier.free,
+    bool Function()? isPro,
     String? activeGoalId,
     bool restToday = false,
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now {
+  }) : _now = now ?? DateTime.now,
+       isPro = isPro ?? (() => false) {
     _sessions = {
       for (final s in _seedSessions(_now()))
         if (!restToday || s.id != 'sesion-hoy') s.id: s,
@@ -75,7 +76,9 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
 
   /// El envío al dispositivo falla («Error de envío»).
   bool failSend;
-  SubscriptionTier tier;
+
+  /// ¿La persona tiene Pro? (el backend lo sabe por la suscripción).
+  bool Function() isPro;
   final DateTime Function() _now;
 
   final Map<String, GoalModel> _goals = {for (final g in _catalog) g.id: g};
@@ -767,7 +770,7 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
   @override
   Future<PlannedSessionModel> reschedule(String id, DateTime date) async {
     await _save();
-    if (tier != SubscriptionTier.premium) {
+    if (!isPro()) {
       throw const GoalsException(GoalsException.premiumRequired);
     }
     final moved = _session(id).copyWith(date: date);
@@ -793,23 +796,9 @@ class FakeGoalsRemoteDataSource implements GoalsRemoteDataSource {
   Future<void> sendToDevice(String id, SessionMode mode) async {
     await _save();
     _session(id);
-    if (tier == SubscriptionTier.free) {
+    if (!isPro()) {
       throw const GoalsException(GoalsException.premiumRequired);
     }
     if (failSend) throw const GoalsException(GoalsException.network);
-  }
-
-  // ── Suscripción ───────────────────────────────────────────────────────
-
-  @override
-  Future<SubscriptionTier> fetchTier() async {
-    await _load();
-    return tier;
-  }
-
-  @override
-  Future<SubscriptionTier> startPremium() async {
-    await _save();
-    return tier = SubscriptionTier.premium;
   }
 }

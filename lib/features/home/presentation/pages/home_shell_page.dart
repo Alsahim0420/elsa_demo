@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../billing/presentation/bloc/entitlements/entitlements_bloc.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
@@ -136,6 +137,7 @@ class _HomeShellState extends State<_HomeShell> {
     super.initState();
     // Con sesión: contador, permiso y recordatorios (el bloc es global).
     context.read<NotificationsBloc>().add(const NotificationsStarted());
+    context.read<EntitlementsBloc>().add(const EntitlementsStarted());
   }
 
   /// Navegación inferior.

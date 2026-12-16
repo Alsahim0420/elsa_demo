@@ -1,14 +1,13 @@
 import '../../../../core/error/result.dart';
 import '../../../../core/usecase/usecase.dart';
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/domain/usecases/billing_usecases.dart';
 import '../../../clubs/domain/entities/club.dart';
-import '../../../goals/domain/entities/subscription.dart';
-import '../../../goals/domain/usecases/get_subscription_tier.dart';
 import '../entities/event.dart';
 import '../entities/event_failure.dart';
 import '../entities/event_viewer.dart';
 import '../repositories/events_repository.dart';
 import '../services/event_permissions.dart';
-import '../services/event_rules.dart';
 
 class SaveEventParams {
   const SaveEventParams(
@@ -27,14 +26,14 @@ class SaveEventParams {
   final EventViewer viewer;
 }
 
-/// «Crear evento» (EVT-005) y editar (propuesto). Con Free hay un máximo
-/// de eventos propios por venir; si no se pudo saber el plan, decide el
-/// servidor.
+/// «Crear evento» (EVT-005) y editar (propuesto). En Freemium hay un
+/// máximo de eventos propios por venir (lo dicen los derechos,
+/// [ProFeature.events]); el servidor aplica la misma regla.
 class SaveEvent extends UseCase<Event, SaveEventParams> {
-  SaveEvent(this._repository, this._getTier, {DateTime Function()? now})
+  SaveEvent(this._repository, this._has, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
   final EventsRepository _repository;
-  final GetSubscriptionTier _getTier;
+  final HasEntitlement _has;
   final DateTime Function() _now;
 
   @override
@@ -57,11 +56,9 @@ class SaveEvent extends UseCase<Event, SaveEventParams> {
     }
     // Los del club no cuentan: el límite es de eventos propios.
     if (d.clubId == null) {
-      if (await _getTier(const NoParams()) case Ok(
-        value: SubscriptionTier.free,
-      )) {
+      if (_has.limit(ProFeature.events) != null) {
         if (await _repository.countOwnUpcoming() case Ok(:final value)
-            when value >= EventRules.freeOwnEvents) {
+            when !_has(ProFeature.events, used: value)) {
           return const Err(EventFailure(EventFailureType.planLimit));
         }
       }

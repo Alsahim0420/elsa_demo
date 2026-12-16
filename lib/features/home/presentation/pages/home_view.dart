@@ -5,6 +5,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../../../clubs/presentation/bloc/my_clubs/my_clubs_bloc.dart';
 import '../../../clubs/presentation/widgets/clubs_home_section.dart';
 import '../../../profile/presentation/widgets/person_name.dart';
@@ -187,6 +188,7 @@ class HomeView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: ElsaSpace.space6),
+                  const ProHomeCards(),
                   if (!state.contentLoading) const _GettingStarted(),
                   for (final card in cards) ...[
                     card,

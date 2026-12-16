@@ -52,8 +52,8 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   edades de 16 a 100 años; parte del 1 de enero de hace 30 años.
 
 - Objetivos y plan (`features/goals/`): la entrada es una tarjeta
-  provisional en Inicio · Entreno (propuesta). «Quiero ser Premium» y
-  «Hazte Premium» activan Premium al instante (simulado). Propuestos sin
+  provisional en Inicio · Entreno (propuesta). «Hazte Pro» y
+  «Reprogramar» abren el muro Pro (compra simulada). Propuestos sin
   Penpot: altimetría dibujada desde el GPX (`ElsaElevationProfile`), campo
   de hora (`ElsaTimeField`), fechas de carrera con ruedas, 7 días en
   «Reprogramar» (pasados deshabilitados) y el aviso «No encontramos esta
@@ -67,8 +67,8 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   (`ElsaLineChart`), carrusel (`ElsaCarousel`), escala del estado
   (`ElsaReadinessScale`, tramo «Productivo»), selector de semana, chips de
   sección, «Marcar como hecha» y «Omitir sesión» en `/sesion`, esqueletos y
-  error con «Reintentar». «Quiero mi plan de entrenamiento» activa Premium
-  (simulado) y abre la puerta del objetivo. Histórico, Nutrición y
+  error con «Reintentar». «Quiero mi plan de entrenamiento» pide Pro
+  (muro) y abre la puerta del objetivo. Histórico, Nutrición y
   Bienestar dicen «Muy pronto». Sin límite de semanas hacia adelante (solo
   está en escritorio).
 
@@ -77,7 +77,7 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   entradas propuestas (fila «Dispositivos» en Perfil, «Compartir mi
   ubicación» en Plan de hoy y en `/sesion`), la vuelta sola desde «STRAVA
   CONECTADO!», el estado «Conectando», la confirmación al desconectar y los
-  avisos tras sincronizar. Enviar al dispositivo ahora pide Premium (ACT-005).
+  avisos tras sincronizar. Enviar al dispositivo ahora pide Pro (ACT-005).
   Pendientes sin diseño: historial, filtros, detalle y registro manual de
   actividades, y Health Connect. Las integraciones del onboarding son otra
   fuente de verdad (falta unificar). Paquetes y permisos por decidir con
@@ -112,8 +112,8 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   (`CoachRemoteDataSource`, contrato en la guía); hoy responde
   `FakeCoachRemoteDataSource` (mensajes de prueba en el archivo). Las
   propuestas solo cambian el plan al confirmar (`AdjustSession` y
-  `SkipSession` de objetivos; mover no pide Premium). Cupo 1 (Free) / 15
-  (Premium) al día. Falta que diseño valide lo propuesto: sugerencias,
+  `SkipSession` de objetivos; mover no pide Pro). Cupo 1 (Freemium) / 15
+  (Pro) al día. Falta que diseño valide lo propuesto: sugerencias,
   «Detener», tarjetas de resumen y métricas, aviso de salud (primero del
   hilo), menú ⋯, «Propuesta descartada», mover y descansar, ocultar la
   navegación con el teclado y el texto con formato. Analizar comida espera
@@ -176,6 +176,22 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   textos. Por decidir con Pablo: `firebase_core` + `firebase_messaging`,
   `flutter_local_notifications` + `timezone` y `app_settings` (con su
   configuración nativa). Escritorio (NOT-002) descartado.
+
+- Pagos y suscripción (`features/billing/`, solo móvil): «Premium» y «Free»
+  ahora son «Pro» y «Freemium». Todo pasa por `HasEntitlement` /
+  `WatchEntitlements` (derechos = suscripción + fecha, en
+  `EntitlementRules`): ningún feature pregunta por planes por su cuenta. El
+  muro (`requestPro`) abre la compra y vuelve a la función. Todo simulado
+  (`FakeBillingRemoteDataSource`, casos en el archivo; la app parte en
+  prueba de 5 días). Prueba de 7 días ampliable a 14 con medio de pago;
+  «Carreras: solo 1» = una carrera a la vez. El formulario de tarjeta está
+  como en Penpot pero no guarda nada (va a la pasarela y vuelve un token).
+  Por decidir con Pablo: vender en las tiendas (`in_app_purchase` /
+  RevenueCat y su configuración) o fuera (Wompi y Stripe por el backend,
+  `url_launcher`). Textos legales de la compra propuestos (falta legal).
+  Falta que diseño valide la fila «Mi plan» de Editar perfil y lo marcado
+  `// propuesto`. Pago de eventos: solo «aprobado» inscribe; en proceso o
+  rechazado se ve en el evento (`EventPaymentState`).
 
 ## Entorno
 

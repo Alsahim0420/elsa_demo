@@ -467,6 +467,17 @@ class _Info extends StatelessWidget {
             kind: ElsaNoticeKind.info,
           ),
         ],
+        if (!e.my.isIn && e.my.payment != EventPaymentState.none) ...[
+          clubGap,
+          ElsaNotice(
+            message: e.my.payment == EventPaymentState.pending
+                ? s.eventPaymentPendingNotice
+                : s.eventPaymentFailedNotice,
+            kind: e.my.payment == EventPaymentState.pending
+                ? ElsaNoticeKind.info
+                : ElsaNoticeKind.danger,
+          ),
+        ],
         if (raffle != null) ...[clubGap, _Raffle(event: e, raffle: raffle)],
         if (e.my.isRegistered && upcoming) ...[
           clubGap,

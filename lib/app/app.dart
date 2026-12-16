@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/di/injection_container.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/theme/theme.dart';
+import '../features/billing/presentation/bloc/entitlements/entitlements_bloc.dart';
 import '../features/auth/domain/entities/auth_session.dart';
 import '../features/auth/presentation/bloc/auth/auth_bloc.dart';
 import '../features/auth/presentation/widgets/terms_sheet.dart';
@@ -43,6 +44,7 @@ class _ElsaAppState extends State<ElsaApp> {
   late final OnboardingGateBloc _onboarding = sl<OnboardingGateBloc>();
   late final NotificationsBloc _notifications = sl<NotificationsBloc>()
     ..add(const NotificationsLaunched());
+  late final EntitlementsBloc _entitlements = sl<EntitlementsBloc>();
   late final PendingDestination _pending = sl<PendingDestination>();
   late final _router = AppRouter(
     status: () => _auth.state.status,
@@ -134,6 +136,7 @@ class _ElsaAppState extends State<ElsaApp> {
         BlocProvider.value(value: _auth),
         BlocProvider.value(value: _onboarding),
         BlocProvider.value(value: _notifications),
+        BlocProvider.value(value: _entitlements),
       ],
       child: MaterialApp(
         title: const AppStringsEs().appTitle,

@@ -53,6 +53,7 @@ const _$NotificationTargetKindEnumMap = {
   NotificationTargetKind.challenge: 'challenge',
   NotificationTargetKind.session: 'session',
   NotificationTargetKind.coach: 'coach',
+  NotificationTargetKind.plan: 'plan',
 };
 
 NotificationActionModel _$NotificationActionModelFromJson(
@@ -152,6 +153,9 @@ const _$NotificationTypeEnumMap = {
   NotificationType.clubChallengeCreated: 'clubChallengeCreated',
   NotificationType.sessionToday: 'sessionToday',
   NotificationType.coachMessage: 'coachMessage',
+  NotificationType.proTrialEnding: 'proTrialEnding',
+  NotificationType.proPaymentConfirmed: 'proPaymentConfirmed',
+  NotificationType.proRenewalFailed: 'proRenewalFailed',
 };
 
 NotificationPageModel _$NotificationPageModelFromJson(

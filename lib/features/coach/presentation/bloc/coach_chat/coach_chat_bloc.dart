@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/error/result.dart';
-import '../../../../../core/usecase/usecase.dart';
-import '../../../../goals/domain/usecases/start_premium.dart';
 import '../../../domain/entities/coach_agent.dart';
 import '../../../domain/entities/coach_card.dart';
 import '../../../domain/entities/coach_failure.dart';
@@ -42,7 +40,6 @@ class CoachChatBloc extends Bloc<CoachChatEvent, CoachChatState> {
     required this._accept,
     required this._reject,
     required this._clearHistory,
-    required this._startPremium,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
        super(const CoachChatState()) {
@@ -72,7 +69,7 @@ class CoachChatBloc extends Bloc<CoachChatEvent, CoachChatState> {
     on<CoachDeleteDismissed>(
       (e, emit) => emit(state.copyWith(deleteStatus: CoachDeleteStatus.idle)),
     );
-    on<CoachPremiumRequested>(_onPremium);
+    on<CoachProUnlocked>(_onProUnlocked);
   }
 
   final OpenConversation _open;
@@ -83,7 +80,6 @@ class CoachChatBloc extends Bloc<CoachChatEvent, CoachChatState> {
   final AcceptPlanProposal _accept;
   final RejectPlanProposal _reject;
   final ClearCoachHistory _clearHistory;
-  final StartPremium _startPremium;
   final DateTime Function() _now;
 
   StreamSubscription<CoachReplyEvent>? _sub;
@@ -423,7 +419,7 @@ class CoachChatBloc extends Bloc<CoachChatEvent, CoachChatState> {
     ],
   );
 
-  // ── Historial y Premium ───────────────────────────────────────────────
+  // ── Historial y Pro ───────────────────────────────────────────────
 
   Future<void> _onHistoryCleared(
     CoachHistoryCleared e,
@@ -454,11 +450,8 @@ class CoachChatBloc extends Bloc<CoachChatEvent, CoachChatState> {
     }
   }
 
-  Future<void> _onPremium(
-    CoachPremiumRequested e,
-    Emitter<CoachChatState> emit,
-  ) async {
-    if (await _startPremium(const NoParams()) is! Ok) return;
+  /// Se compró Pro desde el chat: más mensajes al día sin recargar.
+  void _onProUnlocked(CoachProUnlocked e, Emitter<CoachChatState> emit) {
     final q = state.quota;
     final quotaFailure = state.failure?.type == CoachFailureType.quotaExceeded;
     emit(

@@ -7,7 +7,7 @@ enum RacePlanStatus { loading, ready, failure }
 enum RacePlanTab { tactics, perKm, all }
 
 /// Acción en curso sobre el plan ya cargado.
-enum RacePlanAction { none, regenerating, changingDate, upgrading }
+enum RacePlanAction { none, regenerating, changingDate }
 
 final class RacePlanState {
   const RacePlanState({
@@ -15,7 +15,7 @@ final class RacePlanState {
     this.goalId = '',
     this.status = RacePlanStatus.loading,
     this.plan,
-    this.tier = SubscriptionTier.free,
+    this.isPro = false,
     this.tab = RacePlanTab.tactics,
     this.action = RacePlanAction.none,
     this.failure,
@@ -25,14 +25,15 @@ final class RacePlanState {
   final String goalId;
   final RacePlanStatus status;
   final RacePlan? plan;
-  final SubscriptionTier tier;
+
+  /// Plan completo con hidratación y nutrición (Pro).
+  final bool isPro;
   final RacePlanTab tab;
   final RacePlanAction action;
 
   /// Fallo de la carga o de la última acción.
   final Failure? failure;
 
-  bool get isPremium => tier == SubscriptionTier.premium;
   bool get isBusy => action != RacePlanAction.none;
 
   /// «Carrera mañana».
@@ -42,7 +43,7 @@ final class RacePlanState {
     String? goalId,
     RacePlanStatus? status,
     RacePlan? Function()? plan,
-    SubscriptionTier? tier,
+    bool? isPro,
     RacePlanTab? tab,
     RacePlanAction? action,
     Failure? Function()? failure,
@@ -51,7 +52,7 @@ final class RacePlanState {
     goalId: goalId ?? this.goalId,
     status: status ?? this.status,
     plan: plan != null ? plan() : this.plan,
-    tier: tier ?? this.tier,
+    isPro: isPro ?? this.isPro,
     tab: tab ?? this.tab,
     action: action ?? this.action,
     failure: failure != null ? failure() : this.failure,

@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -62,7 +64,8 @@ class _DeleteHistoryDialog extends StatelessWidget {
   }
 }
 
-/// «Recetas a tu medida» (COA-010): pedir una receta sin Premium.
+/// «Recetas a tu medida» (COA-010): pedir una receta sin Pro. «Quiero ser
+/// Pro» abre la compra y, si compra, el chat se desbloquea.
 Future<void> showRecipesUpsell(BuildContext context, CoachChatBloc bloc) =>
     showElsaDialog<void>(
       context: context,
@@ -104,20 +107,22 @@ Future<void> showRecipesUpsell(BuildContext context, CoachChatBloc bloc) =>
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ElsaLinkArrow(
-                  label: s.seePremium,
-                  onPressed: () => showElsaToast(
-                    dialogContext,
-                    message: s.comingSoon,
-                    status: ElsaStatus.info,
-                  ),
+                  label: s.seeAllPro,
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    seeAllPro(context, ProFeature.nutritionCoach);
+                  },
                 ),
               ),
             ],
           ),
-          primaryLabel: s.wantPremium,
-          onPrimary: () {
+          primaryLabel: s.wantPro,
+          onPrimary: () async {
             Navigator.of(dialogContext).pop();
-            bloc.add(const CoachPremiumRequested());
+            if (await buyPro(context, ProFeature.nutritionCoach) &&
+                !bloc.isClosed) {
+              bloc.add(const CoachProUnlocked());
+            }
           },
           secondaryLabel: s.maybeLater,
           onSecondary: () => Navigator.of(dialogContext).pop(),

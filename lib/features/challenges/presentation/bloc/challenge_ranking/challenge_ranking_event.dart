@@ -14,10 +14,9 @@ final class ChallengeRankingMoreRequested extends ChallengeRankingEvent {
   const ChallengeRankingMoreRequested();
 }
 
-/// «Quiero ser Premium» en la hoja del ranking: lo activa y lo muestra
-/// completo.
-final class ChallengePremiumAccepted extends ChallengeRankingEvent {
-  const ChallengePremiumAccepted();
+/// Se compró Pro desde el ranking: se vuelve a pedir, ya completo.
+final class ChallengeRankingUnlocked extends ChallengeRankingEvent {
+  const ChallengeRankingUnlocked();
 }
 
 final class _ChallengeRankingChanged extends ChallengeRankingEvent {

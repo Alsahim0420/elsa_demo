@@ -76,9 +76,9 @@ final class CoachDeleteDismissed extends CoachChatEvent {
   const CoachDeleteDismissed();
 }
 
-/// «Quiero ser Premium» (cupo agotado o receta solo Premium; simulado).
-final class CoachPremiumRequested extends CoachChatEvent {
-  const CoachPremiumRequested();
+/// Se compró Pro desde el chat (cupo agotado o receta solo Pro).
+final class CoachProUnlocked extends CoachChatEvent {
+  const CoachProUnlocked();
 }
 
 /// Un trozo de la respuesta [gen].

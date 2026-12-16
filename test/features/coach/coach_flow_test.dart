@@ -4,7 +4,6 @@ import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/coach/data/datasources/fake_coach_remote_data_source.dart';
 import 'package:app_elsa_360/features/coach/presentation/pages/coach_chat_page.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/goals/presentation/pages/session_detail_page.dart';
 import 'package:app_elsa_360/features/home/presentation/pages/home_shell_page.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
@@ -13,10 +12,14 @@ import 'package:app_elsa_360/features/onboarding/data/models/onboarding_progress
 import 'package:app_elsa_360/features/onboarding/data/models/training_plan_summary_model.dart';
 import 'package:app_elsa_360/features/onboarding/domain/entities/integration.dart';
 import 'package:app_elsa_360/features/profile/domain/entities/profile.dart';
+import 'package:app_elsa_360/features/billing/data/datasources/fake_billing_data_sources.dart';
+import 'package:app_elsa_360/features/billing/domain/entities/pro_feature.dart';
+import 'package:app_elsa_360/features/billing/presentation/widgets/billing_texts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_test_helpers.dart';
+import '../billing/billing_flow_helpers.dart';
 
 const s = AppStringsEs();
 
@@ -27,9 +30,7 @@ void main() {
   late InMemoryOnboardingLocalDataSource local;
   late FakeCoachRemoteDataSource coach;
 
-  Future<void> setUpWorld({
-    SubscriptionTier tier = SubscriptionTier.premium,
-  }) async {
+  Future<void> setUpWorld({bool pro = true}) async {
     local = InMemoryOnboardingLocalDataSource();
     coach = FakeCoachRemoteDataSource(
       latency: Duration.zero,
@@ -40,8 +41,11 @@ void main() {
       coachRemote: coach,
       goalsRemote: FakeGoalsRemoteDataSource(
         latency: Duration.zero,
-        tier: tier,
         activeGoalId: 'g-medellin',
+      ),
+      billingRemote: FakeBillingRemoteDataSource(
+        latency: Duration.zero,
+        scenario: pro ? BillingScenario.proAnnual : BillingScenario.freemium,
       ),
     );
   }
@@ -260,8 +264,8 @@ void main() {
     expect(find.text(s.coachResend), findsNothing);
   });
 
-  testWidgets('Free: cupo agotado y «Quiero ser Premium»', (tester) async {
-    await tester.runAsync(() => setUpWorld(tier: SubscriptionTier.free));
+  testWidgets('Freemium: cupo agotado, muro Pro y compra', (tester) async {
+    await tester.runAsync(() => setUpWorld(pro: false));
     await signIn(tester);
     await openCoach(tester);
 
@@ -272,15 +276,18 @@ void main() {
     await tester.pump();
     expect(sendButton(tester).onPressed, isNull);
 
-    await tapText(tester, s.wantPremium);
+    await tapText(tester, s.wantPro);
+    expect(find.text(s.wallTitle(ProFeature.coachMessages)), findsOneWidget);
+    await tapText(tester, s.wantPro);
+    await buyProAndContinue(tester);
     expect(find.text(s.coachQuotaFree), findsNothing);
     expect(find.text(s.coachPremiumStarted), findsOneWidget);
     expect(sendButton(tester).onPressed, isNotNull);
     await dismissToast(tester);
   });
 
-  testWidgets('receta sin Premium abre «Recetas a tu medida»', (tester) async {
-    await tester.runAsync(() => setUpWorld(tier: SubscriptionTier.free));
+  testWidgets('receta sin Pro abre «Recetas a tu medida»', (tester) async {
+    await tester.runAsync(() => setUpWorld(pro: false));
     await signIn(tester);
     await openCoach(tester);
 

@@ -6,13 +6,12 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
+import '../../../billing/presentation/bloc/entitlements/entitlements_bloc.dart';
+import '../../../billing/presentation/widgets/billing_texts.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../../../profile/presentation/widgets/person_name.dart';
-import '../../../goals/presentation/widgets/premium_sheet.dart';
 import '../../../notifications/presentation/bloc/notifications/notifications_bloc.dart';
 import '../../../notifications/presentation/widgets/notifications_sheet.dart';
-import '../../domain/entities/home_header.dart';
-import '../bloc/home/home_bloc.dart';
-import 'home_texts.dart';
 
 enum _AccountAction { profile, settings, signOut }
 
@@ -40,14 +39,6 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
     message: context.strings.comingSoon,
     status: ElsaStatus.info,
   );
-
-  Future<void> _onPlan(BuildContext context, PlanBadge plan) async {
-    if (!plan.isFree) return _soon(context);
-    final bloc = context.read<HomeBloc>();
-    if (await showPremiumSheet(context)) {
-      bloc.add(const HomePremiumRequested());
-    }
-  }
 
   Future<void> _openMenu(BuildContext context, BuildContext anchor) async {
     final s = context.strings;
@@ -106,18 +97,22 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
-    final header = context.select((HomeBloc b) => b.state.header);
+    // El chip del plan sale de los derechos (PAG-001).
+    final plan = context.select(
+      (EntitlementsBloc b) =>
+          b.state.status == EntitlementsStatus.ready ? b.state.chip : null,
+    );
     final name = watchPersonName(context);
     // Una sola fuente: el contador de notificaciones (NOT-005).
     final unread = context.select((NotificationsBloc b) => b.state.unread);
 
     return ElsaAppTopBar(
       actions: [
-        if (header != null) ...[
+        if (plan != null) ...[
           Flexible(
             child: ElsaPlanChip(
-              label: s.planBadgeLabel(header.plan),
-              onPressed: () => _onPlan(context, header.plan),
+              label: s.chipLabel(plan),
+              onPressed: () => openPlanChip(context),
             ),
           ),
           const SizedBox(width: ElsaSpace.space1_5),

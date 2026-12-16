@@ -17,10 +17,13 @@ import 'package:app_elsa_360/features/onboarding/data/models/training_plan_summa
 import 'package:app_elsa_360/features/onboarding/domain/entities/integration.dart';
 import 'package:app_elsa_360/features/profile/domain/entities/profile.dart';
 import 'package:app_elsa_360/features/social/presentation/pages/compose_post_page.dart';
+import 'package:app_elsa_360/features/billing/domain/entities/pro_feature.dart';
+import 'package:app_elsa_360/features/billing/presentation/widgets/billing_texts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_test_helpers.dart';
+import '../billing/billing_flow_helpers.dart';
 
 const s = AppStringsEs();
 
@@ -242,8 +245,9 @@ void main() {
 
     await scrollTo(tester, ChallengePage, find.text(s.challengeRankingAll));
     await tapText(tester, s.challengeRankingAll);
-    expect(find.text(s.premiumRankingTitle), findsOneWidget);
-    await tapText(tester, s.wantPremium);
+    expect(find.text(s.wallTitle(ProFeature.fullRanking)), findsOneWidget);
+    await tapText(tester, s.wantPro);
+    await buyProAndContinue(tester);
     expect(find.text(s.challengeRankingAll), findsNothing);
     await scrollTo(
       tester,

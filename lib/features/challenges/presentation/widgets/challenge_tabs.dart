@@ -7,7 +7,8 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../clubs/presentation/widgets/club_rows.dart';
 import '../../../goals/domain/entities/goal.dart';
-import '../../../goals/presentation/widgets/premium_sheet.dart';
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../../domain/entities/challenge.dart';
 import '../../domain/entities/challenge_ranking.dart';
 import '../bloc/challenge_actions/challenge_actions_bloc.dart';
@@ -24,9 +25,8 @@ class ChallengeRankingTab extends StatelessWidget {
 
   Future<void> _upgrade(BuildContext context) async {
     final bloc = context.read<ChallengeRankingBloc>();
-    if (await showPremiumSheet(context, reason: PremiumReason.fullRanking) &&
-        !bloc.isClosed) {
-      bloc.add(const ChallengePremiumAccepted());
+    if (await requestPro(context, ProFeature.fullRanking) && !bloc.isClosed) {
+      bloc.add(const ChallengeRankingUnlocked());
     }
   }
 

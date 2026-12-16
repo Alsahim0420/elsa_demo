@@ -3,7 +3,6 @@ import 'package:app_elsa_360/core/di/injection_container.dart';
 import 'package:app_elsa_360/core/l10n/app_strings.dart';
 import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/home/presentation/pages/home_shell_page.dart';
 import 'package:app_elsa_360/features/integrations/data/datasources/fake_integrations_remote_data_source.dart';
 import 'package:app_elsa_360/features/integrations/data/datasources/health_data_source.dart';
@@ -22,6 +21,7 @@ import 'package:app_elsa_360/features/onboarding/domain/entities/basic_profile.d
 import 'package:app_elsa_360/features/onboarding/domain/entities/integration.dart';
 import 'package:app_elsa_360/features/profile/domain/repositories/profile_repository.dart';
 import 'package:app_elsa_360/features/profile/presentation/pages/edit_profile_page.dart';
+import 'package:app_elsa_360/features/billing/data/datasources/fake_billing_data_sources.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,10 +47,13 @@ void main() {
       linkedElsewhere: linkedElsewhere,
     );
     await initTestDependencies(
+      billingRemote: FakeBillingRemoteDataSource(
+        latency: Duration.zero,
+        scenario: BillingScenario.proAnnual,
+      ),
       onboardingLocal: local,
       goalsRemote: FakeGoalsRemoteDataSource(
         latency: Duration.zero,
-        tier: SubscriptionTier.premium,
         activeGoalId: 'g-medellin',
       ),
       integrationsRemote: remote,

@@ -18,15 +18,18 @@ import 'package:app_elsa_360/features/onboarding/data/models/training_plan_summa
 import 'package:app_elsa_360/features/onboarding/domain/entities/integration.dart';
 import 'package:app_elsa_360/features/profile/domain/entities/profile.dart';
 import 'package:flutter/services.dart';
+import 'package:app_elsa_360/features/billing/domain/entities/pro_feature.dart';
+import 'package:app_elsa_360/features/billing/presentation/widgets/billing_texts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_test_helpers.dart';
+import '../billing/billing_flow_helpers.dart';
 
 const s = AppStringsEs();
 
 /// Clubes en la app completa (`ElsaApp`) a tamaño de teléfono, con la cuenta
-/// de Laura (Google, plan Free). Sin `pumpAndSettle`: los esqueletos se
+/// de Laura (Google, plan Freemium). Sin `pumpAndSettle`: los esqueletos se
 /// animan sin fin.
 void main() {
   late InMemoryOnboardingLocalDataSource local;
@@ -360,7 +363,7 @@ void main() {
     await dismissToast(tester);
   });
 
-  testWidgets('sexto club con el plan Free: hoja Premium y entra', (
+  testWidgets('sexto club con el plan Freemium: muro Pro, compra y entra', (
     tester,
   ) async {
     await tester.runAsync(setUpWorld);
@@ -372,8 +375,9 @@ void main() {
     await scrollTo(tester, ClubsTab, find.text('Trail Andes'));
     await tapText(tester, 'Trail Andes');
     await tapText(tester, s.clubRequest);
-    expect(find.text(s.premiumClubsTitle), findsOneWidget);
-    await tapText(tester, s.wantPremium);
+    expect(find.text(s.wallTitle(ProFeature.clubs)), findsOneWidget);
+    await tapText(tester, s.wantPro);
+    await buyProAndContinue(tester);
     expect(find.text(s.clubRequestSent('Trail Andes')), findsOneWidget);
   });
 

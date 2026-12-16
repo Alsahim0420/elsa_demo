@@ -13,6 +13,7 @@ abstract final class NotificationRules {
         NotificationCategory.challenges => p.challenges,
         NotificationCategory.training => p.trainingReminders,
         NotificationCategory.coach => p.coach,
+        NotificationCategory.account => true,
       };
 
   static int _minutes(DateTime at) => at.hour * 60 + at.minute;

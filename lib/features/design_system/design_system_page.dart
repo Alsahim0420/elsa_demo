@@ -26,6 +26,7 @@ class _DesignSystemPageState extends State<DesignSystemPage> {
   bool _option = true;
   bool _gettingStarted = true;
   int _section = 0;
+  int _proPlan = 3;
   bool _liked = false;
   bool _following = false;
   int _card = 0;
@@ -323,7 +324,7 @@ class _Gallery extends StatelessWidget {
           children: [
             const ElsaAppTopBar(
               actions: [
-                Flexible(child: ElsaPlanChip(label: '5 días Premium')),
+                Flexible(child: ElsaPlanChip(label: '5 días Pro')),
                 SizedBox(width: ElsaSpace.space1_5),
                 ElsaNotificationBell(
                   count: 3,
@@ -620,7 +621,7 @@ class _Gallery extends StatelessWidget {
               title: 'Planes de entreno',
               items: [
                 ElsaBenefit(
-                  title: 'Free',
+                  title: 'Freemium',
                   description: 'Un plan a la vez.',
                   included: false,
                 ),
@@ -648,6 +649,56 @@ class _Gallery extends StatelessWidget {
                 ElsaGettingStartedStep(
                   label: 'Define tus objetivos de temporada',
                   onTap: () {},
+                ),
+              ],
+            ),
+          ],
+        ),
+        _Section(
+          title: 'Pagos (PAG-002, PAG-010 y propuestos)',
+          children: [
+            const ElsaTierComparison(
+              title: 'Compara los planes',
+              freeLabel: 'Freemium',
+              proLabel: 'Pro',
+              rows: [
+                ElsaTierRow(
+                  title: 'Planes de entreno',
+                  free: 'Uno a la vez',
+                  pro: 'Ilimitados',
+                ),
+                ElsaTierRow(
+                  title: 'Coach nutricional',
+                  free: 'No incluido',
+                  pro: 'Incluido',
+                  freeNote: 'Gratis los 2 primeros meses',
+                ),
+              ],
+            ),
+            ElsaPlanGrid(
+              semanticLabel: 'Plan Pro',
+              selectedIndex: s._proPlan,
+              onSelected: (i) => _set(() => s._proPlan = i),
+              options: const [
+                ElsaPlanOption(
+                  name: 'Mensual',
+                  price: r'$ 49.000',
+                  detail: 'Cada 30 días',
+                ),
+                ElsaPlanOption(
+                  name: 'Trimestral',
+                  price: r'$ 129.000',
+                  detail: r'$ 43.000 al mes',
+                ),
+                ElsaPlanOption(
+                  name: 'Semestral',
+                  price: r'$ 239.000',
+                  detail: r'$ 39.800 al mes',
+                ),
+                ElsaPlanOption(
+                  name: 'Anual',
+                  price: r'$ 399.000',
+                  detail: r'$ 33.250 al mes',
                 ),
               ],
             ),
@@ -1109,7 +1160,7 @@ class _Gallery extends StatelessWidget {
             ElsaQuotaCard(
               title: 'Usaste tu mensaje de hoy',
               body: 'Vuelves a tener mañana a las 12:00 a. m.',
-              actionLabel: 'Quiero ser Premium',
+              actionLabel: 'Quiero ser Pro',
               onAction: () {},
             ),
             const ElsaNotice(

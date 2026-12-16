@@ -1,30 +1,27 @@
 import '../../../../core/error/result.dart';
 import '../../../../core/usecase/usecase.dart';
-import '../../../goals/domain/entities/subscription.dart';
-import '../../../goals/domain/usecases/get_subscription_tier.dart';
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/domain/usecases/billing_usecases.dart';
 import '../entities/club.dart';
 import '../entities/club_failure.dart';
 import '../repositories/clubs_repository.dart';
-import '../services/club_limits.dart';
 
-/// Entra a un club público o pide entrada a uno privado. Con el plan Free
-/// hay un máximo de clubes ([ClubLimits.freeClubs]); si no se pudo saber el
-/// plan, decide el servidor.
+/// Entra a un club público o pide entrada a uno privado. En Freemium hay
+/// un máximo de clubes, contando las solicitudes (lo dicen los derechos,
+/// [ProFeature.clubs]); el servidor aplica la misma regla.
 class JoinClub extends UseCase<void, Club> {
-  const JoinClub(this._repository, this._getTier);
+  const JoinClub(this._repository, this._has);
   final ClubsRepository _repository;
-  final GetSubscriptionTier _getTier;
+  final HasEntitlement _has;
 
   @override
   Future<Result<void>> call(Club params) async {
     if (params.isMember || params.standing == ClubStanding.requested) {
       return const Ok(null);
     }
-    if (await _getTier(const NoParams()) case Ok(
-      value: SubscriptionTier.free,
-    )) {
+    if (_has.limit(ProFeature.clubs) != null) {
       if (await _repository.countMemberships() case Ok(:final value)
-          when value >= ClubLimits.freeClubs) {
+          when !_has(ProFeature.clubs, used: value)) {
         return const Err(ClubFailure(ClubFailureType.planLimit));
       }
     }

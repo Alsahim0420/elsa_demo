@@ -3,7 +3,6 @@ import 'package:app_elsa_360/features/goals/domain/entities/race_plan.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/race_route.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/ranking.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/session.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/change_race_date.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/create_goal.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/find_similar_goals.dart';
@@ -14,7 +13,6 @@ import 'package:app_elsa_360/features/goals/domain/usecases/get_goal.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/get_goal_ranking.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/get_race_plan.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/get_session.dart';
-import 'package:app_elsa_360/features/goals/domain/usecases/get_subscription_tier.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/get_week_sessions.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/import_gpx.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/join_goal.dart';
@@ -26,7 +24,6 @@ import 'package:app_elsa_360/features/goals/domain/usecases/search_goals.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/search_race_routes.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/send_session_to_device.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/skip_session.dart';
-import 'package:app_elsa_360/features/goals/domain/usecases/start_premium.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/undo_session_done.dart';
 import 'package:app_elsa_360/features/goals/domain/validators/goal_validators.dart';
 import 'package:app_elsa_360/features/goals/presentation/bloc/goal_detail/goal_detail_bloc.dart';
@@ -351,10 +348,10 @@ void main() {
   group('RacePlanBloc', () {
     RacePlanBloc build({DateTime? now}) => RacePlanBloc(
       getRacePlan: GetRacePlan(w.repository),
-      getSubscriptionTier: GetSubscriptionTier(w.repository),
+      hasEntitlement: w.billing.has,
+      watchEntitlements: w.billing.watch,
       regenerateRacePlan: RegenerateRacePlan(w.repository),
       changeRaceDate: ChangeRaceDate(w.repository),
-      startPremium: StartPremium(w.repository),
       now: () => now ?? testNow,
     );
 
@@ -362,16 +359,17 @@ void main() {
         generate()(const RacePlanRequest(goalId: 'g-medellin', weightKg: 68));
 
     test(
-      'Free ve la vista previa; Premium, regenerar y cambiar fecha',
+      'Freemium ve la vista previa; Pro, regenerar y cambiar fecha',
       () async {
         await seedPlan();
         final bloc = build();
         var wait = until(bloc.stream, (s) => s.status == RacePlanStatus.ready);
         bloc.add(const RacePlanStarted('g-medellin'));
-        expect((await wait).isPremium, isFalse);
+        expect((await wait).isPro, isFalse);
 
-        wait = until(bloc.stream, (s) => s.isPremium && !s.isBusy);
-        bloc.add(const RacePlanPremiumRequested());
+        // Se compra Pro en otra pantalla: se desbloquea sin recargar.
+        wait = until(bloc.stream, (s) => s.isPro && !s.isBusy);
+        w.billing.setPro(true);
         await wait;
 
         bloc.add(const RacePlanTabChanged(RacePlanTab.all));
@@ -409,13 +407,13 @@ void main() {
   group('SessionDetailBloc', () {
     SessionDetailBloc build() => SessionDetailBloc(
       getSession: GetSession(w.repository),
-      getSubscriptionTier: GetSubscriptionTier(w.repository),
+      hasEntitlement: w.billing.has,
+      watchEntitlements: w.billing.watch,
       markSessionDone: MarkSessionDone(w.repository),
       undoSessionDone: UndoSessionDone(w.repository),
       skipSession: SkipSession(w.repository),
       rescheduleSession: RescheduleSession(w.repository),
       sendSessionToDevice: SendSessionToDevice(w.repository),
-      startPremium: StartPremium(w.repository),
       now: () => testNow,
     );
 
@@ -440,7 +438,7 @@ void main() {
       await bloc.close();
     });
 
-    test('planeada: modo, enviar y mover con Premium', () async {
+    test('planeada: modo, enviar y mover con Pro', () async {
       final bloc = build();
       var wait = until(
         bloc.stream,
@@ -449,9 +447,9 @@ void main() {
       bloc.add(const SessionDetailStarted('sesion-hoy'));
       final ready = await wait;
       expect(ready.mode, SessionMode.indoor);
-      expect(ready.isPremium, isFalse);
+      expect(ready.isPro, isFalse);
 
-      // Free: enviar pide Premium (ACT-005).
+      // Freemium: enviar pide Pro (ACT-005).
       wait = until(bloc.stream, (s) => s.failure != null);
       bloc.add(const SessionSendPressed());
       expect(
@@ -467,9 +465,9 @@ void main() {
         const GoalFailure(GoalFailureType.premiumRequired),
       );
 
-      wait = until(bloc.stream, (s) => s.notice == SessionNotice.premium);
-      bloc.add(const SessionPremiumRequested());
-      expect((await wait).tier, SubscriptionTier.premium);
+      wait = until(bloc.stream, (s) => s.isPro);
+      w.billing.setPro(true);
+      await wait;
 
       bloc.add(const SessionModeChanged(SessionMode.outdoor));
       wait = until(bloc.stream, (s) => s.notice == SessionNotice.sent);

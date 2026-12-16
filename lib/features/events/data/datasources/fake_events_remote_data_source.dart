@@ -56,7 +56,9 @@ import 'events_remote_data_source.dart';
 /// **Límite Free**: no tengo eventos propios: el primero se crea; el
 /// segundo pide Premium.
 ///
-/// **Para pruebas**: [failLoads], [failMore], [failSaves] y [offline].
+/// **Para pruebas**: [failLoads], [failMore], [failSaves], [offline] y
+/// [payProcessing] (la pasarela deja el pago en proceso: no inscribe y el
+/// evento muestra «Tu pago está en proceso»).
 /// [emptyWorld]: sin eventos.
 class FakeEventsRemoteDataSource implements EventsRemoteDataSource {
   FakeEventsRemoteDataSource({
@@ -82,6 +84,7 @@ class FakeEventsRemoteDataSource implements EventsRemoteDataSource {
   bool failLoads;
   bool failMore;
   bool failSaves;
+  bool payProcessing = false;
   bool offline;
   bool elsaStaff;
   final DateTime Function() _now;
@@ -939,8 +942,15 @@ class FakeEventsRemoteDataSource implements EventsRemoteDataSource {
   Future<PaymentCheck> pay(String id, PersonRef me) async {
     await _wait(fail: failSaves);
     final raw = _raw(id);
-    if (id == declinedId) return PaymentCheck.declined;
-    if (id != paidId && id != proFreeId) return PaymentCheck.processing;
+    final mine = _mine[id] ?? const MyRegistrationModel();
+    if (id == declinedId) {
+      _mine[id] = mine.copyWith(payment: EventPaymentState.failed);
+      return PaymentCheck.declined;
+    }
+    if (payProcessing || (id != paidId && id != proFreeId)) {
+      _mine[id] = mine.copyWith(payment: EventPaymentState.pending);
+      return PaymentCheck.processing;
+    }
     _events[id] = raw.copyWith(registeredCount: raw.registeredCount + 1);
     _mine[id] = MyRegistrationModel(
       status: RegistrationStatus.registered,

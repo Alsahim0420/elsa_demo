@@ -10,8 +10,10 @@ import 'package:app_elsa_360/features/coach/presentation/bloc/coach_chat/coach_c
 import 'package:app_elsa_360/features/coach/presentation/bloc/coach_team/coach_team_bloc.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/session.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/goals/domain/repositories/goals_repository.dart';
+import 'package:app_elsa_360/features/billing/data/datasources/fake_billing_data_sources.dart';
+import 'package:app_elsa_360/features/billing/domain/repositories/billing_repository.dart';
+import 'package:app_elsa_360/features/profile/domain/repositories/profile_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../auth/auth_test_helpers.dart';
@@ -24,7 +26,7 @@ void main() {
   late FakeGoalsRemoteDataSource goalsRemote;
 
   Future<void> world({
-    SubscriptionTier tier = SubscriptionTier.premium,
+    bool pro = true,
     Duration latency = Duration.zero,
     bool failSaves = false,
     int usedToday = 0,
@@ -36,14 +38,21 @@ void main() {
     );
     goalsRemote = FakeGoalsRemoteDataSource(
       latency: Duration.zero,
-      tier: tier,
       activeGoalId: 'g-medellin',
       failSaves: failSaves,
     );
     await initTestDependencies(
       coachRemote: coachRemote,
       goalsRemote: goalsRemote,
+      billingRemote: FakeBillingRemoteDataSource(
+        latency: Duration.zero,
+        scenario: pro ? BillingScenario.proAnnual : BillingScenario.freemium,
+      ),
     );
+    // Sin Inicio nadie entra ni carga el plan: se hace aquí (el plan es
+    // de cada persona).
+    await sl<ProfileRepository>().load('u-google', name: 'Laura Gómez');
+    await sl<BillingRepository>().refresh();
   }
 
   /// Abre la conversación con Mateo y elige el estilo.
@@ -259,8 +268,8 @@ void main() {
     expect(bloc.isClosed, isTrue);
   });
 
-  test('cupo agotado en Free y «Quiero ser Premium»', () async {
-    await world(tier: SubscriptionTier.free);
+  test('cupo agotado en Freemium y se compra Pro', () async {
+    await world(pro: false);
     final bloc = await open();
     var s = await sendAndWait(bloc, '¿Cómo voy?');
     expect(s.quota!.exhausted, isTrue);
@@ -271,14 +280,13 @@ void main() {
       bloc.stream,
       (x) => x.notice == CoachNotice.premiumStarted,
     );
-    bloc.add(const CoachPremiumRequested());
+    bloc.add(const CoachProUnlocked());
     s = await premium;
     expect(s.quota!.limit, 15);
     expect(s.canSend, isTrue);
-    expect(goalsRemote.tier, SubscriptionTier.premium);
   });
 
-  test('Premium: con el último mensaje del día se agota el cupo', () async {
+  test('Pro: con el último mensaje del día se agota el cupo', () async {
     await world(usedToday: 14);
     final bloc = await open();
     expect(bloc.state.quota!.remaining, 1);
@@ -333,8 +341,8 @@ void main() {
     await failed;
   });
 
-  test('receta sin Premium abre «Recetas a tu medida»', () async {
-    await world(tier: SubscriptionTier.free);
+  test('receta sin Pro abre «Recetas a tu medida»', () async {
+    await world(pro: false);
     final bloc = await open();
     final before = bloc.state.upsellId;
     final s = await sendAndWait(bloc, 'Dame una receta');

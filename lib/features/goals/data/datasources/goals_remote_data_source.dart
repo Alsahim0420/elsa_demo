@@ -1,7 +1,6 @@
 import '../../domain/entities/goal.dart';
 import '../../domain/entities/ranking.dart';
 import '../../domain/entities/session.dart';
-import '../../domain/entities/subscription.dart';
 import '../models/active_goal_model.dart';
 import '../models/goal_model.dart';
 import '../models/goal_ranking_model.dart';
@@ -94,8 +93,4 @@ abstract interface class GoalsRemoteDataSource {
   });
 
   Future<void> sendToDevice(String id, SessionMode mode);
-
-  Future<SubscriptionTier> fetchTier();
-
-  Future<SubscriptionTier> startPremium();
 }

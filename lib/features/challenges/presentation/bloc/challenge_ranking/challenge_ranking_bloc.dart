@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/error/result.dart';
-import '../../../../../core/usecase/usecase.dart';
 import '../../../../clubs/presentation/bloc/club_search/club_search_bloc.dart'
     show ClubMore;
-import '../../../../goals/domain/usecases/start_premium.dart';
 import '../../../domain/entities/challenge_change.dart';
 import '../../../domain/entities/challenge_ranking.dart';
 import '../../../domain/usecases/get_challenge_ranking.dart';
@@ -21,7 +19,6 @@ class ChallengeRankingBloc
     extends Bloc<ChallengeRankingEvent, ChallengeRankingState> {
   ChallengeRankingBloc({
     required this._getRanking,
-    required this._startPremium,
     required WatchChallenges watchChallenges,
   }) : super(const ChallengeRankingState()) {
     on<ChallengeRankingStarted>((e, emit) {
@@ -29,9 +26,7 @@ class ChallengeRankingBloc
       return _load(emit);
     });
     on<ChallengeRankingMoreRequested>(_onMore);
-    on<ChallengePremiumAccepted>((e, emit) async {
-      if (await _startPremium(const NoParams()) is Ok) await _load(emit);
-    });
+    on<ChallengeRankingUnlocked>((e, emit) => _load(emit));
     on<_ChallengeRankingChanged>((e, emit) => _load(emit));
     _changes = watchChallenges().listen((c) {
       if (c case ChallengeRankingChanged(:final challengeId)
@@ -42,7 +37,6 @@ class ChallengeRankingBloc
   }
 
   final GetChallengeRanking _getRanking;
-  final StartPremium _startPremium;
   late final StreamSubscription<ChallengeChange> _changes;
 
   /// Sube con cada carga: lo que llegue de una anterior se descarta.

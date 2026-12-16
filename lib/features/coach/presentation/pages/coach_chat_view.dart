@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
@@ -376,9 +378,14 @@ class _QuotaNotice extends StatelessWidget {
     return ElsaQuotaCard(
       title: premium ? s.coachQuotaPremium(quota!.limit) : s.coachQuotaFree,
       body: s.coachQuotaBack,
-      actionLabel: premium ? null : s.wantPremium,
-      onAction: () =>
-          context.read<CoachChatBloc>().add(const CoachPremiumRequested()),
+      actionLabel: premium ? null : s.wantPro,
+      onAction: () async {
+        final bloc = context.read<CoachChatBloc>();
+        if (await requestPro(context, ProFeature.coachMessages) &&
+            !bloc.isClosed) {
+          bloc.add(const CoachProUnlocked());
+        }
+      },
     );
   }
 }

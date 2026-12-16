@@ -6,6 +6,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../billing/presentation/bloc/entitlements/entitlements_bloc.dart';
 import '../bloc/account/account_bloc.dart';
 import '../bloc/profile_form_status.dart';
 
@@ -131,6 +132,14 @@ class _EditProfileView extends StatelessWidget {
             ElsaListGroup(
               title: s.accountTitle,
               rows: [
+                // propuesto: entrada a «Mi plan» (Penpot no la trae).
+                ElsaListRow(
+                  label: s.myPlanEntry,
+                  value: context.watch<EntitlementsBloc>().state.pro
+                      ? s.tierPro
+                      : s.tierFreemium,
+                  onTap: () => _open(context, AppRoutes.myPlan),
+                ),
                 ElsaListRow(
                   label: s.profileDevices,
                   value: '',

@@ -410,7 +410,7 @@ void main() {
   });
 
   group('ChallengeRankingBloc', () {
-    test('Free: los 10 primeros y mi puesto; Premium, por páginas', () async {
+    test('Freemium: los 10 primeros y mi puesto; Pro, por páginas', () async {
       final bloc = w.ranking();
       final s = await w.openRanking(bloc, RetosFake.rankingId);
       expect(s.limited, isTrue);
@@ -419,7 +419,8 @@ void main() {
       expect(s.mineBelow!.position, greaterThan(10));
 
       var wait = until(bloc.stream, (s) => !s.limited);
-      bloc.add(const ChallengePremiumAccepted());
+      w.clubs.billing.setPro(true);
+      bloc.add(const ChallengeRankingUnlocked());
       expect((await wait).rows, hasLength(20));
       wait = until(bloc.stream, (s) => s.rows.length == 40);
       bloc.add(const ChallengeRankingMoreRequested());

@@ -123,10 +123,6 @@ abstract class AppStrings {
   String get cancel;
 
   // ── Inicio · barra superior ───────────────────────────────────────────
-  String get homePlanFree;
-  String homePlanTrial(int days);
-  String get homePlanPremium;
-  String homePlanRenewing(int days);
   String homeNotifications(int unread);
   String get homeCalendar;
   String get homeAccountMenu;
@@ -350,7 +346,6 @@ abstract class AppStrings {
   String hoursShort(double hours);
   String get badgeOfficial;
   String get badgeProposed;
-  String get badgePremium;
   String get noData;
 
   // ── Objetivos y plan · puerta del objetivo ────────────────────────────
@@ -473,17 +468,9 @@ abstract class AppStrings {
   String get goPremiumBody;
   String get becomePremium;
 
-  // ── Objetivos y plan · Premium ────────────────────────────────────────
-  String get premiumTitle;
+  // ── Objetivos y plan · Pro ────────────────────────────────────────────
   String get premiumMessage;
-  String get tierFree;
-  String get tierFreeBody;
-  String get tierPremium;
-  String get tierPremiumBody;
-  String get wantPremium;
-  String get seePremium;
   String get maybeLater;
-  String get premiumActivated;
 
   // ── Objetivos y plan · sesión ─────────────────────────────────────────
   String sessionTitle(String sport, int minutes);
@@ -511,10 +498,6 @@ abstract class AppStrings {
   String get sessionMoved;
   String get sessionSent;
   String get sessionSendFailed;
-  String get premiumSendTitle;
-  String get premiumSendMessage;
-  String get tierFreeSendBody;
-  String get tierPremiumSendBody;
   String get skippedTitle;
   String get skippedMessage;
   String get skipReasonLabel;
@@ -882,6 +865,11 @@ abstract class AppStrings {
   String notifySessionToday(String name);
   String get notifySessionTodayBody;
   String get notifyCoachMessage;
+  String get notifyProTrialEnding;
+  String get notifyProPaymentConfirmed;
+  String get notifyProPaymentConfirmedBody;
+  String get notifyProRenewalFailed;
+  String get notifyProRenewalFailedBody;
   String get privacyProfileLabel;
   List<String> get privacyProfileOptions;
   String get privacyActivitiesLabel;
@@ -1243,10 +1231,6 @@ abstract class AppStrings {
   String get clubInvalidGoal;
   String get clubPickPhotoError;
   String get clubPickRouteError;
-  String get premiumClubsTitle;
-  String get premiumClubsMessage;
-  String get tierFreeClubsBody;
-  String get tierPremiumClubsBody;
   String clubSport({required bool running});
   String clubMembers(int count);
   String clubRequestSent(String club);
@@ -1373,10 +1357,6 @@ abstract class AppStrings {
   String get challengeOverToast;
   String get challengeForbidden;
   String get challengeActionFailed;
-  String get premiumRankingTitle;
-  String get premiumRankingMessage;
-  String get tierFreeRankingBody;
-  String get tierPremiumRankingBody;
   String challengeFilterCount(String label, int count);
   String challengeSportOption(String sport, int count);
   String challengeEmptySport(String sport);
@@ -1752,7 +1732,300 @@ abstract class AppStrings {
   String get eventTicketCancelled;
   String get eventTicketTitle;
   String eventTicketQrLabel(String code);
+  String get eventPaymentPendingNotice;
+  String get eventPaymentFailedNotice;
   String get eventShowAtDoor;
+
+  // ── Pagos y suscripción ───────────────────────────────────────────────
+  String get proName;
+  String get proBadge;
+  String get tierFreemium;
+  String get tierPro;
+  String get wantPro;
+  String get seeAllPro;
+  String proChipTrial(int days);
+  String proChipEnding(int days);
+  String get proChipPro;
+  String proChipRenewing(int days);
+  // PAG-001 · Ventana del plan.
+  String proWindowTrialTitle(int days);
+  String get proWindowTrialBody;
+  String proWindowKeepTrial(int days);
+  String proWindowEndingTitle(int days);
+  String get proWindowEndingBody;
+  String get proRenew;
+  String proWindowRenewingTitle(int days);
+  String get proWindowRenewingBody;
+  String proTrialEndingTitle(int days);
+  String get proChoosePlan;
+  String proContinuePrice(String price);
+  String proPricePerYear(String price);
+  String get proPendingPaymentNotice;
+  // PAG-002 · Comparación.
+  String get proHeadline;
+  String get proStatusFreemium;
+  String proStatusTrial(int days);
+  String get proStatusPro;
+  String get proBenefitDate;
+  String get proBenefitAdaptive;
+  String get proBenefitCommunity;
+  String get proBenefitAccessible;
+  String get proBenefitAvailable;
+  String get proCompareTitle;
+  String get proNutritionFreeNote;
+  String get proOffline;
+  String get proRowTitleTrainingPlans;
+  String get proRowTitleRacePlans;
+  String get proRowTitleInstantFeedback;
+  String get proRowTitleCoachMessages;
+  String get proRowTitleMonthlyReport;
+  String get proRowTitleNutritionCoach;
+  String get proRowTitleClubs;
+  String get proRowTitleRaces;
+  String get proRowTitleEvents;
+  String get proRowTitlePlanAdjustments;
+  String get proRowTitleSendToDevice;
+  String get proRowTitleFullRanking;
+  String get proRowTitleProPricing;
+  String get proRowFreeTrainingPlans;
+  String get proRowFreeRacePlans;
+  String get proRowFreeInstantFeedback;
+  String get proRowFreeCoachMessages;
+  String get proRowFreeMonthlyReport;
+  String get proRowFreeNutritionCoach;
+  String get proRowFreeClubs;
+  String get proRowFreeRaces;
+  String get proRowFreeEvents;
+  String get proRowFreePlanAdjustments;
+  String get proRowFreeSendToDevice;
+  String get proRowFreeFullRanking;
+  String get proRowFreeProPricing;
+  String get proRowProTrainingPlans;
+  String get proRowProRacePlans;
+  String get proRowProInstantFeedback;
+  String get proRowProCoachMessages;
+  String get proRowProMonthlyReport;
+  String get proRowProNutritionCoach;
+  String get proRowProClubs;
+  String get proRowProRaces;
+  String get proRowProEvents;
+  String get proRowProPlanAdjustments;
+  String get proRowProSendToDevice;
+  String get proRowProFullRanking;
+  String get proRowProProPricing;
+  String get proFreeForAllTitle;
+  List<String> get proFreeForAll;
+  String proFromPerMonth(String price);
+  // PAG-003 · Muro.
+  String get proWallTitleTrainingPlans;
+  String get proWallTitleRacePlans;
+  String get proWallTitleInstantFeedback;
+  String get proWallTitleCoachMessages;
+  String get proWallTitleMonthlyReport;
+  String get proWallTitleNutritionCoach;
+  String get proWallTitleClubs;
+  String get proWallTitleRaces;
+  String get proWallTitleEvents;
+  String get proWallTitlePlanAdjustments;
+  String get proWallTitleSendToDevice;
+  String get proWallTitleFullRanking;
+  String get proWallTitleProPricing;
+  String get proWallMessageTrainingPlans;
+  String get proWallMessageRacePlans;
+  String get proWallMessageInstantFeedback;
+  String get proWallMessageCoachMessages;
+  String get proWallMessageMonthlyReport;
+  String get proWallMessageNutritionCoach;
+  String get proWallMessageClubs;
+  String get proWallMessageRaces;
+  String get proWallMessageEvents;
+  String get proWallMessagePlanAdjustments;
+  String get proWallMessageSendToDevice;
+  String get proWallMessageFullRanking;
+  String get proWallMessageProPricing;
+  String get proTrial14Title;
+  String get proTrial14Body;
+  String get proTrial14Start;
+  String get proTrial14Started;
+  String get proUnlocked;
+  // Compra (PAG-006 a PAG-012).
+  String get proCheckoutTitle;
+  String proStep(int step, int total);
+  String get proChooseHowTitle;
+  String get proOptionSubscribe;
+  String get proOptionSubscribeBody;
+  String get proOptionOneTime;
+  String get proOptionOneTimeBody;
+  String get proOptionExtend;
+  String get proOptionExtendBody;
+  String get proTrialDaysTitle;
+  String proTrialDaysUsed(int used, int total);
+  String proTrialDaysLeft(int days);
+  String get proChoosePlanTitle;
+  String get planMonthly;
+  String get planQuarterly;
+  String get planSemiannual;
+  String get planAnnual;
+  String planEvery(int days);
+  String planPerMonth(String price);
+  String get unitMonth;
+  String get unitQuarter;
+  String get unitSemester;
+  String get unitYear;
+  String get proHaveCode;
+  String get proCodeLabel;
+  String get proApplyCode;
+  String get proCodeInvalid;
+  String proCodeApplied(String code);
+  String get proRemoveCode;
+  String proPriceTodayWithCode(String price);
+  String get proNoPaymentToday;
+  String get proNoPaymentTodayBody;
+  String get proActivate;
+  String proContinueWithPrice(String price, String unit);
+  String get proCancelAnytime;
+  String get proOneTimeNote;
+  String get proChange;
+  String get proUsdNotice;
+  String get proGoToPayment;
+  String get proGatewayFailed;
+  List<String> get proLegal;
+  // PAG-008 · Medio de pago.
+  String get proMethodTitle;
+  String get proMethodCard;
+  String get proMethodNequi;
+  String get proNequiNumber;
+  String get proNequiHint;
+  String get proNequiInvalid;
+  String get proAcceptPrefix;
+  String get proRegulation;
+  String get proDataPolicy;
+  String get proProcessedBy;
+  String get proSendToNequi;
+  String get proCardNumber;
+  String get proCardHolder;
+  String get proCardExpiry;
+  String get proCardExpiryHint;
+  String get proCardCvc;
+  String get proCardInvalid;
+  String get proCardExpiryInvalid;
+  String get proCardCvcInvalid;
+  String get proRequired;
+  String get proCardNotice;
+  String get proRegisterCard;
+  String get proContractsError;
+  String get proNequiWaitTitle;
+  String get proNequiWaitBody;
+  List<String> get proNequiSteps;
+  String get proNequiApproved;
+  String get proUseOtherMethod;
+  String get proNequiStillPending;
+  // PAG-009 · Revisar y pagar.
+  String get proReviewTitle;
+  String get proSummaryPlan;
+  String get proSummaryMethod;
+  String proSummaryMembership(String plan);
+  String get proSummaryToday;
+  String proRenewsFor(String price, int days);
+  String proAuthorize(String plan, String method);
+  String proPay(String price);
+  String get proSecurePayment;
+  // PAG-012 · Extender la prueba.
+  String get proExtendTitle;
+  String get proExtendHeadlineGift;
+  String get proExtendHeadlineExpired;
+  String get proWhichPlan;
+  String proExtendTerms(
+    DateTime endsAt,
+    DateTime chargeFrom,
+    String price,
+    String plan,
+    String unit,
+  );
+  String get proWhichMethod;
+  String get proNoMethod;
+  String proExtendAccept(String price, String unit, String method);
+  String get proExtendAction;
+  String get proPriceChanged;
+  // Resultados.
+  String get proResultActiveTitle;
+  String get proResultActiveBody;
+  String proResultActiveOneTime(String plan);
+  String get proResultQueuedTitle;
+  String get proResultQueuedBody;
+  String get proResultValidatingTitle;
+  String proResultValidatingBody(String plan);
+  String get proResultDeclinedTitle;
+  String get proResultDeclinedBody;
+  String get proResultFailedTitle;
+  String get proResultFailedBody;
+  String get proResultCancelledTitle;
+  String get proResultCancelledBody;
+  String get proResultMethodUpdated;
+  String get proVerifying;
+  String get proTryOtherMethod;
+  String get proTryAgain;
+  String get proBackHome;
+  String get proSaveFailed;
+  // PAG-013 · Mi plan.
+  String get myPlanTitle;
+  String get myPlanEntry;
+  String get myPlanYourPlan;
+  String myPlanName(String? plan);
+  String get myPlanTrialName;
+  String get myPlanNextCharge;
+  String get myPlanMethod;
+  String get myPlanAutoRenew;
+  String get myPlanActive;
+  String get myPlanInactive;
+  String get myPlanUpdateMethod;
+  String get myPlanChangePlan;
+  String get myPlanCancelRenewal;
+  String myPlanCancelNote(DateTime until, bool trial);
+  String myPlanTrialExtended(DateTime until);
+  String myPlanScheduled(String plan, DateTime from);
+  String myPlanEnding(DateTime until);
+  String myPlanTrialLeft(int days);
+  String myPlanTrialEnds(DateTime until);
+  String get myPlanFreemiumBody;
+  String myPlanQueuedPaid(DateTime ends, String next);
+  String myPlanQueuedGift(DateTime ends, DateTime until);
+  String get myPlanChangeLater;
+  String myPlanGrace(DateTime until);
+  String get myPlanTrialNoMethod;
+  String myPlanTrial14Note(DateTime until);
+  String get myPlanEndsLabel;
+  String get myPlanError;
+  String get myPlanRedeem;
+  String get myPlanRestore;
+  String get myPlanCancelled;
+  String get myPlanChanged;
+  // PAG-014 · Cambiar de plan.
+  String myPlanChangeBody(DateTime at);
+  String get myPlanYourCurrent;
+  String myPlanNextChargeLine(DateTime at, String price);
+  String myPlanChangeTo(String plan);
+  String get myPlanSamePlan;
+  // PAG-015 · Cancelar.
+  String get myPlanCancelTitle;
+  String myPlanCancelMessage(DateTime until);
+  String get myPlanKeepPro;
+  String get myPlanYesCancel;
+  // PAG-005 · Canjear.
+  String get giftTitle;
+  String get giftCode;
+  String get giftRedeem;
+  String get giftInvalid;
+  String get giftUsed;
+  String giftDone(DateTime until);
+  // PAG-017 · Restaurar.
+  String get restoreTitle;
+  String get restoreHeadline;
+  String get restoreBody;
+  String get restoreAction;
+  String get restoreDone;
+  String get restoreNothing;
+  String get restoreError;
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -1991,17 +2264,6 @@ class AppStringsEs extends AppStrings {
   String get cancel => 'Cancelar';
 
   // ── Inicio · barra superior ───────────────────────────────────────────
-  @override
-  String get homePlanFree => 'Quiero ser Premium';
-  @override
-  String homePlanTrial(int days) =>
-      days == 1 ? '1 día Premium' : '$days días Premium';
-  @override
-  String get homePlanPremium => 'PREMIUM';
-  @override
-  String homePlanRenewing(int days) => days == 1
-      ? 'Renueva en 1 día' // propuesto
-      : 'Renueva en $days días';
   @override
   String homeNotifications(int unread) =>
       unread ==
@@ -2405,8 +2667,6 @@ class AppStringsEs extends AppStrings {
   @override
   String get badgeProposed => 'Propuesta';
   @override
-  String get badgePremium => 'Premium';
-  @override
   String get noData => 'Sin dato'; // propuesto
 
   // ── Objetivos y plan · puerta del objetivo ────────────────────────────
@@ -2664,39 +2924,22 @@ class AppStringsEs extends AppStrings {
   String get saveDate => 'Guardar fecha';
   @override
   String get freeNoFueling =>
-      'Tu plan Free no incluye hidratación ni nutrición';
+      'Tu plan Freemium no incluye hidratación ni nutrición';
   @override
-  String get goPremiumTitle => 'Pásate a Premium';
+  String get goPremiumTitle => 'Pásate a Pro';
   @override
   String get goPremiumBody =>
       'Hidratación, geles por hora y nutrición para tu carrera.';
   @override
-  String get becomePremium => 'Hazte Premium';
+  String get becomePremium => 'Hazte Pro';
 
-  // ── Objetivos y plan · Premium ────────────────────────────────────────
-  @override
-  String get premiumTitle => 'Mueve tus entrenos';
+  // ── Objetivos y plan · Pro ────────────────────────────────────────────
   @override
   String get premiumMessage =>
-      'Con Premium cambias de fecha cualquier entreno y el plan se reajusta '
+      'Con Pro cambias de fecha cualquier entreno y el plan se reajusta '
       'solo.';
   @override
-  String get tierFree => 'Free';
-  @override
-  String get tierFreeBody => 'Tu plan sigue tal como salió.';
-  @override
-  String get tierPremium => 'Premium';
-  @override
-  String get tierPremiumBody => 'Mueves sesiones y el plan se reajusta.';
-  @override
-  String get wantPremium => 'Quiero ser Premium';
-  @override
-  String get seePremium => 'Ver todo lo que incluye Premium';
-  @override
   String get maybeLater => 'Quizás luego';
-  @override
-  String get premiumActivated => // propuesto
-      'Ya tienes Premium (simulado, sin cobro).';
 
   // ── Objetivos y plan · sesión ─────────────────────────────────────────
   @override
@@ -2750,15 +2993,6 @@ class AppStringsEs extends AppStrings {
   String get sessionSent => 'Enviado';
   @override
   String get sessionSendFailed => 'Error de envío';
-  @override
-  String get premiumSendTitle => 'Envía tus entrenos al dispositivo';
-  @override
-  String get premiumSendMessage =>
-      'Manda rutas y sesiones a tu Garmin, Wahoo o Karoo con Premium.';
-  @override
-  String get tierFreeSendBody => 'Sin envío al dispositivo';
-  @override
-  String get tierPremiumSendBody => 'Envías rutas y sesiones a tu reloj.';
   @override
   String get skippedTitle => 'Entrenamiento saltado';
   @override
@@ -2952,7 +3186,7 @@ class AppStringsEs extends AppStrings {
   String get noPlanTitle => 'Aún no tienes un plan de entrenamiento activo';
   @override
   String get noPlanBody =>
-      'Pasa a Premium para recibir tu plan y ver tu estado de entrenamiento.';
+      'Pasa a Pro para recibir tu plan y ver tu estado de entrenamiento.';
   @override
   String get wantTrainingPlan => 'Quiero mi plan de entrenamiento';
   @override
@@ -3828,6 +4062,21 @@ class AppStringsEs extends AppStrings {
   @override
   String get notifyCoachMessage => 'Tu coach te escribió'; // propuesto
   @override
+  String get notifyProTrialEnding => // propuesto
+      'Tu prueba de ELSA Pro está por terminar';
+  @override
+  String get notifyProPaymentConfirmed => // propuesto
+      'Confirmamos tu pago de ELSA Pro';
+  @override
+  String get notifyProPaymentConfirmedBody => // propuesto
+      'Ya tienes todas las funciones Pro.';
+  @override
+  String get notifyProRenewalFailed => // propuesto
+      'No pudimos renovar tu plan Pro';
+  @override
+  String get notifyProRenewalFailedBody => // propuesto
+      'Actualiza tu método de pago para no perder tus funciones Pro.';
+  @override
   String get privacyProfileLabel => 'Perfil';
   @override
   List<String> get privacyProfileOptions => const [
@@ -3964,19 +4213,18 @@ class AppStringsEs extends AppStrings {
   String get coachRecipesTitle => 'Recetas a tu medida';
   @override
   String get coachRecipesBody =>
-      'Con Premium el coach te propone recetas según tus objetivos y lo que '
+      'Con Pro el coach te propone recetas según tus objetivos y lo que '
       'ya comiste. Registrar tus comidas sigue siendo gratis.';
   @override
-  String get coachPlanFree => 'Free';
+  String get coachPlanFree => 'Freemium';
   @override
-  String get coachPlanPremium => 'Premium';
+  String get coachPlanPremium => 'Pro';
   @override
   String get coachRecipesFree => 'Registras tus comidas.';
   @override
   String get coachRecipesPremium => 'Recetas a tu medida.';
   @override
-  String get coachPremiumStarted =>
-      'Ya eres Premium: tienes 15 mensajes al día.'; // propuesto
+  String get coachPremiumStarted => 'Ya eres Pro: tienes 15 mensajes al día.'; // propuesto
   @override
   String get coachLoadFailed => 'No pudimos cargar la conversación.'; // propuesto
   @override
@@ -4600,15 +4848,6 @@ class AppStringsEs extends AppStrings {
   @override
   String get clubPickRouteError => 'Elige una ruta.'; // propuesto
   @override
-  String get premiumClubsTitle => 'Únete a todos los clubes'; // propuesto
-  @override
-  String get premiumClubsMessage =>
-      'Con el plan Free puedes estar en 5 clubes, contando las solicitudes pendientes.'; // propuesto
-  @override
-  String get tierFreeClubsBody => 'Hasta 5 clubes'; // propuesto
-  @override
-  String get tierPremiumClubsBody => 'Clubes sin límite'; // propuesto
-  @override
   String clubSport({required bool running}) =>
       running ? feedFilterRunning : feedFilterCycling;
   @override
@@ -4847,7 +5086,7 @@ class AppStringsEs extends AppStrings {
   String get challengeRankingError => 'No se pudo cargar el ranking'; // propuesto
   @override
   String get challengeRankingLimited =>
-      'Con el plan Free ves los 10 primeros y tu posición.'; // propuesto
+      'Con el plan Freemium ves los 10 primeros y tu posición.'; // propuesto
   @override
   String get challengeRankingAll => 'Ver el ranking completo'; // propuesto
   @override
@@ -4898,15 +5137,6 @@ class AppStringsEs extends AppStrings {
   String get challengeForbidden => 'Tu rol no permite hacer esto.'; // propuesto
   @override
   String get challengeActionFailed => 'No pudimos hacerlo. Inténtalo de nuevo.'; // propuesto
-  @override
-  String get premiumRankingTitle => 'Mira el ranking completo'; // propuesto
-  @override
-  String get premiumRankingMessage =>
-      'Con el plan Free ves los 10 primeros y tu posición.'; // propuesto
-  @override
-  String get tierFreeRankingBody => 'Los 10 primeros'; // propuesto
-  @override
-  String get tierPremiumRankingBody => 'Ranking completo'; // propuesto
   @override
   String challengeFilterCount(String label, int count) =>
       count == 0 ? label : '$label · $count';
@@ -5359,7 +5589,7 @@ class AppStringsEs extends AppStrings {
   String get eventActionFailed => 'No pudimos hacerlo. Inténtalo de nuevo.'; // propuesto
   @override
   String get eventPlanLimit =>
-      'Con el plan Free puedes tener 1 evento propio activo.'; // propuesto
+      'Con el plan Freemium puedes tener 1 evento propio activo.'; // propuesto
   @override
   String get eventSaveFailed => 'No pudimos guardar el evento'; // propuesto
 
@@ -5748,7 +5978,710 @@ class AppStringsEs extends AppStrings {
   @override
   String eventTicketQrLabel(String code) => 'Código QR de la entrada $code'; // propuesto
   @override
+  String get eventPaymentPendingNotice => // propuesto
+      'Tu pago está en proceso. Te inscribimos en cuanto se confirme.';
+  @override
+  String get eventPaymentFailedNotice => // propuesto
+      'Tu pago no fue aprobado. Aún no estás inscrito; puedes intentarlo de nuevo.';
+  @override
   String get eventShowAtDoor => 'Muéstralo en la puerta del evento.';
+
+  // ── Pagos y suscripción ───────────────────────────────────────────────
+  @override
+  String get proName => 'ELSA Pro';
+  @override
+  String get proBadge => 'Pro';
+  @override
+  String get tierFreemium => 'Freemium';
+  @override
+  String get tierPro => 'Pro';
+  @override
+  String get wantPro => 'Quiero ser Pro';
+  @override
+  String get seeAllPro => 'Ver todo lo que incluye Pro';
+  @override
+  String proChipTrial(int days) =>
+      days == 1 ? 'Pro · 1 día' : 'Pro · $days días';
+  @override
+  String proChipEnding(int days) =>
+      days == 1 ? 'Pro · 1 día' : 'Pro · $days días';
+  @override
+  String get proChipPro => 'PRO';
+  @override
+  String proChipRenewing(int days) =>
+      days == 1 ? 'Renueva en 1 día' : 'Renueva en $days días';
+  @override
+  String proWindowTrialTitle(int days) =>
+      days == 1 ? 'Queda 1 día de Pro' : 'Quedan $days días de Pro';
+  @override
+  String get proWindowTrialBody =>
+      'Durante tu prueba tienes todo esto. Cuando termine, sigues en Freemium.';
+  @override
+  String proWindowKeepTrial(int days) =>
+      days == 1 ? 'Seguir con mi día' : 'Seguir con mis $days días';
+  @override
+  String proWindowEndingTitle(int days) =>
+      days == 1 ? 'Tu Pro termina en 1 día' : 'Tu Pro termina en $days días';
+  @override
+  String get proWindowEndingBody =>
+      'Cuando termine vuelves a Freemium. Renueva para seguir con todo esto.';
+  @override
+  String get proRenew => 'Renovar Pro';
+  @override
+  String proWindowRenewingTitle(int days) => days == 1
+      ? 'Tu Pro se renueva en 1 día'
+      : 'Tu Pro se renueva en $days días';
+  @override
+  String get proWindowRenewingBody =>
+      'Se renueva solo con tu medio de pago: no tienes que hacer nada.';
+  @override
+  String proTrialEndingTitle(int days) =>
+      days == 1 ? 'Te queda 1 día de Pro' : 'Te quedan $days días de Pro';
+  @override
+  String get proChoosePlan => 'Elige tu plan';
+  @override
+  String proContinuePrice(String price) => 'Continuar · $price';
+  @override
+  String proPricePerYear(String price) => '$price al año';
+  @override
+  String get proPendingPaymentNotice =>
+      'Tu pago está en proceso. Cuando se confirme, se activa tu plan; lo '
+      'verás en Mi plan.';
+  @override
+  String get proHeadline =>
+      'Entrena hacia tu fecha con un coach que se ajusta a ti';
+  @override
+  String get proStatusFreemium => 'Estás en Freemium';
+  @override
+  String proStatusTrial(int days) =>
+      days == 1 ? 'Te queda 1 día de Pro' : 'Te quedan $days días de Pro';
+  @override
+  String get proStatusPro => 'Eres Pro';
+  @override
+  String get proBenefitDate => 'Un plan hacia tu fecha';
+  @override
+  String get proBenefitAdaptive => 'Personalizado y que se ajusta';
+  @override
+  String get proBenefitCommunity => 'Acompañamiento y comunidad';
+  @override
+  String get proBenefitAccessible => 'Accesible';
+  @override
+  String get proBenefitAvailable => 'Disponible cuando lo necesitas';
+  @override
+  String get proCompareTitle => 'Freemium y Pro'; // propuesto
+  @override
+  String get proNutritionFreeNote => 'Durante 2 meses desde tu registro';
+  @override
+  String get proOffline =>
+      'Sin conexión. Revisa tu internet e inténtalo de nuevo.'; // propuesto
+  @override
+  String get proRowTitleTrainingPlans => 'Planes de entreno';
+  @override
+  String get proRowTitleRacePlans => 'Planes de carrera';
+  @override
+  String get proRowTitleInstantFeedback => 'Feedback de tus entrenos';
+  @override
+  String get proRowTitleCoachMessages => 'Coach de entreno';
+  @override
+  String get proRowTitleMonthlyReport => 'Informe mensual de tu progreso';
+  @override
+  String get proRowTitleNutritionCoach => 'Coach de nutrición y bienestar';
+  @override
+  String get proRowTitleClubs => 'Clubes';
+  @override
+  String get proRowTitleRaces => 'Carreras';
+  @override
+  String get proRowTitleEvents => 'Eventos';
+  @override
+  String get proRowTitlePlanAdjustments => // propuesto
+      'Mueve tus entrenos';
+  @override
+  String get proRowTitleSendToDevice => 'Envía tus entrenos al dispositivo';
+  @override
+  String get proRowTitleFullRanking => // propuesto
+      'Ranking completo';
+  @override
+  String get proRowTitleProPricing => // propuesto
+      'Precio Pro en eventos';
+  @override
+  String get proRowFreeTrainingPlans => 'Un plan a la vez.';
+  @override
+  String get proRowFreeRacePlans => 'No incluye.';
+  @override
+  String get proRowFreeInstantFeedback => 'Llega a las 6 horas de terminar.';
+  @override
+  String get proRowFreeCoachMessages => '1 mensaje al día.';
+  @override
+  String get proRowFreeMonthlyReport => 'No incluye.';
+  @override
+  String get proRowFreeNutritionCoach =>
+      'Durante el periodo de tu 1er plan de entreno.';
+  @override
+  String get proRowFreeClubs => 'Hasta 5 clubes.';
+  @override
+  String get proRowFreeRaces => 'Solo 1 carrera.';
+  @override
+  String get proRowFreeEvents => 'Un evento activo a la vez.';
+  @override
+  String get proRowFreePlanAdjustments => // propuesto
+      'Tu plan sigue igual.';
+  @override
+  String get proRowFreeSendToDevice => // propuesto
+      'No incluye.';
+  @override
+  String get proRowFreeFullRanking => // propuesto
+      'Los 10 primeros y tu posición.';
+  @override
+  String get proRowFreeProPricing => // propuesto
+      'Precio normal.';
+  @override
+  String get proRowProTrainingPlans => 'Planes ilimitados.';
+  @override
+  String get proRowProRacePlans => 'Planes de carrera ilimitados.';
+  @override
+  String get proRowProInstantFeedback => 'Inmediato, apenas terminas.';
+  @override
+  String get proRowProCoachMessages => '15 mensajes al día.';
+  @override
+  String get proRowProMonthlyReport =>
+      'Totales, comparación, análisis y recomendaciones del mes.';
+  @override
+  String get proRowProNutritionCoach => 'Abierto siempre para ti.';
+  @override
+  String get proRowProClubs => 'Clubes ilimitados.';
+  @override
+  String get proRowProRaces => 'Carreras ilimitadas.';
+  @override
+  String get proRowProEvents => 'Eventos ilimitados y a la vez.';
+  @override
+  String get proRowProPlanAdjustments => // propuesto
+      'Mueves sesiones y el plan se reajusta.';
+  @override
+  String get proRowProSendToDevice => // propuesto
+      'Envías rutas y sesiones a tu reloj.';
+  @override
+  String get proRowProFullRanking => // propuesto
+      'Todo el ranking.';
+  @override
+  String get proRowProProPricing => // propuesto
+      'Precio con descuento.';
+  @override
+  String get proFreeForAllTitle => 'Gratis para todos, siempre';
+  @override
+  List<String> get proFreeForAll => const [
+    'Conectar tu reloj y sincronizar tus actividades',
+    'Retos, clubes y rodadas de la comunidad',
+    'Seguir a otros atletas',
+    'Registrar tus comidas',
+  ];
+  @override
+  String proFromPerMonth(String price) =>
+      'Desde $price al mes con el plan anual';
+  @override
+  String get proWallTitleTrainingPlans => // propuesto
+      'Más planes de entreno';
+  @override
+  String get proWallTitleRacePlans => // propuesto
+      'Tu plan de carrera completo';
+  @override
+  String get proWallTitleInstantFeedback => // propuesto
+      'Feedback al instante';
+  @override
+  String get proWallTitleCoachMessages => 'Habla más con tu coach';
+  @override
+  String get proWallTitleMonthlyReport => // propuesto
+      'Tu informe del mes';
+  @override
+  String get proWallTitleNutritionCoach => // propuesto
+      'Sigue con tu coach de nutrición';
+  @override
+  String get proWallTitleClubs => // propuesto
+      'Únete a todos los clubes';
+  @override
+  String get proWallTitleRaces => // propuesto
+      'Prepárate para más carreras';
+  @override
+  String get proWallTitleEvents => // propuesto
+      'Crea más eventos';
+  @override
+  String get proWallTitlePlanAdjustments => // propuesto
+      'Mueve tus entrenos';
+  @override
+  String get proWallTitleSendToDevice => 'Envía tus entrenos al dispositivo';
+  @override
+  String get proWallTitleFullRanking => // propuesto
+      'Mira el ranking completo';
+  @override
+  String get proWallTitleProPricing => // propuesto
+      'Precio Pro en eventos';
+  @override
+  String get proWallMessageTrainingPlans => // propuesto
+      'En Freemium tienes un plan a la vez.';
+  @override
+  String get proWallMessageRacePlans => // propuesto
+      'Con Pro tu plan de carrera incluye hidratación y nutrición.';
+  @override
+  String get proWallMessageInstantFeedback => // propuesto
+      'Con Pro el feedback llega apenas terminas.';
+  @override
+  String get proWallMessageCoachMessages =>
+      'Ya usaste tu mensaje de hoy. Con Pro tienes 15 al día.';
+  @override
+  String get proWallMessageMonthlyReport => // propuesto
+      'Con Pro recibes totales, comparación, análisis y recomendaciones '
+      'del mes.';
+  @override
+  String get proWallMessageNutritionCoach => // propuesto
+      'Tu periodo de coach de nutrición terminó. Con Pro está abierto '
+      'siempre.';
+  @override
+  String get proWallMessageClubs => // propuesto
+      'En Freemium puedes estar en 5 clubes, contando las solicitudes '
+      'pendientes.';
+  @override
+  String get proWallMessageRaces => // propuesto
+      'En Freemium te preparas para una carrera a la vez.';
+  @override
+  String get proWallMessageEvents => // propuesto
+      'En Freemium puedes tener 1 evento propio activo.';
+  @override
+  String get proWallMessagePlanAdjustments => // propuesto
+      'Con Pro cambias de fecha cualquier entreno y el plan se reajusta '
+      'según tu cumplimiento.';
+  @override
+  String get proWallMessageSendToDevice =>
+      'Manda rutas y sesiones a tu Garmin, Wahoo o Karoo con Pro.';
+  @override
+  String get proWallMessageFullRanking => // propuesto
+      'En Freemium ves los 10 primeros y tu posición.';
+  @override
+  String get proWallMessageProPricing => // propuesto
+      'Con Pro pagas menos en los eventos con descuento.';
+  @override
+  String get proTrial14Title => 'Prueba Pro de 14 días';
+  @override
+  String get proTrial14Body =>
+      'Empieza 14 días de Pro sin tarjeta. No pagas nada hoy.';
+  @override
+  String get proTrial14Start => 'Empezar 14 días gratis';
+  @override
+  String get proTrial14Started => 'Listo: tienes 14 días de Pro.'; // propuesto
+  @override
+  String get proUnlocked => 'Ya eres Pro: sigue donde ibas.'; // propuesto
+  @override
+  String get proCheckoutTitle => 'ELSA Pro';
+  @override
+  String proStep(int step, int total) => 'Paso $step de $total';
+  @override
+  String get proChooseHowTitle => 'Elige cómo continuar';
+  @override
+  String get proOptionSubscribe => 'Inscribir mi medio de pago';
+  @override
+  String get proOptionSubscribeBody =>
+      'Elige tu plan; se renueva solo con medio de pago inscrito.';
+  @override
+  String get proOptionOneTime => 'Pagar un plan ahora';
+  @override
+  String get proOptionOneTimeBody =>
+      'Elige tu plan y págalo ahora. Pago único: no se renueva solo.';
+  @override
+  String get proOptionExtend => 'Extender mi prueba';
+  @override
+  String get proOptionExtendBody =>
+      'Extiende tu prueba hasta 14 días inscribiendo tu medio de pago.';
+  @override
+  String get proTrialDaysTitle => 'Días gratis';
+  @override
+  String proTrialDaysUsed(int used, int total) => 'Usaste $used de $total';
+  @override
+  String proTrialDaysLeft(int days) =>
+      days == 1 ? 'Te queda 1 día gratis.' : 'Te quedan $days días gratis.';
+  @override
+  String get proChoosePlanTitle => 'Elige tu plan';
+  @override
+  String get planMonthly => 'Mensual';
+  @override
+  String get planQuarterly => 'Trimestral';
+  @override
+  String get planSemiannual => 'Semestral';
+  @override
+  String get planAnnual => 'Anual';
+  @override
+  String planEvery(int days) => 'cada $days días';
+  @override
+  String planPerMonth(String price) => 'equivale a $price/mes';
+  @override
+  String get unitMonth => 'mes';
+  @override
+  String get unitQuarter => 'trimestre'; // propuesto
+  @override
+  String get unitSemester => 'semestre'; // propuesto
+  @override
+  String get unitYear => 'año';
+  @override
+  String get proHaveCode => '¿Tienes un código de descuento?';
+  @override
+  String get proCodeLabel => 'CÓDIGO DE DESCUENTO';
+  @override
+  String get proApplyCode => 'Aplicar'; // propuesto
+  @override
+  String get proCodeInvalid => 'Código no válido, no se aplica descuento.';
+  @override
+  String proCodeApplied(String code) => 'Descuento $code';
+  @override
+  String get proRemoveCode => 'Quitar';
+  @override
+  String proPriceTodayWithCode(String price) => '$price hoy con tu código';
+  @override
+  String get proNoPaymentToday => 'No necesitas realizar un pago hoy';
+  @override
+  String get proNoPaymentTodayBody =>
+      'Sin medio de pago, tu membresía no se renueva sola: termina con este '
+      'ciclo. Puedes agregar uno cuando quieras.';
+  @override
+  String get proActivate => 'Activar membresía';
+  @override
+  String proContinueWithPrice(String price, String unit) =>
+      'Continuar · $price / $unit';
+  @override
+  String get proCancelAnytime => 'Cancelas cuando quieras';
+  @override
+  String get proOneTimeNote => 'Pago único: no se renueva solo.';
+  @override
+  String get proChange => 'Cambiar';
+  @override
+  String get proUsdNotice =>
+      'Pagarás en dólares (USD) en la página segura de Stripe.';
+  @override
+  String get proGoToPayment => 'Continuar al pago';
+  @override
+  String get proGatewayFailed =>
+      'No pudimos abrir la pasarela de pago. Inténtalo en un momento.';
+  @override
+  List<String> get proLegal => const [
+    // propuesto: textos legales de la suscripción; falta que los revise
+    // legal (y los que pidan App Store y Google Play si se vende en ellas).
+    'El cobro se hace a tu medio de pago al confirmar la compra.', // propuesto
+    'Con medio inscrito, la membresía se renueva sola al final de cada '
+        'ciclo por el mismo valor, salvo que canceles la renovación en Mi '
+        'plan antes del cobro.', // propuesto
+    'Si cancelas, conservas Pro hasta el final del periodo pagado; no hay '
+        'reembolsos por días sin usar.', // propuesto
+  ];
+  @override
+  String get proMethodTitle => '¿Con qué pagas?';
+  @override
+  String get proMethodCard => 'Tarjeta';
+  @override
+  String get proMethodNequi => 'Nequi';
+  @override
+  String get proNequiNumber => 'NÚMERO DE NEQUI';
+  @override
+  String get proNequiHint => 'Diez dígitos, empieza por 3.';
+  @override
+  String get proNequiInvalid =>
+      'Escribe los diez dígitos de tu Nequi; empieza por 3.'; // propuesto
+  @override
+  String get proAcceptPrefix => 'He leido y acepto:';
+  @override
+  String get proRegulation => 'reglamento';
+  @override
+  String get proDataPolicy => 'autorización de datos personales';
+  @override
+  String get proProcessedBy => 'Procesado por';
+  @override
+  String get proSendToNequi => 'Enviar solicitud a Nequi';
+  @override
+  String get proCardNumber => 'NÚMERO DE LA TARJETA';
+  @override
+  String get proCardHolder => 'NOMBRE COMO APARECE EN LA TARJETA';
+  @override
+  String get proCardExpiry => 'FECHA DE VENCIMIENTO';
+  @override
+  String get proCardExpiryHint => 'MM/AA';
+  @override
+  String get proCardCvc => 'CÓDIGO DE SEGURIDAD CVC';
+  @override
+  String get proCardInvalid => 'Revisa el número de la tarjeta.'; // propuesto
+  @override
+  String get proCardExpiryInvalid =>
+      'Revisa la fecha: MM/AA y que no haya pasado.'; // propuesto
+  @override
+  String get proCardCvcInvalid => 'Son los 3 o 4 dígitos del respaldo.'; // propuesto
+  @override
+  String get proRequired => 'Este dato es obligatorio.'; // propuesto
+  @override
+  String get proCardNotice =>
+      'Tus datos van directo a la pasarela; ELSA nunca ve el número de tu '
+      'tarjeta.';
+  @override
+  String get proRegisterCard => 'Registrar la tarjeta';
+  @override
+  String get proContractsError =>
+      'No pudimos cargar los contratos. Sin ellos no podemos registrar tu '
+      'medio de pago.';
+  @override
+  String get proNequiWaitTitle => 'Apruébalo en tu app de Nequi';
+  @override
+  String get proNequiWaitBody =>
+      'Te enviamos una solicitud a Nequi. Ábrela, apruébala y vuelve aquí.';
+  @override
+  List<String> get proNequiSteps => const [
+    'Abre la app de Nequi',
+    'Toca la solicitud de ELSA',
+    'Apruébala y vuelve a esta pantalla',
+  ];
+  @override
+  String get proNequiApproved => 'Ya la aprobé';
+  @override
+  String get proUseOtherMethod => 'Usar otro medio';
+  @override
+  String get proNequiStillPending =>
+      'Aún no vemos la aprobación. Revisa tu app de Nequi.'; // propuesto
+  @override
+  String get proReviewTitle => 'Revisa y paga';
+  @override
+  String get proSummaryPlan => 'Plan';
+  @override
+  String get proSummaryMethod => 'Medio de pago';
+  @override
+  String proSummaryMembership(String plan) => 'Membresía $plan';
+  @override
+  String get proSummaryToday => 'Se cobra hoy';
+  @override
+  String proRenewsFor(String price, int days) =>
+      'Se renueva por $price cada $days días. Cancelas cuando quieras.';
+  @override
+  String proAuthorize(String plan, String method) =>
+      'Autorizo a ELSA a cobrar automáticamente mi membresía '
+      '$plan a $method en cada renovación, hasta que '
+      'la cancele.';
+  @override
+  String proPay(String price) => 'Pagar $price';
+  @override
+  String get proSecurePayment => 'Pago seguro con';
+  @override
+  String get proExtendTitle => 'Extiende tu prueba';
+  @override
+  String get proExtendHeadlineGift => 'Obtén hasta 14 días de Pro';
+  @override
+  String get proExtendHeadlineExpired => 'Obtén 7 días de Pro desde hoy';
+  @override
+  String get proWhichPlan => '¿Con qué plan sigues?';
+  @override
+  String proExtendTerms(
+    DateTime endsAt,
+    DateTime chargeFrom,
+    String price,
+    String plan,
+    String unit,
+  ) =>
+      'Tu prueba termina el ${dayMonth(endsAt)}. En sus últimas 24 horas, a '
+      'partir del ${dayMonth(chargeFrom)}, te cobraremos $price (IVA '
+      'incluido) por el plan Pro $plan, que se renueva cada $unit, salvo que canceles antes en Mi '
+      'plan.';
+  @override
+  String get proWhichMethod => '¿Con qué medio?';
+  @override
+  String get proNoMethod => 'Agregar'; // propuesto
+  @override
+  String proExtendAccept(String price, String unit, String method) =>
+      'Acepto: a partir del último día de tus días gratis, ELSA cobrará '
+      '$price cada $unit con $method hasta que canceles. '
+      'Si cancelas en Mi plan antes de ese cobro, conservas Pro hasta el fin '
+      'de la prueba y no se te cobra nada.';
+  @override
+  String get proExtendAction => 'Extender mi prueba';
+  @override
+  String get proPriceChanged =>
+      'El precio de ese plan cambió. Revisa el nuevo monto y vuelve a aceptar.';
+  @override
+  String get proResultActiveTitle => 'Listo, ya eres Pro';
+  @override
+  String get proResultActiveBody => 'Tu membresía quedó activa.';
+  @override
+  String proResultActiveOneTime(String plan) =>
+      'Tu plan Pro $plan quedó activo desde hoy.';
+  @override
+  String get proResultQueuedTitle => 'Tu plan queda en cola';
+  @override
+  String get proResultQueuedBody =>
+      'Empieza cuando terminen tus días de prueba o la membresía que tienes '
+      'ahora. No pierdes ningún día.';
+  @override
+  String get proResultValidatingTitle => 'Validando tu pago';
+  @override
+  String proResultValidatingBody(String plan) =>
+      'Estamos validando tu pago. Una vez confirmado, te activaremos el plan '
+      'Pro $plan.';
+  @override
+  String get proResultDeclinedTitle => 'El cobro no se pudo completar';
+  @override
+  String get proResultDeclinedBody =>
+      'El banco no autorizó el pago y no se te cobró nada. Puedes intentarlo '
+      'con otro medio.';
+  @override
+  String get proResultFailedTitle => 'El pago no se completó';
+  @override
+  String get proResultFailedBody =>
+      'No se te cobró nada. Puedes intentarlo de nuevo con el mismo plan y '
+      'código.';
+  @override
+  String get proResultCancelledTitle => 'Cancelaste el pago'; // propuesto
+  @override
+  String get proResultCancelledBody =>
+      'No se te cobró nada. Puedes intentarlo cuando quieras.'; // propuesto
+  @override
+  String get proResultMethodUpdated => 'Listo: actualizamos tu medio de pago.'; // propuesto
+  @override
+  String get proVerifying => 'Confirmando tu plan…'; // propuesto
+  @override
+  String get proTryOtherMethod => 'Probar con otro medio';
+  @override
+  String get proTryAgain => 'Intentar de nuevo';
+  @override
+  String get proBackHome => 'Volver al inicio';
+  @override
+  String get proSaveFailed =>
+      'No pudimos completar la solicitud. Inténtalo de nuevo.'; // propuesto
+  @override
+  String get myPlanTitle => 'Mi plan';
+  @override
+  String get myPlanEntry => 'Mi plan'; // propuesto (fila en Perfil)
+  @override
+  String get myPlanYourPlan => 'Tu plan';
+  @override
+  String myPlanName(String? plan) => plan == null ? 'Pro' : 'Pro $plan';
+  @override
+  String get myPlanTrialName => 'Pro · prueba';
+  @override
+  String get myPlanNextCharge => 'Próximo cobro';
+  @override
+  String get myPlanMethod => 'Medio de pago';
+  @override
+  String get myPlanAutoRenew => 'Renovación automática';
+  @override
+  String get myPlanActive => 'Activa';
+  @override
+  String get myPlanInactive => 'Cancelada'; // propuesto
+  @override
+  String get myPlanUpdateMethod => 'Actualizar método de pago';
+  @override
+  String get myPlanChangePlan => 'Cambiar de plan';
+  @override
+  String get myPlanCancelRenewal => 'Cancelar la renovación';
+  @override
+  String myPlanCancelNote(DateTime until, bool trial) => trial
+      ? 'Si cancelas, sigues en Pro hasta el ${longDate(until)} y no se te '
+            'cobra nada.'
+      : 'Si cancelas, sigues en Pro hasta el ${longDate(until)} y no se te '
+            'cobra de nuevo.';
+  @override
+  String myPlanTrialExtended(DateTime until) =>
+      'Listo: tu prueba sigue hasta el ${longDate(until)}.';
+  @override
+  String myPlanScheduled(String plan, DateTime from) =>
+      'Tu cambio a Pro $plan aplica desde el '
+      '${longDate(from)}.';
+  @override
+  String myPlanEnding(DateTime until) =>
+      'Tu Pro termina el ${longDate(until)} y no se renueva.';
+  @override
+  String myPlanTrialLeft(int days) =>
+      days == 1 ? 'Te queda 1 día' : 'Te quedan $days días';
+  @override
+  String myPlanTrialEnds(DateTime until) =>
+      'Termina el ${longDate(until)}. Después sigues en Freemium, sin cobros.';
+  @override
+  String get myPlanFreemiumBody =>
+      'Con Pro tu plan se reajusta según tu cumplimiento y hablas más con tu '
+      'coach.';
+  @override
+  String myPlanQueuedPaid(DateTime ends, String next) =>
+      'Tu Pro anual termina el ${longDate(ends)}. Ese día empieza tu Pro '
+      '$next, ya pagado.';
+  @override
+  String myPlanQueuedGift(DateTime ends, DateTime until) =>
+      'Tu Pro termina el ${longDate(ends)}. Ese día empiezan tus días de Pro '
+      'de regalo, hasta el ${longDate(until)}.';
+  @override
+  String get myPlanChangeLater =>
+      'Podrás cambiar de plan cuando empiece tu Pro mensual';
+  @override
+  String myPlanGrace(DateTime until) =>
+      'No pudimos cobrar tu renovación. Sigues en Pro hasta el '
+      '${longDate(until)}.';
+  @override
+  String get myPlanTrialNoMethod => 'No se pide en la prueba';
+  @override
+  String myPlanTrial14Note(DateTime until) =>
+      'Tus días de prueba terminan el ${shortDate(until)}. Elige un plan '
+      'para seguir con Pro.';
+  @override
+  String get myPlanEndsLabel => 'Termina';
+  @override
+  String get myPlanError => 'No pudimos cargar tu plan.'; // propuesto
+  @override
+  String get myPlanRedeem => 'Canjear un código';
+  @override
+  String get myPlanRestore => 'Restaurar suscripción';
+  @override
+  String get myPlanCancelled => 'Listo: cancelaste la renovación.'; // propuesto
+  @override
+  String get myPlanChanged => 'Listo: cambiaste el plan de tu próximo cobro.'; // propuesto
+  @override
+  String myPlanChangeBody(DateTime at) =>
+      'Elige el plan de tu próximo cobro, el ${longDate(at)}. Hoy no se te '
+      'cobra nada y tu plan actual sigue hasta esa fecha.';
+  @override
+  String get myPlanYourCurrent => 'Tu plan';
+  @override
+  String myPlanNextChargeLine(DateTime at, String price) =>
+      'Próximo cobro: ${longDate(at)} · $price';
+  @override
+  String myPlanChangeTo(String plan) => 'Cambiar a Pro $plan';
+  @override
+  String get myPlanSamePlan => 'Ese ya es el plan de tu próximo cobro.';
+  @override
+  String get myPlanCancelTitle => '¿Cancelar la renovación?';
+  @override
+  String myPlanCancelMessage(DateTime until) =>
+      'Sigues en Pro hasta el ${longDate(until)}. Después vuelves a Freemium '
+      'y no se te cobra de nuevo.';
+  @override
+  String get myPlanKeepPro => 'No, seguir con Pro';
+  @override
+  String get myPlanYesCancel => 'Sí, cancelar';
+  @override
+  String get giftTitle => 'Canjear un código';
+  @override
+  String get giftCode => 'CÓDIGO';
+  @override
+  String get giftRedeem => 'Canjear';
+  @override
+  String get giftInvalid => 'Este código no existe o ya no está vigente.';
+  @override
+  String get giftUsed => 'Esta cuenta o este dispositivo ya usó un regalo.';
+  @override
+  String giftDone(DateTime until) =>
+      'Listo: tienes Pro hasta el ${dayMonth(until)}.';
+  @override
+  String get restoreTitle => 'Restaurar suscripción';
+  @override
+  String get restoreHeadline => 'Recupera tu plan Pro';
+  @override
+  String get restoreBody =>
+      'Si ya pagaste Pro en App Store o Google Play, recupéralo aquí.';
+  @override
+  String get restoreAction => 'Restaurar suscripción';
+  @override
+  String get restoreDone => 'Listo: recuperamos tu plan Pro.'; // propuesto
+  @override
+  String get restoreNothing =>
+      'No encontramos compras de Pro en esta cuenta de la tienda.'; // propuesto
+  @override
+  String get restoreError =>
+      'No pudimos conectar con la tienda. Inténtalo de nuevo.'; // propuesto
 
   /// «dom 13 dic».
   static String _clubDay(DateTime d) =>

@@ -3,11 +3,8 @@ import 'package:app_elsa_360/core/l10n/app_strings.dart';
 import 'package:app_elsa_360/core/usecase/usecase.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/goal.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/session.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/get_active_goal.dart';
-import 'package:app_elsa_360/features/home/domain/entities/home_header.dart';
 import 'package:app_elsa_360/features/home/domain/entities/training_snapshot.dart';
-import 'package:app_elsa_360/features/home/presentation/widgets/home_texts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'home_test_helpers.dart';
@@ -79,32 +76,7 @@ void main() {
     );
   });
 
-  test('barra superior: Free manda sobre el periodo de Premium', () async {
-    final free = HomeWorld(tier: SubscriptionTier.free);
-    final r = await free.getHomeHeader(const NoParams());
-    expect((r as Ok<HomeHeader>).value.plan.kind, PlanBadgeKind.free);
-
-    final renewing = HomeWorld()..home.premiumPeriod = PremiumPeriod.renewing;
-    final h = (await renewing.getHomeHeader(
-      const NoParams(),
-    ) as Ok<HomeHeader>).value;
-    expect(h.plan.kind, PlanBadgeKind.renewing);
-  });
-
   test('textos con datos', () {
-    expect(
-      s.planBadgeLabel(const PlanBadge(PlanBadgeKind.free)),
-      'Quiero ser Premium',
-    );
-    expect(
-      s.planBadgeLabel(const PlanBadge(PlanBadgeKind.trial, daysLeft: 5)),
-      '5 días Premium',
-    );
-    expect(s.planBadgeLabel(const PlanBadge(PlanBadgeKind.premium)), 'PREMIUM');
-    expect(
-      s.planBadgeLabel(const PlanBadge(PlanBadgeKind.renewing, daysLeft: 5)),
-      'Renueva en 5 días',
-    );
     expect(s.homeCountdown(39, DateTime(2027, 9, 6)), '39 sem · 6 sept 2027');
     expect(s.homeWeekProgress(0.4), '40% de la semana');
     expect(s.homeEventBody(12), 'Próximo evento con tu comunidad · en 12 días');

@@ -70,6 +70,12 @@ final _inventory = <NotificationType, (NotificationTargetKind, Type)>{
   ),
   NotificationType.sessionToday: (NotificationTargetKind.session, OpenSession),
   NotificationType.coachMessage: (NotificationTargetKind.coach, OpenCoach),
+  NotificationType.proTrialEnding: (NotificationTargetKind.plan, OpenMyPlan),
+  NotificationType.proPaymentConfirmed: (
+    NotificationTargetKind.plan,
+    OpenMyPlan,
+  ),
+  NotificationType.proRenewalFailed: (NotificationTargetKind.plan, OpenMyPlan),
 };
 
 void main() {
@@ -107,6 +113,7 @@ void main() {
         NotificationCategory.challenges: AppSection.communityChallenges,
         NotificationCategory.training: AppSection.training,
         NotificationCategory.coach: AppSection.coach,
+        NotificationCategory.account: AppSection.home,
       };
       for (final MapEntry(key: type, value: (kind, _)) in _inventory.entries) {
         final d = NotificationRouter.resolve(_n(type, kind, available: false));

@@ -57,6 +57,11 @@ final class OpenCoach extends NotificationDestination {
   final String agentId;
 }
 
+/// «Mi plan» (avisos de la suscripción).
+final class OpenMyPlan extends NotificationDestination {
+  const OpenMyPlan();
+}
+
 /// Respaldo: la sección de la app. Con [unavailable] se avisa «Este
 /// contenido ya no está disponible».
 final class OpenSection extends NotificationDestination {

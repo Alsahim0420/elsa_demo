@@ -2,15 +2,7 @@ part of 'session_detail_bloc.dart';
 
 enum SessionDetailStatus { loading, ready, failure }
 
-enum SessionAction {
-  none,
-  marking,
-  skipping,
-  undoing,
-  moving,
-  sending,
-  upgrading,
-}
+enum SessionAction { none, marking, skipping, undoing, moving, sending }
 
 /// Aviso emergente tras una acción.
 enum SessionNotice {
@@ -23,7 +15,6 @@ enum SessionNotice {
 
   /// «Error de envío» (ACT-005).
   sendFailed,
-  premium,
 }
 
 final class SessionDetailState {
@@ -32,7 +23,7 @@ final class SessionDetailState {
     this.sessionId = '',
     this.status = SessionDetailStatus.loading,
     this.session,
-    this.tier = SubscriptionTier.free,
+    this.isPro = false,
     this.mode = SessionMode.indoor,
     this.action = SessionAction.none,
     this.notice = SessionNotice.none,
@@ -45,7 +36,9 @@ final class SessionDetailState {
   final String sessionId;
   final SessionDetailStatus status;
   final PlannedSession? session;
-  final SubscriptionTier tier;
+
+  /// Puede mover sesiones y enviarlas al dispositivo.
+  final bool isPro;
   final SessionMode mode;
   final SessionAction action;
   final SessionNotice notice;
@@ -55,7 +48,6 @@ final class SessionDetailState {
   final Failure? failure;
 
   bool get isBusy => action != SessionAction.none;
-  bool get isPremium => tier == SubscriptionTier.premium;
   bool get canUndo => session?.canUndo(now) ?? false;
 
   SessionDetailState copyWith({
@@ -63,7 +55,7 @@ final class SessionDetailState {
     String? sessionId,
     SessionDetailStatus? status,
     PlannedSession? Function()? session,
-    SubscriptionTier? tier,
+    bool? isPro,
     SessionMode? mode,
     SessionAction? action,
     SessionNotice? notice,
@@ -74,7 +66,7 @@ final class SessionDetailState {
     sessionId: sessionId ?? this.sessionId,
     status: status ?? this.status,
     session: session != null ? session() : this.session,
-    tier: tier ?? this.tier,
+    isPro: isPro ?? this.isPro,
     mode: mode ?? this.mode,
     action: action ?? this.action,
     notice: notice ?? this.notice,

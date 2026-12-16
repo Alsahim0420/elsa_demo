@@ -17,6 +17,11 @@ enum RegistrationStatus { none, requested, registered, waitlisted }
 /// «¿Confirmas tu asistencia? Sí, voy | No puedo» (EVT-010).
 enum EventAttendance { unconfirmed, going, notGoing }
 
+/// Cómo va mi pago del evento. Solo `approved` inscribe: `pending` (la
+/// pasarela aún no confirma) y `failed` (rechazado) se ven en el evento
+/// sin contar como inscripción (propuesto).
+enum EventPaymentState { none, pending, failed }
+
 /// Qué puedo hacer yo con el evento además de inscribirme. Lo dice el
 /// servidor: `organizer` (quien lo creó o administra su club) y `staff`
 /// (staff de ELSA asignado a la puerta, EVT-026).
@@ -101,6 +106,7 @@ class MyRegistration {
     this.ticketId,
     this.checkedInAt,
     this.activityRecorded = false,
+    this.payment = EventPaymentState.none,
   });
 
   final RegistrationStatus status;
@@ -116,6 +122,9 @@ class MyRegistration {
   /// Ya lo registré como actividad.
   final bool activityRecorded;
 
+  /// Pago en curso o rechazado (sin inscripción todavía).
+  final EventPaymentState payment;
+
   bool get isRegistered => status == RegistrationStatus.registered;
   bool get isIn =>
       status == RegistrationStatus.registered ||
@@ -129,6 +138,7 @@ class MyRegistration {
     String? Function()? ticketId,
     DateTime? Function()? checkedInAt,
     bool? activityRecorded,
+    EventPaymentState? payment,
   }) => MyRegistration(
     status: status ?? this.status,
     waitlistPosition: waitlistPosition ?? this.waitlistPosition,
@@ -136,6 +146,7 @@ class MyRegistration {
     ticketId: ticketId != null ? ticketId() : this.ticketId,
     checkedInAt: checkedInAt != null ? checkedInAt() : this.checkedInAt,
     activityRecorded: activityRecorded ?? this.activityRecorded,
+    payment: payment ?? this.payment,
   );
 }
 

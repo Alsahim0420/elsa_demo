@@ -151,6 +151,7 @@ class MyRegistrationModel {
     this.ticketId,
     this.checkedInAt,
     this.activityRecorded = false,
+    this.payment = EventPaymentState.none,
   });
 
   factory MyRegistrationModel.fromJson(Map<String, dynamic> json) =>
@@ -162,6 +163,8 @@ class MyRegistrationModel {
   final String? ticketId;
   final DateTime? checkedInAt;
   final bool activityRecorded;
+  @JsonKey(unknownEnumValue: EventPaymentState.none)
+  final EventPaymentState payment;
 
   Map<String, dynamic> toJson() => _$MyRegistrationModelToJson(this);
 
@@ -172,6 +175,7 @@ class MyRegistrationModel {
     String? Function()? ticketId,
     DateTime? Function()? checkedInAt,
     bool? activityRecorded,
+    EventPaymentState? payment,
   }) => MyRegistrationModel(
     status: status ?? this.status,
     waitlistPosition: waitlistPosition ?? this.waitlistPosition,
@@ -179,6 +183,7 @@ class MyRegistrationModel {
     ticketId: ticketId != null ? ticketId() : this.ticketId,
     checkedInAt: checkedInAt != null ? checkedInAt() : this.checkedInAt,
     activityRecorded: activityRecorded ?? this.activityRecorded,
+    payment: payment ?? this.payment,
   );
 
   MyRegistration toEntity() => MyRegistration(
@@ -188,6 +193,7 @@ class MyRegistrationModel {
     ticketId: ticketId,
     checkedInAt: checkedInAt,
     activityRecorded: activityRecorded,
+    payment: payment,
   );
 }
 

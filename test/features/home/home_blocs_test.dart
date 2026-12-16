@@ -1,7 +1,6 @@
 import 'package:app_elsa_360/core/error/result.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
-import 'package:app_elsa_360/features/home/domain/entities/home_header.dart';
 import 'package:app_elsa_360/features/home/domain/entities/home_failure.dart';
+import 'package:app_elsa_360/features/home/domain/entities/home_highlights.dart';
 import 'package:app_elsa_360/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,16 +10,12 @@ bool _settled(HomeState s) => !s.anyLoading && !s.refreshing;
 
 void main() {
   group('HomeBloc', () {
-    test('carga barra, entreno y destacados', () async {
+    test('carga entreno y destacados', () async {
       final w = HomeWorld();
       final bloc = w.homeBloc();
       final wait = until(bloc.stream, _settled);
       bloc.add(const HomeStarted());
       final s = await wait;
-
-      expect(s.headerStatus, HomeSectionStatus.ready);
-      expect(s.header!.plan.kind, PlanBadgeKind.trial);
-      expect(s.header!.plan.daysLeft, 5);
 
       final training = s.training!;
       expect(training.activeGoal!.goal.name, 'Maratón de Medellín');
@@ -36,8 +31,8 @@ void main() {
       await bloc.close();
     });
 
-    test('cuenta nueva: sin objetivo y plan Free', () async {
-      final w = HomeWorld(activeGoalId: null, tier: SubscriptionTier.free);
+    test('cuenta nueva: sin objetivo', () async {
+      final w = HomeWorld(activeGoalId: null, pro: false);
       final bloc = w.homeBloc();
       final wait = until(bloc.stream, _settled);
       bloc.add(const HomeStarted());
@@ -45,7 +40,6 @@ void main() {
 
       expect(s.training!.hasGoal, isFalse);
       expect(s.training!.isRestDay, isFalse);
-      expect(s.header!.plan.isFree, isTrue);
       await bloc.close();
     });
 
@@ -71,7 +65,6 @@ void main() {
       expect(s.highlightsStatus, HomeSectionStatus.failure);
       expect(s.highlights, isNull);
       expect(s.trainingStatus, HomeSectionStatus.ready);
-      expect(s.headerStatus, HomeSectionStatus.ready);
       expect(s.showTrouble, isTrue);
       await bloc.close();
     });
@@ -79,22 +72,18 @@ void main() {
     test('error total y refrescar lo arregla', () async {
       final w = HomeWorld()
         ..goals.failLoads = true
-        ..home.failAccount = true
         ..home.failHighlights = true;
       final bloc = w.homeBloc();
       var wait = until(bloc.stream, _settled);
       bloc.add(const HomeStarted());
       var s = await wait;
 
-      expect(s.headerStatus, HomeSectionStatus.failure);
       expect(s.trainingStatus, HomeSectionStatus.failure);
       expect(s.highlightsStatus, HomeSectionStatus.failure);
       expect(s.showTrouble, isTrue);
 
       w.goals.failLoads = false;
-      w.home
-        ..failAccount = false
-        ..failHighlights = false;
+      w.home.failHighlights = false;
       final refreshing = until(bloc.stream, (s) => s.refreshing);
       wait = until(bloc.stream, (s) => _settled(s) && !s.anyFailure);
       bloc.add(const HomeRefreshed());
@@ -142,26 +131,13 @@ void main() {
       expect(s2.showTrouble, isFalse);
       await bloc.close();
     });
-
-    test('«Quiero ser Premium» activa Premium y actualiza el chip', () async {
-      final w = HomeWorld(tier: SubscriptionTier.free);
-      final bloc = w.homeBloc();
-      var wait = until(bloc.stream, _settled);
-      bloc.add(const HomeStarted());
-      expect((await wait).header!.plan.isFree, isTrue);
-
-      wait = until(bloc.stream, (s) => !(s.header?.plan.isFree ?? true));
-      bloc.add(const HomePremiumRequested());
-      expect((await wait).header!.plan.kind, PlanBadgeKind.trial);
-      await bloc.close();
-    });
   });
 
   group('repositorio de Inicio', () {
     test('sin conexión devuelve HomeFailure', () async {
-      final w = HomeWorld()..home.failAccount = true;
-      final r = await w.homeRepository.getAccount();
-      expect(r, isA<Err<HomeAccount>>());
+      final w = HomeWorld()..home.failHighlights = true;
+      final r = await w.homeRepository.getHighlights();
+      expect(r, isA<Err<HomeHighlights>>());
       expect((r as Err).failure, const HomeFailure(HomeFailureType.loadFailed));
     });
   });

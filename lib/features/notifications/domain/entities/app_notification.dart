@@ -1,7 +1,17 @@
 import '../../../../core/domain/person_ref.dart';
 
 /// Grupos de avisos que la persona puede apagar en Preferencias (PER-014).
-enum NotificationCategory { social, clubs, events, challenges, training, coach }
+/// `account`: la cuenta y el plan Pro. Siempre activa: no se puede apagar
+/// en preferencias (propuesto).
+enum NotificationCategory {
+  social,
+  clubs,
+  events,
+  challenges,
+  training,
+  coach,
+  account,
+}
 
 /// Qué pasó. Cada tipo tiene su texto (`AppStrings.notification…`) y su
 /// destino (`NotificationRouter`).
@@ -33,7 +43,12 @@ enum NotificationType {
 
   // Entreno y coach
   sessionToday(NotificationCategory.training),
-  coachMessage(NotificationCategory.coach);
+  coachMessage(NotificationCategory.coach),
+
+  // Plan Pro (llegan del servidor de pagos; propuestos)
+  proTrialEnding(NotificationCategory.account),
+  proPaymentConfirmed(NotificationCategory.account),
+  proRenewalFailed(NotificationCategory.account);
 
   const NotificationType(this.category);
   final NotificationCategory category;
@@ -49,6 +64,9 @@ enum NotificationTargetKind {
   challenge,
   session,
   coach,
+
+  /// «Mi plan» (sin id).
+  plan,
 }
 
 class NotificationTarget {

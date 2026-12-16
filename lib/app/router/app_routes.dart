@@ -3,6 +3,8 @@ import '../../features/challenges/presentation/bloc/challenge_detail/challenge_d
     show ChallengeTab;
 import '../../features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart'
     show ClubSection;
+import '../../features/billing/domain/entities/payment.dart';
+import '../../features/billing/domain/entities/pro_feature.dart';
 import '../../features/coach/domain/entities/coach_agent.dart';
 import '../../features/events/domain/entities/event_ticket.dart';
 import '../../features/integrations/domain/entities/integration_provider.dart';
@@ -83,6 +85,13 @@ abstract final class AppRoutes {
   static const tickets = '/mis-qrs';
   static const ticket = '/mis-qrs/entrada';
 
+  /// Pagos y suscripción (Penpot · 14).
+  static const pro = '/pro';
+  static const checkout = '/pro/compra';
+  static const myPlan = '/mi-plan';
+  static const redeemGift = '/mi-plan/canjear';
+  static const restorePurchases = '/mi-plan/restaurar';
+
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
 
@@ -131,6 +140,11 @@ abstract final class AppRoutes {
     checkIn,
     tickets,
     ticket,
+    pro,
+    checkout,
+    myPlan,
+    redeemGift,
+    restorePurchases,
   };
 
   /// Accesibles con cualquier estado (herramientas internas).
@@ -348,4 +362,20 @@ class CheckInArgs {
 class TicketArgs {
   const TicketArgs(this.ticket);
   final EventTicket ticket;
+}
+
+/// Argumentos de [AppRoutes.pro]: la función que se quiso usar, si viene
+/// de un muro (PAG-002).
+class ProArgs {
+  const ProArgs({this.feature});
+  final ProFeature? feature;
+}
+
+/// Argumentos de [AppRoutes.checkout]. Sin [mode] empieza en «Elige cómo
+/// continuar»; [planId] deja un plan elegido.
+class CheckoutArgs {
+  const CheckoutArgs({this.feature, this.mode, this.planId});
+  final ProFeature? feature;
+  final CheckoutMode? mode;
+  final String? planId;
 }

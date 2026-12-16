@@ -37,6 +37,7 @@ abstract final class NotificationRouter {
       NotificationTargetKind.challenge => OpenChallenge(t.id),
       NotificationTargetKind.session => OpenSession(t.id),
       NotificationTargetKind.coach => OpenCoach(t.id),
+      NotificationTargetKind.plan => const OpenMyPlan(),
     };
   }
 
@@ -48,6 +49,7 @@ abstract final class NotificationRouter {
     NotificationCategory.challenges => AppSection.communityChallenges,
     NotificationCategory.training => AppSection.training,
     NotificationCategory.coach => AppSection.coach,
+    NotificationCategory.account => AppSection.home,
   };
 
   /// Al tocar un push o un recordatorio: sin sesión, se guarda el destino.

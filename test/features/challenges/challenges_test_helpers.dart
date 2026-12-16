@@ -27,9 +27,7 @@ import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_d
 import 'package:app_elsa_360/features/goals/domain/entities/goal.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/session.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/get_sessions_between.dart';
-import 'package:app_elsa_360/features/goals/domain/usecases/get_subscription_tier.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/mark_session_done.dart';
-import 'package:app_elsa_360/features/goals/domain/usecases/start_premium.dart';
 import 'package:app_elsa_360/features/goals/domain/usecases/watch_session_changes.dart';
 import 'package:app_elsa_360/features/integrations/data/datasources/fake_integrations_remote_data_source.dart';
 import 'package:app_elsa_360/features/integrations/data/datasources/health_data_source.dart';
@@ -189,8 +187,7 @@ class ChallengesWorld {
   );
   ChallengeRankingBloc ranking() => _closing(
     ChallengeRankingBloc(
-      getRanking: GetChallengeRanking(repository, GetSubscriptionTier(goals)),
-      startPremium: StartPremium(goals),
+      getRanking: GetChallengeRanking(repository, clubs.billing.has),
       watchChallenges: watch,
     ),
   );

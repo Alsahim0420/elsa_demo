@@ -3,7 +3,6 @@ import 'package:app_elsa_360/core/l10n/app_strings.dart';
 import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/auth/presentation/pages/login_page.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/home/data/datasources/fake_home_remote_data_source.dart';
 import 'package:app_elsa_360/features/home/presentation/pages/home_shell_page.dart';
 import 'package:app_elsa_360/features/home/presentation/widgets/home_top_bar.dart';
@@ -14,6 +13,7 @@ import 'package:app_elsa_360/features/onboarding/domain/entities/basic_profile.d
 import 'package:app_elsa_360/features/onboarding/domain/entities/integration.dart';
 import 'package:app_elsa_360/features/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:app_elsa_360/features/social/data/datasources/fake_social_remote_data_source.dart';
+import 'package:app_elsa_360/features/billing/data/datasources/fake_billing_data_sources.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +33,6 @@ void main() {
     local = InMemoryOnboardingLocalDataSource();
     goals = FakeGoalsRemoteDataSource(
       latency: Duration.zero,
-      tier: SubscriptionTier.premium,
       activeGoalId: activeGoalId,
     );
     home = FakeHomeRemoteDataSource(latency: Duration.zero);
@@ -41,6 +40,10 @@ void main() {
     await initTestDependencies(
       onboardingLocal: local,
       goalsRemote: goals,
+      billingRemote: FakeBillingRemoteDataSource(
+        latency: Duration.zero,
+        scenario: BillingScenario.trial,
+      ),
       homeRemote: home,
       socialRemote: social,
     );
@@ -99,7 +102,8 @@ void main() {
     await tester.runAsync(setUpWorld);
     await signIn(tester);
 
-    expect(find.text(s.homePlanTrial(5)), findsOneWidget);
+    // Prueba de 7 días con 5 por delante (simulador de pagos).
+    expect(find.text(s.proChipTrial(5)), findsOneWidget);
     expect(
       find.descendant(of: find.byType(HomeTopBar), matching: find.text('7')),
       findsOneWidget,

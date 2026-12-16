@@ -1,54 +1,37 @@
-import '../../domain/entities/home_header.dart';
-import '../models/home_account_model.dart';
 import '../models/home_highlights_model.dart';
 import 'home_exception.dart';
 import 'home_remote_data_source.dart';
 
 /// Servidor simulado de Inicio, con los datos de Penpot (INI-002):
 ///
-/// - Premium en prueba con 5 días ([premiumPeriod], [premiumDaysLeft]). Las
-///   notificaciones sin leer vienen de `features/notifications`.
+/// - El plan (chip) sale de `features/billing` y las notificaciones sin leer
+///   de `features/notifications`.
 /// - Próximo evento «Gran Fondo Medellín» en 12 días ([eventInDays];
 ///   `null` sin evento). Con [eventInRaceWindow] la carrera ya está en la
 ///   ventana del plan de carrera.
 /// - «Tu coach dice»: [coachMessage].
-/// - [failAccount] y [failHighlights] hacen fallar cada parte, para ver los
-///   errores por sección. El feed tiene su propio servidor (`social`).
+/// - [failHighlights] hace fallar los destacados, para ver el error de la
+///   sección. El feed tiene su propio servidor (`social`).
 class FakeHomeRemoteDataSource implements HomeRemoteDataSource {
   FakeHomeRemoteDataSource({
     this.latency = const Duration(milliseconds: 600),
-    this.premiumPeriod = PremiumPeriod.trial,
-    this.premiumDaysLeft = 5,
     this.eventInDays = 12,
     this.eventInRaceWindow = false,
     this.coachMessage = '¡Vamos con todo! Vas al día con tu plan…',
-    this.failAccount = false,
     this.failHighlights = false,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
   final Duration latency;
-  PremiumPeriod premiumPeriod;
-  int premiumDaysLeft;
   int? eventInDays;
   bool eventInRaceWindow;
   String coachMessage;
-  bool failAccount;
   bool failHighlights;
   final DateTime Function() _now;
 
   Future<void> _load(bool fail) async {
     if (latency > Duration.zero) await Future<void>.delayed(latency);
     if (fail) throw const HomeException(HomeException.network);
-  }
-
-  @override
-  Future<HomeAccountModel> fetchAccount() async {
-    await _load(failAccount);
-    return HomeAccountModel(
-      premiumPeriod: premiumPeriod,
-      premiumDaysLeft: premiumDaysLeft,
-    );
   }
 
   @override

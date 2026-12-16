@@ -2,7 +2,8 @@ import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_d
 import 'package:app_elsa_360/features/goals/data/datasources/goals_athlete_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
 import 'package:app_elsa_360/features/goals/data/repositories/goals_repository_impl.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
+
+import '../billing/billing_test_helpers.dart';
 
 /// Jueves 10 de diciembre de 2026, 9:00 (como en Penpot).
 final testNow = DateTime(2026, 12, 10, 9);
@@ -43,16 +44,19 @@ class StubAthlete implements GoalsAthleteDataSource {
   String? currentPlanName;
 }
 
-/// Repositorio real con fuentes simuladas sin latencia.
+/// Repositorio real con fuentes simuladas sin latencia. El simulador lee
+/// Pro de [billing] (Freemium por defecto; `billing.setPro(true)` compra).
 class GoalsWorld {
-  GoalsWorld({SubscriptionTier tier = SubscriptionTier.free})
-    : remote = FakeGoalsRemoteDataSource(
-        latency: Duration.zero,
-        tier: tier,
-        now: () => testNow,
-      );
+  GoalsWorld({bool pro = false}) : billing = StubBilling(pro: pro) {
+    remote = FakeGoalsRemoteDataSource(
+      latency: Duration.zero,
+      isPro: () => billing.pro,
+      now: () => testNow,
+    );
+  }
 
-  final FakeGoalsRemoteDataSource remote;
+  final StubBilling billing;
+  late final FakeGoalsRemoteDataSource remote;
   final gpx = FakeGpxFileSource();
   final athlete = StubAthlete();
 

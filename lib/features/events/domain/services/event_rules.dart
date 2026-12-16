@@ -8,9 +8,6 @@ abstract final class EventRules {
   /// La puerta abre 2 horas antes.
   static const checkInBefore = Duration(hours: 2);
 
-  /// Con Free: un evento propio por venir (EVT-MOV-02).
-  static const freeOwnEvents = 1;
-
   static const maxRules = 10;
   static const maxSponsors = 5;
   static const maxNameLength = 80;

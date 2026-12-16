@@ -34,6 +34,7 @@ import 'package:app_elsa_360/features/training/data/datasources/fake_training_re
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:app_elsa_360/features/billing/data/datasources/fake_billing_data_sources.dart';
 
 /// Dependencias simuladas sin latencia (el progreso del onboarding se
 /// guarda en memoria).
@@ -65,6 +66,10 @@ Future<void> initTestDependencies({
   FakePushNotificationsDataSource? pushNotifications,
   FakeLocalRemindersDataSource? localReminders,
   NotificationsLocalDataSource? notificationsLocal,
+  FakeBillingRemoteDataSource? billingRemote,
+  FakeExternalPayments? externalPayments,
+  FakeStorePurchases? storePurchases,
+  DateTime Function()? billingNow,
 }) {
   final clubs =
       clubsRemote ?? FakeClubsRemoteDataSource(latency: Duration.zero);
@@ -140,6 +145,14 @@ Future<void> initTestDependencies({
     notificationsLocal:
         notificationsLocal ?? InMemoryNotificationsLocalDataSource(),
     notificationArrivalAfter: null,
+    // Freemium por defecto: cada prueba de Pro elige su caso.
+    billingRemote:
+        billingRemote ??
+        FakeBillingRemoteDataSource(latency: Duration.zero, now: billingNow),
+    externalPayments:
+        externalPayments ?? FakeExternalPayments(latency: Duration.zero),
+    storePurchases: storePurchases ?? FakeStorePurchases(),
+    billingNow: billingNow,
   );
 }
 

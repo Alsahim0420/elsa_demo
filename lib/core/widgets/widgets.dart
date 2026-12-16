@@ -37,6 +37,7 @@ export 'elsa_notification.dart';
 export 'elsa_option_group.dart';
 export 'elsa_page_scaffold.dart';
 export 'elsa_pressable.dart';
+export 'elsa_pro.dart';
 export 'elsa_profile.dart';
 export 'elsa_progress.dart';
 export 'elsa_readiness_scale.dart';

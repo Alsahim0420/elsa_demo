@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
@@ -12,7 +14,7 @@ import '../widgets/goals_page_scaffold.dart';
 import '../widgets/goals_texts.dart';
 import '../widgets/race_date_picker.dart';
 
-/// `OBJ-019/014 · Plan de carrera` (Premium) y `OBJ-020 · Vista previa y
+/// `OBJ-019/014 · Plan de carrera` (Pro) y `OBJ-020 · Vista previa y
 /// paywall` (Free).
 class RacePlanPage extends StatelessWidget {
   const RacePlanPage({super.key, required this.args, this.onToggleTheme});
@@ -38,11 +40,8 @@ class _RacePlanView extends StatelessWidget {
     final bloc = context.read<RacePlanBloc>();
     return BlocConsumer<RacePlanBloc, RacePlanState>(
       listenWhen: (a, b) =>
-          a.action == RacePlanAction.upgrading &&
-          b.action == RacePlanAction.none &&
-          b.isPremium,
-      listener: (context, _) =>
-          showElsaToast(context, message: s.premiumActivated),
+          !a.isPro && b.isPro && b.status == RacePlanStatus.ready,
+      listener: (context, _) => showElsaToast(context, message: s.proUnlocked),
       builder: (context, state) => GoalsPageScaffold(
         title: state.plan?.goalName ?? s.racePlanTitle,
         onToggleTheme: onToggleTheme,
@@ -53,7 +52,7 @@ class _RacePlanView extends StatelessWidget {
             onRetry: () => bloc.add(RacePlanStarted(state.goalId)),
           ),
           RacePlanStatus.ready =>
-            state.isPremium
+            state.isPro
                 ? _PremiumPlan(state: state)
                 : _PreviewPlan(state: state),
         },
@@ -259,12 +258,11 @@ class _PreviewPlan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
-    final bloc = context.read<RacePlanBloc>();
     final plan = state.plan!;
     final failure = s.goalFailure(state.failure);
     void info(String message) =>
         showElsaToast(context, message: message, status: ElsaStatus.info);
-    void premium() => bloc.add(const RacePlanPremiumRequested());
+    void premium() => requestPro(context, ProFeature.racePlans);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

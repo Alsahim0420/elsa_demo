@@ -1,8 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/error/result.dart';
-import '../../../../../core/usecase/usecase.dart';
-import '../../../../goals/domain/usecases/start_premium.dart';
 import '../../../domain/entities/club.dart';
 import '../../../domain/entities/club_failure.dart';
 import '../../../domain/entities/club_member.dart';
@@ -31,16 +29,8 @@ class ClubActionsBloc extends Bloc<ClubActionsEvent, ClubActionsState> {
     required this._removeMember,
     required this._answerRequest,
     required this._invite,
-    required this._startPremium,
   }) : super(const ClubActionsState()) {
     on<ClubJoinRequested>((e, emit) => _onJoin(e.club, emit));
-    on<ClubPremiumAccepted>((e, emit) async {
-      if (await _startPremium(const NoParams()) is Ok) {
-        await _onJoin(e.club, emit);
-      } else {
-        emit(state.notify(ClubNotice.actionFailed));
-      }
-    });
     on<ClubRequestCancelled>(
       (e, emit) => _run(
         emit,
@@ -101,7 +91,6 @@ class ClubActionsBloc extends Bloc<ClubActionsEvent, ClubActionsState> {
   final RemoveClubMember _removeMember;
   final AnswerJoinRequest _answerRequest;
   final InviteToClub _invite;
-  final StartPremium _startPremium;
 
   /// Al pedir entrada a uno privado no hay aviso: la pantalla del club ya
   /// dice que el administrador debe aprobarla.

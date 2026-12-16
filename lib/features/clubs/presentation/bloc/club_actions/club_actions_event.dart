@@ -10,12 +10,6 @@ final class ClubJoinRequested extends ClubActionsEvent {
   final Club club;
 }
 
-/// «Quiero ser Premium» al llegar al límite de clubes: lo activa y entra.
-final class ClubPremiumAccepted extends ClubActionsEvent {
-  const ClubPremiumAccepted(this.club);
-  final Club club;
-}
-
 final class ClubRequestCancelled extends ClubActionsEvent {
   const ClubRequestCancelled(this.club);
   final Club club;

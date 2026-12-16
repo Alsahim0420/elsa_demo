@@ -27,7 +27,8 @@ final class RacePlanDateSubmitted extends RacePlanEvent {
   final DateTime date;
 }
 
-/// «Hazte Premium» (simulado: se activa al instante).
-final class RacePlanPremiumRequested extends RacePlanEvent {
-  const RacePlanPremiumRequested();
+/// Cambiaron los derechos (se compró Pro, terminó la prueba…).
+final class _EntitlementsChanged extends RacePlanEvent {
+  const _EntitlementsChanged(this.entitlements);
+  final Entitlements entitlements;
 }

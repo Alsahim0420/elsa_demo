@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/billing/presentation/pages/checkout_page.dart';
+import '../../features/billing/presentation/pages/my_plan_page.dart';
+import '../../features/billing/presentation/pages/pro_page.dart';
+import '../../features/billing/presentation/pages/redeem_gift_page.dart';
+import '../../features/billing/presentation/pages/restore_page.dart';
 import '../../features/challenges/presentation/pages/challenge_form_page.dart';
 import '../../features/challenges/presentation/pages/challenge_page.dart';
 import '../../features/clubs/presentation/pages/club_benefit_page.dart';
@@ -200,6 +205,16 @@ class AppRouter {
     AppRoutes.challengeForm when args is ChallengeFormArgs => ChallengeFormPage(
       args: args,
     ),
+    AppRoutes.pro => ProPage(
+      args: args is ProArgs ? args : const ProArgs(),
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.checkout => CheckoutPage(
+      args: args is CheckoutArgs ? args : const CheckoutArgs(),
+    ),
+    AppRoutes.myPlan => MyPlanPage(onToggleTheme: onToggleTheme),
+    AppRoutes.redeemGift => const RedeemGiftPage(),
+    AppRoutes.restorePurchases => const RestorePage(),
     // Sin argumentos (p. ej. enlace roto): a Inicio.
     AppRoutes.club ||
     AppRoutes.clubMembers ||

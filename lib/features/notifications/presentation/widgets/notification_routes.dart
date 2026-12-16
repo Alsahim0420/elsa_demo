@@ -59,6 +59,7 @@ NotificationRoute notificationRoute(NotificationDestination d) => switch (d) {
     AppRoutes.coachChat,
     arguments: CoachChatArgs(agentId: agentId, origin: CoachOrigin.home),
   ),
+  OpenMyPlan() => const NotificationRoute(AppRoutes.myPlan),
   OpenSection(:final section, :final unavailable) => NotificationRoute(
     AppRoutes.home,
     arguments: _homeArgs(section),

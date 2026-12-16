@@ -21,8 +21,10 @@ import 'package:app_elsa_360/features/coach/domain/validators/coach_validators.d
 import 'package:app_elsa_360/core/usecase/usecase.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/domain/entities/session.dart';
-import 'package:app_elsa_360/features/goals/domain/entities/subscription.dart';
 import 'package:app_elsa_360/features/goals/domain/repositories/goals_repository.dart';
+import 'package:app_elsa_360/features/billing/data/datasources/fake_billing_data_sources.dart';
+import 'package:app_elsa_360/features/billing/domain/repositories/billing_repository.dart';
+import 'package:app_elsa_360/features/profile/domain/repositories/profile_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../auth/auth_test_helpers.dart';
@@ -34,7 +36,7 @@ void main() {
   late FakeGoalsRemoteDataSource goalsRemote;
 
   Future<void> world({
-    SubscriptionTier tier = SubscriptionTier.premium,
+    bool pro = true,
     bool failSaves = false,
     int usedToday = 0,
   }) async {
@@ -45,14 +47,21 @@ void main() {
     );
     goalsRemote = FakeGoalsRemoteDataSource(
       latency: Duration.zero,
-      tier: tier,
       activeGoalId: 'g-medellin',
       failSaves: failSaves,
     );
     await initTestDependencies(
       coachRemote: coachRemote,
       goalsRemote: goalsRemote,
+      billingRemote: FakeBillingRemoteDataSource(
+        latency: Duration.zero,
+        scenario: pro ? BillingScenario.proAnnual : BillingScenario.freemium,
+      ),
     );
+    // Sin Inicio nadie entra ni carga el plan: se hace aquí (el plan es
+    // de cada persona).
+    await sl<ProfileRepository>().load('u-google', name: 'Laura Gómez');
+    await sl<BillingRepository>().refresh();
   }
 
   Future<List<CoachReplyEvent>> send(String text, {String id = 'u-1'}) =>
@@ -165,7 +174,7 @@ void main() {
 
   group('cupo', () {
     test('Free: 1 mensaje al día; el segundo da quota_exceeded', () async {
-      await world(tier: SubscriptionTier.free);
+      await world(pro: false);
       final first = await send('hola');
       expect((first.last as CoachReplyDone).quota.exhausted, isTrue);
 
@@ -176,7 +185,7 @@ void main() {
       expect(f.quota!.isPremium, isFalse);
     });
 
-    test('Premium: 15 al día', () async {
+    test('Pro: 15 al día', () async {
       await world(usedToday: 15);
       final f = failureOf(await send('hola'))!;
       expect(f.type, CoachFailureType.quotaExceeded);
@@ -244,7 +253,7 @@ void main() {
   });
 
   group('contexto', () {
-    test('Premium y la sesión de hoy; con id, esa sesión', () async {
+    test('Pro y la sesión de hoy; con id, esa sesión', () async {
       await world();
       final ctx = await sl<ReadCoachContext>()(CoachOrigin.home, null);
       expect(ctx.premium, isTrue);
@@ -296,8 +305,8 @@ void main() {
       },
     );
 
-    test('mover no pide Premium', () async {
-      await world(tier: SubscriptionTier.free);
+    test('mover no pide Pro', () async {
+      await world(pro: false);
       final before = await today();
       final next = before.date.add(const Duration(days: 1));
       final r = await sl<AcceptPlanProposal>()(

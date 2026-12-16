@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../billing/domain/entities/pro_feature.dart';
+import '../../../billing/presentation/widgets/pro_sheets.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
@@ -137,6 +139,20 @@ class _FormViewState extends State<_FormView> {
               );
             } else {
               nav.pop();
+            }
+          },
+        ),
+        // Límite de eventos propios en Freemium: el muro de Pro y, si
+        // compra, vuelve a guardar.
+        BlocListener<EventFormBloc, EventFormState>(
+          listenWhen: (a, b) =>
+              a.failure != b.failure &&
+              b.failure?.type == EventFailureType.planLimit,
+          listener: (context, state) async {
+            final bloc = context.read<EventFormBloc>();
+            if (await requestPro(context, ProFeature.events) &&
+                !bloc.isClosed) {
+              bloc.add(const EventFormSubmitted());
             }
           },
         ),

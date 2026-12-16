@@ -1,7 +1,6 @@
 import 'package:app_elsa_360/core/domain/person_ref.dart';
 import 'package:app_elsa_360/core/error/result.dart';
 import 'package:app_elsa_360/core/l10n/app_strings.dart';
-import 'package:app_elsa_360/core/usecase/usecase.dart';
 import 'package:app_elsa_360/core/widgets/widgets.dart';
 import 'package:app_elsa_360/features/clubs/data/datasources/clubs_exception.dart';
 import 'package:app_elsa_360/features/clubs/data/models/club_models.dart';
@@ -19,7 +18,6 @@ import 'package:app_elsa_360/features/clubs/domain/usecases/remove_club_member.d
 import 'package:app_elsa_360/features/clubs/domain/usecases/update_club.dart';
 import 'package:app_elsa_360/features/clubs/domain/validators/club_validators.dart';
 import 'package:app_elsa_360/features/clubs/presentation/widgets/club_texts.dart';
-import 'package:app_elsa_360/features/goals/domain/usecases/start_premium.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'clubs_test_helpers.dart';
@@ -274,13 +272,13 @@ void main() {
     late ClubsWorld w;
     setUp(() => w = ClubsWorld());
 
-    test('unirse: el plan Free llega a 5 y Premium no tiene límite', () async {
+    test('unirse: el plan Freemium llega a 5 y Pro no tiene límite', () async {
       expect((await w.repository.countMemberships()).ok, 4);
       expect(await w.join(await w.club(ClubsFake.uciId)), isA<Ok<void>>());
       final trail = await w.club(ClubsFake.trailId);
       expect(await w.join(trail), failsWith(ClubFailureType.planLimit));
       expect((await w.club(ClubsFake.trailId)).standing, ClubStanding.none);
-      await StartPremium(w.goals)(const NoParams());
+      w.billing.setPro(true);
       expect(await w.join(trail), isA<Ok<void>>());
     });
 

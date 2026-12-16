@@ -121,6 +121,13 @@ MyRegistrationModel _$MyRegistrationModelFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['checked_in_at'] as String),
       activityRecorded: json['activity_recorded'] as bool? ?? false,
+      payment:
+          $enumDecodeNullable(
+            _$EventPaymentStateEnumMap,
+            json['payment'],
+            unknownValue: EventPaymentState.none,
+          ) ??
+          EventPaymentState.none,
     );
 
 Map<String, dynamic> _$MyRegistrationModelToJson(
@@ -132,6 +139,7 @@ Map<String, dynamic> _$MyRegistrationModelToJson(
   'ticket_id': instance.ticketId,
   'checked_in_at': instance.checkedInAt?.toIso8601String(),
   'activity_recorded': instance.activityRecorded,
+  'payment': _$EventPaymentStateEnumMap[instance.payment]!,
 };
 
 const _$RegistrationStatusEnumMap = {
@@ -145,6 +153,12 @@ const _$EventAttendanceEnumMap = {
   EventAttendance.unconfirmed: 'unconfirmed',
   EventAttendance.going: 'going',
   EventAttendance.notGoing: 'notGoing',
+};
+
+const _$EventPaymentStateEnumMap = {
+  EventPaymentState.none: 'none',
+  EventPaymentState.pending: 'pending',
+  EventPaymentState.failed: 'failed',
 };
 
 EventModel _$EventModelFromJson(Map<String, dynamic> json) => EventModel(

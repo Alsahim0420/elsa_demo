@@ -50,10 +50,9 @@ import 'package:app_elsa_360/features/events/domain/usecases/watch_events.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/features/goals/data/datasources/gpx_file_source.dart';
 import 'package:app_elsa_360/features/goals/data/repositories/goals_repository_impl.dart';
-import 'package:app_elsa_360/features/goals/domain/usecases/get_subscription_tier.dart';
-import 'package:app_elsa_360/features/goals/domain/usecases/start_premium.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../billing/billing_test_helpers.dart';
 import '../goals/goals_test_helpers.dart';
 
 export '../goals/goals_test_helpers.dart' show testNow, until;
@@ -131,7 +130,10 @@ class ClubsWorld {
     athlete: StubAthlete(),
   );
   late final watch = WatchClubs(repository);
-  late final join = JoinClub(repository, GetSubscriptionTier(goals));
+
+  /// Freemium; `billing.setPro(true)` simula la compra.
+  final billing = StubBilling();
+  late final join = JoinClub(repository, billing.has);
 
   /// Deja que los cambios ya publicados lleguen a quien escucha.
   static Future<void> flush() => Future<void>.delayed(Duration.zero);
@@ -194,7 +196,6 @@ class ClubsWorld {
       removeMember: RemoveClubMember(repository),
       answerRequest: AnswerJoinRequest(repository),
       invite: InviteToClub(repository),
-      startPremium: StartPremium(goals),
     ),
   );
   ClubFormBloc form() => _closing(
