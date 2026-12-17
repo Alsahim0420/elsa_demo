@@ -3,6 +3,7 @@
 enum AppEnvironment {
   /// Sin `.env`: acceso simulado (desarrollo local y tests).
   local,
+  dev,
   qa,
   prod,
 }
@@ -66,7 +67,11 @@ class CognitoConfig {
 
 /// Configuración de la app leída de las variables de compilación.
 class AppConfig {
-  const AppConfig({required this.environment, required this.cognito});
+  const AppConfig({
+    required this.environment,
+    required this.cognito,
+    this.apiBaseUrl = '',
+  });
 
   factory AppConfig.fromEnvironment() {
     const env = String.fromEnvironment('APP_ENV');
@@ -76,6 +81,7 @@ class AppConfig {
     );
     return AppConfig(
       environment: switch (env) {
+        'dev' => AppEnvironment.dev,
         'qa' => AppEnvironment.qa,
         'prod' => AppEnvironment.prod,
         _ => AppEnvironment.local,
@@ -91,11 +97,29 @@ class AppConfig {
             .where((s) => s.isNotEmpty)
             .toList(),
       ),
+      apiBaseUrl: const String.fromEnvironment('API_BASE_URL'),
     );
   }
 
   final AppEnvironment environment;
   final CognitoConfig cognito;
+
+  /// URL base de las APIs del backend (`API_BASE_URL`): dev
+  /// `https://api.dev.elsa360.com`, QA `https://api.qa.elsa360.com` y prod
+  /// `https://api.elsa360.com`. Vacía en `local` (todo simulado).
+  final String apiBaseUrl;
+
+  /// [apiBaseUrl] sin la barra final; las rutas se agregan con `/…`.
+  Uri get apiBaseUri => Uri.parse(apiBaseUrl.replaceFirst(RegExp(r'/+$'), ''));
+
+  /// URL de un endpoint: `api('/me/club/balance')`.
+  Uri api(String path, [Map<String, String>? query]) {
+    final base = apiBaseUri;
+    return base.replace(
+      path: '${base.path}${path.startsWith('/') ? path : '/$path'}',
+      queryParameters: query,
+    );
+  }
 
   /// ¿Se usa Cognito real? En `local` se usa el acceso simulado.
   bool get usesCognito => environment != AppEnvironment.local;
@@ -104,6 +128,13 @@ class AppConfig {
   /// publicar por error una build con el acceso simulado.
   void validate() {
     if (!usesCognito) return;
+    final api = Uri.tryParse(apiBaseUrl);
+    if (api == null || api.scheme != 'https' || api.host.isEmpty) {
+      throw StateError(
+        'API_BASE_URL falta o no es https para ${environment.name}. '
+        'Revisa .env.${environment.name} (ver .env.example).',
+      );
+    }
     if (!cognito.isConfigured) {
       throw StateError(
         'Faltan variables de Cognito para ${environment.name}. '

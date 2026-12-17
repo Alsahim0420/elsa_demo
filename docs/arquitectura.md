@@ -255,12 +255,22 @@ Se eligen en compilación con `--dart-define-from-file` (nativo de Flutter, sin 
 
 ```bash
 flutter run                                  # local: acceso simulado
+flutter run --dart-define-from-file=.env.dev # dev: Cognito real (faltan sus datos)
 flutter run --dart-define-from-file=.env.qa  # QA: Cognito real
 flutter run --dart-define-from-file=.env.prod
 ```
 
-- Variables (ver [`.env.example`](../.env.example)): `APP_ENV`, `COGNITO_REGION`, `COGNITO_USER_POOL_ID`, `COGNITO_APP_CLIENT_ID`, `COGNITO_DOMAIN`, `COGNITO_REDIRECT_URI`, `COGNITO_SCOPES`.
-- `AppConfig.fromEnvironment()` las lee; `validate()` hace fallar el arranque si un ambiente real está incompleto o si el callback no usa el esquema `elsa360://`.
+- Variables (ver [`.env.example`](../.env.example)): `APP_ENV` (`dev`, `qa` o `prod`), `API_BASE_URL`, `COGNITO_REGION`, `COGNITO_USER_POOL_ID`, `COGNITO_APP_CLIENT_ID`, `COGNITO_DOMAIN`, `COGNITO_REDIRECT_URI`, `COGNITO_SCOPES`.
+- `AppConfig.fromEnvironment()` las lee; `validate()` hace fallar el arranque si un ambiente real está incompleto, si `API_BASE_URL` no es https o si el callback no usa el esquema `elsa360://`.
+- URL de las APIs (`AppConfig.apiBaseUrl`; `config.api('/ruta')` arma cada endpoint):
+
+| Ambiente | `API_BASE_URL` |
+|---|---|
+| dev | `https://api.dev.elsa360.com` |
+| QA | `https://api.qa.elsa360.com` |
+| prod | `https://api.elsa360.com` |
+
+  Hoy ningún feature la usa: todas las fuentes remotas siguen simuladas. Cuando se conecte un feature, su `RemoteDataSource` real recibe `AppConfig` por la DI y arma las rutas del contrato de su sección.
 - Los `.env.*` reales **no se versionan** (`.gitignore`); solo `.env.example`. En VS Code hay configuraciones de lanzamiento por ambiente en `.vscode/launch.json`.
 - QA usa el callback `elsa360://elsa360.com/grant` (ya registrado en el App Client). El esquema `elsa360` está registrado en `AndroidManifest.xml` (`CallbackActivity` de `flutter_web_auth_2`); iOS no necesita configuración.
 

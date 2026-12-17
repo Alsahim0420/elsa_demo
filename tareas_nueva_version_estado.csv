@@ -57,3 +57,13 @@ CLB-MOV-07,CLB,Seguir pedidos y pedir devoluciones,Sin empezar,Módulo Club ELSA
 CLB-MOV-08,CLB,Canjear el bono de carrera y ver el código con su vigencia,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hv,https://app.clickup.com/t/1dfmnrzj4hv
 CLB-MOV-09,CLB,Mostrar los beneficios de nivel y la ventana de la salida gratis,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hw,https://app.clickup.com/t/1dfmnrzj4hw
 CLB-MOV-10,CLB,Invitar con un enlace de referido y ver los puntos ganados por referidos,Sin empezar,Módulo Club ELSA (18),1dfmnrzj4hx,https://app.clickup.com/t/1dfmnrzj4hx
+ACC-MOV-01,ACC,Construir la pantalla de entrada,Casi hecha,Confirmar si se quita «ELSA360» bajo el logo; habilitar Apple en Cognito QA,1dfmnrzj4dw,https://app.clickup.com/t/1dfmnrzj4dw
+MIG-APP-01,MIG,La app móvil sale en las tiendas como actualización de V1,Sin empezar,Por definir,1dfmnrzj55q,https://app.clickup.com/t/1dfmnrzj55q
+,App Comunidad,Cerrar la maquetación móvil y conectar la app al backend de la nueva versión,A medias,Maquetación casi completa (falta Staff); conexión al backend sin empezar,1dfmnrzjp5q,https://app.clickup.com/t/1dfmnrzjp5q
+,App Comunidad,Enviar a Jorge y a Will la lista de relojes que faltan para probar la app móvil,Sin empezar,,1dfmnrzjp5n,https://app.clickup.com/t/1dfmnrzjp5n
+,App Comunidad,Mandar al grupo de tech la lista de accesos y secretos que faltan para la app móvil y destrabarlos,Sin empezar,,1dfmnrzgpxp,https://app.clickup.com/t/1dfmnrzgpxp
+,App Comunidad,Listar por vista los endpoints que necesita la app móvil y pedírselos a backend,A medias,Los contratos por módulo están en la guía de arquitectura; falta armar la lista por vista y enviarla,1dfmnrzdjt6,https://app.clickup.com/t/1dfmnrzdjt6
+,App Comunidad,"Corregir las fallas de objetivos que mostró Jorge: falta la Media Maratón Andina, bucle al reinscribirse y elementos sin función",Sin empezar,,1dfmnrzdcme,https://app.clickup.com/t/1dfmnrzdcme
+,App Comunidad,Enviarle a Juanda el mapa de navegación y el mockup detallado de la interfaz móvil,Sin empezar,,1dfmnrzdcm8,https://app.clickup.com/t/1dfmnrzdcm8
+T39,App Comunidad,Frente dedicado a Apple Health y luego Google Health (runners sin Garmin/Polar/Strava); anticipar GPS propio en la arquitectura,Sin empezar,,86e3uhhe3,https://app.clickup.com/t/86e3uhhe3
+T30,App Comunidad,"Estrategia de migración Legacy → app nueva para los ~5.000 registrados: activos por script, resto por campaña de reactivación; qué se necesita para elsa360.com; bug de doble cuenta al conectar Garmin",Sin empezar,,86e3uhhdg,https://app.clickup.com/t/86e3uhhdg

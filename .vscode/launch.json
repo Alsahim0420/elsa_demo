@@ -8,6 +8,13 @@
       "program": "lib/main.dart"
     },
     {
+      "name": "ELSA · Dev",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=.env.dev"]
+    },
+    {
       "name": "ELSA · QA",
       "request": "launch",
       "type": "dart",

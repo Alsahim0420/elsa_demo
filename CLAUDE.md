@@ -28,6 +28,7 @@ flutter test                          # suite completa
 flutter analyze
 dart run build_runner build           # tras cambiar modelos
 python3 tool/generate_app_icons.py    # icono y arranque nativos desde assets/logos/
+flutter run --dart-define-from-file=.env.dev  # dev (api.dev.elsa360.com; faltan datos de Cognito)
 flutter run --dart-define-from-file=.env.qa   # Cognito real (QA)
 flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
 ```
