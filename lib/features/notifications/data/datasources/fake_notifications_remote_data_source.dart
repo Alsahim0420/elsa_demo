@@ -37,6 +37,10 @@ import 'push_notifications_data_source.dart';
 /// pagos; aquí se prueban con `simulateArrival(type: …)` y llevan a «Mi
 /// plan». No están en la bandeja inicial.
 ///
+/// **Club ELSA**: puntos por vencer, nuevo nivel, pedido enviado y
+/// devolución aprobada también los manda el backend; con `simulateArrival`
+/// llevan a «Por vencer», «Beneficios de nivel» y al pedido 1058.
+///
 /// **Recordatorios**: la sesión de hoy a las 6:00 p. m., «Rodada ELSA x
 /// Ālma» un día antes y «Rodar 20 km» dos días antes de terminar.
 ///
@@ -131,15 +135,30 @@ class FakeNotificationsRemoteDataSource
       type: type,
       createdAt: _now(),
       actor: const NotificationActorModel(id: 'a-julian', name: 'Julián Mora'),
-      target: type.category == NotificationCategory.account
-          ? const NotificationTargetModel(
-              kind: NotificationTargetKind.plan,
-              id: 'plan',
-            )
-          : NotificationTargetModel(
-              kind: NotificationTargetKind.post,
-              id: 'mine-${me.id}-1',
-            ),
+      target: switch (type) {
+        NotificationType.clubPointsExpiring => const NotificationTargetModel(
+          kind: NotificationTargetKind.clubPoints,
+          id: 'club',
+        ),
+        NotificationType.clubLevelUp => const NotificationTargetModel(
+          kind: NotificationTargetKind.clubBenefits,
+          id: 'club',
+        ),
+        NotificationType.clubOrderShipped ||
+        NotificationType.clubReturnApproved => const NotificationTargetModel(
+          kind: NotificationTargetKind.order,
+          id: 'o-1058',
+        ),
+        _ when type.category == NotificationCategory.account =>
+          const NotificationTargetModel(
+            kind: NotificationTargetKind.plan,
+            id: 'plan',
+          ),
+        _ => NotificationTargetModel(
+          kind: NotificationTargetKind.post,
+          id: 'mine-${me.id}-1',
+        ),
+      },
     );
     _of(me).insert(0, n);
     final json = n.toJson();

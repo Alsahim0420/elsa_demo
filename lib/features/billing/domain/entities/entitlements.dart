@@ -34,7 +34,8 @@ class Entitlements {
     ProFeature.planAdjustments ||
     ProFeature.sendToDevice ||
     ProFeature.fullRanking ||
-    ProFeature.proPricing => pro,
+    ProFeature.proPricing ||
+    ProFeature.clubBenefits => pro,
     ProFeature.nutritionCoach => nutritionCoach,
     ProFeature.trainingPlans ||
     ProFeature.coachMessages ||

@@ -45,8 +45,7 @@ class StaffFailure extends Failure {
   final StaffFailureType type;
 
   @override
-  bool operator ==(Object other) =>
-      other is StaffFailure && other.type == type;
+  bool operator ==(Object other) => other is StaffFailure && other.type == type;
 
   @override
   int get hashCode => type.hashCode;

@@ -728,6 +728,15 @@ class FakeExternalPayments implements ExternalPaymentsDataSource {
     if (closeCheckout) return null;
     return 'stripe_$planId';
   }
+
+  @override
+  Future<bool> openOrderCheckout(String reference, int amount) async {
+    await _wait();
+    if (failGateway) {
+      throw const BillingException(BillingException.gatewayFailed);
+    }
+    return !closeCheckout;
+  }
 }
 
 /// Tienda simulada: [receipts] son las compras anteriores de la cuenta.

@@ -358,8 +358,7 @@ class FakeStaffRemoteDataSource implements StaffRemoteDataSource {
   String? _out(String? id) => id == _me ? _meId : id;
   String? _in(String? id) => id == _meId ? _me : id;
 
-  StaffPersonModel _outPerson(StaffPersonModel p) =>
-      p.id == _me ? _self : p;
+  StaffPersonModel _outPerson(StaffPersonModel p) => p.id == _me ? _self : p;
 
   static String _plain(String v) {
     const from = 'áéíóúüñ', to = 'aeiouun';
@@ -379,10 +378,9 @@ class FakeStaffRemoteDataSource implements StaffRemoteDataSource {
     );
   }
 
-  int _athletesOf(String scopeId, String id) =>
-      (_athletes[scopeId] ?? const [])
-          .where((a) => a.coachId == _in(id))
-          .length;
+  int _athletesOf(String scopeId, String id) => (_athletes[scopeId] ?? const [])
+      .where((a) => a.coachId == _in(id))
+      .length;
 
   StaffMemberModel _withAthletes(String scopeId, StaffMemberModel m) =>
       m.role == StaffRole.coach
@@ -756,10 +754,7 @@ class FakeStaffRemoteDataSource implements StaffRemoteDataSource {
     String? coachId,
   }) async {
     await _wait(fail: failLoads);
-    _requireRole(
-      scopeId,
-      (r) => r == StaffRole.admin || r == StaffRole.coach,
-    );
+    _requireRole(scopeId, (r) => r == StaffRole.admin || r == StaffRole.coach);
     return [
       for (final a in _athletes[scopeId] ?? const <StaffAthleteModel>[])
         if (a.coachId == _in(coachId))
@@ -779,10 +774,7 @@ class FakeStaffRemoteDataSource implements StaffRemoteDataSource {
     String? coachId,
   ) async {
     await _wait(fail: failSaves);
-    _requireRole(
-      scopeId,
-      (r) => r == StaffRole.admin || r == StaffRole.coach,
-    );
+    _requireRole(scopeId, (r) => r == StaffRole.admin || r == StaffRole.coach);
     final list = _athletes[scopeId] ?? const <StaffAthleteModel>[];
     final i = list.indexWhere((a) => a.person.id == athleteId);
     if (i < 0) _throw(StaffException.notFound);
@@ -804,8 +796,7 @@ class FakeStaffRemoteDataSource implements StaffRemoteDataSource {
     if (door == null) return const [];
     final team = _team(door.$1, _self);
     return [
-      for (final id in door.$2)
-        ...team.where((m) => m.person.id == _out(id)),
+      for (final id in door.$2) ...team.where((m) => m.person.id == _out(id)),
     ];
   }
 

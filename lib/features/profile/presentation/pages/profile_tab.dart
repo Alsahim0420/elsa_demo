@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../club_elsa/presentation/widgets/club_elsa_summary_card.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/theme/theme.dart';
@@ -22,10 +23,13 @@ import '../widgets/profile_texts.dart';
 /// `HomeShellPage`). «Mis objetivos» y «Mi plan» se ven con esqueletos,
 /// como en Penpot.
 class ProfileTab extends StatelessWidget {
-  const ProfileTab({super.key, required this.onReopened});
+  const ProfileTab({super.key, required this.onReopened, this.onOpenClub});
 
   /// Al reabrir «Primeros pasos» se vuelve a Inicio.
   final VoidCallback onReopened;
+
+  /// Tarjeta del Club ELSA: abre la pestaña Club.
+  final VoidCallback? onOpenClub;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +67,7 @@ class ProfileTab extends StatelessWidget {
         state: state,
         profile: profile,
         onReopened: onReopened,
+        onOpenClub: onOpenClub,
       ),
     };
   }
@@ -78,11 +83,13 @@ class _ProfileContent extends StatelessWidget {
     required this.state,
     required this.profile,
     required this.onReopened,
+    this.onOpenClub,
   });
 
   final ProfileState state;
   final Profile profile;
   final VoidCallback onReopened;
+  final VoidCallback? onOpenClub;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +143,10 @@ class _ProfileContent extends StatelessWidget {
           ),
           const SizedBox(height: ElsaSpace.space2),
           const ElsaSkeletonListItem(),
+          if (onOpenClub != null) ...[
+            gap,
+            ClubElsaSummaryCard(onOpen: onOpenClub!),
+          ],
           gap,
           const _Community(),
           gap,

@@ -41,4 +41,9 @@ enum ProFeature {
 
   /// Precio Pro en los eventos con descuento (EVT-008).
   proPricing,
+
+  /// Beneficios de nivel del Club ELSA (CLB-019): descuento de nivel, salida
+  /// gratis, bono de carrera y chats por nivel. Freemium ve su nivel, pero
+  /// los beneficios son solo para Pro.
+  clubBenefits,
 }

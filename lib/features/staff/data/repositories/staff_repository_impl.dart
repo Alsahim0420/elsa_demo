@@ -219,8 +219,7 @@ class StaffRepositoryImpl implements StaffRepository {
         _publishMember(scopeId, before);
         if (scope != null && admins != 0) _publishScope(scope);
       },
-      send: () =>
-          _remote.changeRole(scopeId, member.id, role, _meModel()),
+      send: () => _remote.changeRole(scopeId, member.id, role, _meModel()),
     );
   }
 
@@ -301,22 +300,20 @@ class StaffRepositoryImpl implements StaffRepository {
   );
 
   @override
-  Future<Result<StaffAssignment>> acceptInvite(StaffInvite invite) =>
-      _save(() async {
-        final a = (await _remote.acceptInvite(
-          invite.id,
-          _meModel(),
-        )).toEntity();
-        _setAssignments([
-          for (final x in _assignments)
-            if (x.scopeId != a.scopeId) x,
-          a,
-        ]);
-        _changes.add(
-          StaffInviteUpdated(invite.copyWith(status: StaffInviteStatus.accepted)),
-        );
-        return a;
-      });
+  Future<Result<StaffAssignment>> acceptInvite(StaffInvite invite) => _save(
+    () async {
+      final a = (await _remote.acceptInvite(invite.id, _meModel())).toEntity();
+      _setAssignments([
+        for (final x in _assignments)
+          if (x.scopeId != a.scopeId) x,
+        a,
+      ]);
+      _changes.add(
+        StaffInviteUpdated(invite.copyWith(status: StaffInviteStatus.accepted)),
+      );
+      return a;
+    },
+  );
 
   @override
   Future<Result<void>> declineInvite(StaffInvite invite) => _save(() async {

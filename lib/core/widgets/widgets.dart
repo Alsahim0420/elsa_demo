@@ -14,6 +14,7 @@ export 'elsa_chart.dart';
 export 'elsa_chart_notice.dart';
 export 'elsa_chat.dart';
 export 'elsa_club.dart';
+export 'elsa_club_elsa.dart';
 export 'elsa_coach.dart';
 export 'elsa_checkbox.dart';
 export 'elsa_chip.dart';

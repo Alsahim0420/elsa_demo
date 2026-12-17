@@ -76,6 +76,19 @@ final _inventory = <NotificationType, (NotificationTargetKind, Type)>{
     OpenMyPlan,
   ),
   NotificationType.proRenewalFailed: (NotificationTargetKind.plan, OpenMyPlan),
+  NotificationType.clubPointsExpiring: (
+    NotificationTargetKind.clubPoints,
+    OpenClubPoints,
+  ),
+  NotificationType.clubLevelUp: (
+    NotificationTargetKind.clubBenefits,
+    OpenClubBenefits,
+  ),
+  NotificationType.clubOrderShipped: (NotificationTargetKind.order, OpenOrder),
+  NotificationType.clubReturnApproved: (
+    NotificationTargetKind.order,
+    OpenOrder,
+  ),
 };
 
 void main() {

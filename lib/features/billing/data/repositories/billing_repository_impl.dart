@@ -177,6 +177,12 @@ class BillingRepositoryImpl implements BillingRepository {
   }, BillingFailureType.gatewayFailed);
 
   @override
+  Future<Result<bool>> payOrder(String reference, int amount) => _run(
+    (_) => _external.openOrderCheckout(reference, amount),
+    BillingFailureType.gatewayFailed,
+  );
+
+  @override
   Future<Result<PurchaseOutcome>> purchase(PurchaseRequest request) =>
       _save((me) async {
         final outcome = await _remote.purchase(

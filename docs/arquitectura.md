@@ -34,14 +34,15 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 19. [Eventos](#eventos)
 20. [Notificaciones](#notificaciones)
 21. [Pagos y suscripción](#pagos-y-suscripción)
-22. [Errores](#errores)
-23. [Tema y componentes](#tema-y-componentes)
-24. [Textos y localización](#textos-y-localización)
-25. [Generación de código](#generación-de-código)
-26. [Pruebas](#pruebas)
-27. [Cómo agregar un feature](#cómo-agregar-un-feature)
-28. [Comandos](#comandos)
-29. [Simulado y pendiente](#simulado-y-pendiente)
+22. [Club ELSA](#club-elsa)
+23. [Errores](#errores)
+24. [Tema y componentes](#tema-y-componentes)
+25. [Textos y localización](#textos-y-localización)
+26. [Generación de código](#generación-de-código)
+27. [Pruebas](#pruebas)
+28. [Cómo agregar un feature](#cómo-agregar-un-feature)
+29. [Comandos](#comandos)
+30. [Simulado y pendiente](#simulado-y-pendiente)
 
 ---
 
@@ -96,6 +97,7 @@ lib/
     events/                 Eventos y salidas: agenda, detalle, inscripción, pagos, gestión, Mis QRs y puerta (Penpot · 12, solo móvil)
     notifications/          Campana, bandeja, avisos, push y recordatorios del teléfono, permiso (Penpot · 13, solo móvil)
     billing/                Pro: derechos de acceso, comparación, muro, compra, Mi plan, regalos y restaurar (Penpot · 14, solo móvil)
+    club_elsa/              Club ELSA: puntos, niveles, beneficios, ranking, referidos, tienda, carrito y pedidos (Penpot · 18, solo móvil)
     design_system/          Galería de componentes (ruta /sistema-de-diseno)
 test/
   features/<feature>/       Pruebas unitarias y de widget por feature
@@ -221,7 +223,7 @@ Future<void> initDependencies({AppConfig? config, AuthRemoteDataSource? authRemo
 - Argumentos tipados por ruta (`LoginArgs`, `RegisterArgs`, `ResetPasswordArgs`, `HomeArgs`, `GoalArgs`, `RacePlanArgs`, `SessionArgs`, `OAuthReturnArgs(provider, linkedElsewhere:)`, `ZonesArgs(sport:, metric:)`, `CoachChatArgs(agentId:, origin:, sessionId:)`, `PostArgs(postId, focusComment:)`, `AthleteArgs(athleteId)`, `ComposePostArgs(sessionId:, achievement:)`, `PostVisibilityArgs(title:, selected:)`, `ClubArgs(clubId, name:, section:)`, `ClubFormArgs`, `ChallengeArgs(challengeId, tab:)`, `ChallengeFormArgs(clubId, editing:)`, `ClubContentFormArgs(clubId)`, `EventsArgs(mine:)`, `EventArgs(eventId)`, `EventFormArgs(eventId:, clubId:)`, `TicketArgs(ticket)`, `ClubBenefitCodeArgs`). `/perfil/zonas` sin argumentos abre Ciclismo · Potencia. Una ruta de objetivos, de un club, `/evento`, `/evento/gestion` o `/mis-qrs/entrada` sin sus argumentos abre Inicio; `/integraciones/vuelta` sin argumentos abre Dispositivos.
 - **Notificaciones no tiene rutas**: la bandeja (NOT-005) y «Activar notificaciones» (NOT-001) son hojas sobre `/inicio`, y tocar una notificación abre una ruta que ya existe (ver [Notificaciones](#notificaciones)).
 - **Pagos**: `/pro` (comparación, `ProArgs(feature:)`), `/pro/compra` (asistente, `CheckoutArgs(feature:, mode:, planId:)`), `/mi-plan`, `/mi-plan/canjear` y `/mi-plan/restaurar`. El muro (PAG-003), la ventana del chip (PAG-001), Cambiar de plan (PAG-014) y Cancelar (PAG-015) son hojas o diálogos. Con `feature`, al terminar la compra se vuelve a la función; sin ella, a Inicio.
-- `/inicio` es el contenedor de la app con sesión (`HomeShellPage`): barra superior, navegación inferior y un `IndexedStack` con las cinco pestañas (`HomeTab`: Inicio, Entreno, Coach, Comunidad, Perfil). `HomeArgs(tab:)` abre una pestaña concreta. Las pestañas no son rutas: cada una conserva su estado al cambiar, y las pantallas de detalle (`/sesion`, `/objetivo`…) se abren encima con el `Navigator` principal. No hay `Navigator` por pestaña ni go_router.
+- `/inicio` es el contenedor de la app con sesión (`HomeShellPage`): barra superior, navegación inferior y un `IndexedStack` con las seis pestañas (`HomeTab`: Inicio, Entreno, Coach, Comunidad, Club ELSA, Perfil; Club ELSA entró con la sección 18, antes de Perfil). `HomeArgs(tab:)` abre una pestaña concreta. Las pestañas no son rutas: cada una conserva su estado al cambiar, y las pantallas de detalle (`/sesion`, `/objetivo`…) se abren encima con el `Navigator` principal. No hay `Navigator` por pestaña ni go_router.
 - Entreno tiene secciones con chips (`TrainingSection`: Hoy, Semana, Histórico, Nutrición, Bienestar) que tampoco son rutas: las guarda el contenedor. `HomeArgs(tab: HomeTab.training, trainingSection: TrainingSection.week)` abre Entreno en Semana; el calendario de la barra superior hace lo mismo.
 - [`authRedirect(status, location)`](../lib/app/router/auth_redirect.dart) es **pura y probada** (no cambió con el perfil: desactivar la cuenta deja `deactivated` y eliminarla o cerrar sesión, `unauthenticated`). Devuelve la ruta destino o `null` si se permite:
 
@@ -783,6 +785,80 @@ El servidor decide los derechos, los precios y los límites; la app solo se adel
 
 **Simulador** (`FakeBillingRemoteDataSource`, 600 ms; fechas relativas a hoy; casos en el archivo): `BillingScenario` con Freemium, cuenta nueva, prueba (5 días, 3 días, regalo vencido, extendida, de 14 días y disponible), Pro mensual y anual, renueva pronto, termina pronto, cambio programado, en cola pagado y de regalo, periodo de gracia, vencida, pago en validación y dólares. En la app parte en prueba con 5 días y el pago en validación se confirma a los 30 s. Tarjetas: aprobada `4242 4242 4242 4242`, rechazada `4000 0000 0000 0002`, pendiente `4000 0000 0000 9995` (rechazada al suscribirse; en validación como pago único), cancelada `4000 0000 0000 0069`. Nequi: aprobado `300 123 4567`, rechazado `300 000 0002`, pendiente `300 000 0003`. Códigos: `NAIRO3M` (descuento), `ELSA100` (gratis), regalo `ELSAFERIA`, vencido `VERANO25`. Banderas `failLoads`, `failContracts`, `failSaves`, `failRestore`, `priceChangeOnExtend`, `offline`; `FakeExternalPayments(failGateway, closeCheckout)` y `FakeStorePurchases(receipts, fail)` (`store_pro_annual` restaura Pro anual).
 
+## Club ELSA
+
+Feature `features/club_elsa/` (Penpot · «18 · Club ELSA», solo móvil: rótulos 1 a 11; los tableros de escritorio y del back office solo se usaron para sacar las reglas). Todo es **simulado** (`FakeClubElsaRemoteDataSource`).
+
+| Tablero (Penpot) | Dónde | Bloc |
+|---|---|---|
+| CLB-011 Club ELSA (saldo, nivel, beneficios, aviso de vencimiento) | pestaña Club ELSA (`ClubElsaTab`) y tarjeta en Mi Perfil (`ClubElsaSummaryCard`) | `ClubBalanceBloc` (global) |
+| CLB-012 Historial y «Por vencer» · saldos por marca | `/club-elsa/puntos` (`ClubPointsArgs(expiring:)`) · `/club-elsa/marcas` | `PointsHistoryBloc` |
+| CLB-013 Ranking (Pro completo, Freemium top 3 + muro) | `/club-elsa/ranking` | `ClubRankingBloc` |
+| CLB-014 Puntos que dejaste de ganar | `/club-elsa/puntos-perdidos` | `MissedPointsBloc` |
+| CLB-017 a CLB-019 Beneficios del nivel, salida gratis y bono de carrera | `/club-elsa/beneficios` · `/club-elsa/bono` | `LevelBenefitsBloc` · `RaceBonusBloc` |
+| CLB-022 Invitar amigos y mis referidos | `/club-elsa/referidos` | `ReferralsBloc` |
+| Tienda, producto, carrito, resultado del pago | `/tienda` · `/tienda/producto` (`ProductArgs`) · `/tienda/carrito` | `StoreCatalogBloc` · `ProductBloc` · `CartBloc` |
+| Mis pedidos, pedido y devolución | `/tienda/pedidos` · `/tienda/pedido` (`OrderArgs`) · `/tienda/pedido/devolucion` | `OrdersBloc` · `OrderBloc` |
+
+- **Navegación**: la barra inferior pasa de 5 a 6 destinos (Club ELSA antes de Perfil, icono medalla). Mi Perfil tiene una tarjeta de resumen que abre la pestaña. La tarjeta en Inicio se descartó: empujaba el feed fuera de la vista.
+- **El backend decide los puntos**: la app nunca suma ni descuenta. Cuando otro feature avisa algo que puede dar puntos, `ClubBalanceBloc` llama a `SyncClubBalance((fuente, id))` y el servidor devuelve el saldo. Las fuentes son: sesión hecha (`WatchSessionChanges`), actividad nueva (`WatchNewActivities`), reto cumplido (`WatchChallenges`) y asistencia a un evento (`EventUpdated` con `checkedInAt`). Cada aviso se envía una sola vez por apertura, y el servidor tampoco suma dos veces.
+- **Reglas puras** (`domain/services/club_elsa_rules.dart`, probadas con reloj fijo): sirven para explicar y previsualizar; el servidor aplica las mismas.
+  - **Puntos**: vencen a los 18 meses (los de marca, a los 12); el aviso sale 7 días antes. Al canjear se usan primero los de la marca y luego el lote que vence antes (FEFO).
+  - **Niveles**: por puntos de nivel acumulados, que no vencen. Nivel 2 desde 1.000, nivel 3 desde 10.000 y nivel 4 desde 20.000.
+  - **Canje**: desde el nivel 2 y desde 1.000 puntos. 1 punto vale $ 10. Tope del 40 % por producto (o el margen en productos propios) y por compra: $ 200.000 en Pro y $ 20.000 en Freemium. Descuento de nivel del 10, 20 o 30 %.
+  - **Pedidos**: los puntos quedan reservados 30 minutos mientras se paga. Se puede devolver hasta 5 días después de la entrega. Al devolver, los puntos vuelven a su lote salvo los de lotes vencidos.
+  - **Beneficios**: bono de carrera desde el nivel 3, uno cada 6 meses, por 10.000 puntos (20.000 en nivel 4, propuesto). Salida gratis desde el nivel 2, una cada 3 meses.
+  - **Puntos que dejaste de ganar**: retos mensuales en los que estaba inscrito y no cumplió. El total sale de sumar las filas y el mes se calcula el día 1 del siguiente.
+- **Freemium y Pro**: se resuelve con `HasEntitlement` / `WatchEntitlements`, a través de `ClubPlan`. Hay dos `ProFeature`: `clubBenefits` (nuevo) y `fullRanking`. Lo bloqueado abre `requestPro`.
+- **Compra**:
+  - El carrito vive en el servidor (y en el simulador); `CartBloc` solo lo muestra.
+  - La vista previa sale de `PreviewPoints` (función pura).
+  - Al pagar, `QuoteCart` pide el precio al servidor. Si el dinero no coincide con lo mostrado, se muestra el precio nuevo y hay que confirmar otra vez.
+  - Si coincide, `CheckoutCart` sigue estos pasos:
+    1. `placeOrder` crea el pedido y reserva los puntos;
+    2. paga el dinero con `PayOrderExternally` (billing, Wompi por el backend);
+    3. `confirmPayment` confirma el pago.
+  - Solo el pago aprobado descuenta los puntos. Si está en proceso, el pedido queda pendiente. Si se rechaza o se cancela, los puntos vuelven.
+  - Si se cierra la pasarela, el pedido queda «por pagar» y se puede pagar o cancelar desde `/tienda/pedido`.
+  - No hay pagos ni canjes duplicados: los casos de uso ignoran una segunda llamada mientras la primera está en curso (`busy`) y el botón queda ocupado.
+- **Confirmaciones**: pagar (hoja), vaciar el carrito, cancelar el pedido, pedir la devolución y canjear el bono (diálogos).
+- **Referidos**: el código es el de la cuenta (`GetMyReferralCode` de auth, `LAURA7Q` en el simulador). Se comparte con `ReferralShare`; hoy es `UnavailableReferralShare` y la app copia el enlace.
+- **Avisos** por Notificaciones (categoría `account`): `clubPointsExpiring` → `/club-elsa/puntos` en «Por vencer»; `clubLevelUp` → beneficios; `clubOrderShipped` y `clubReturnApproved` → el pedido. Además, al subir de nivel se muestra un aviso dentro de la app (`ClubElsaListener`).
+- **Estado**: el cambio de saldo, carrito o pedido pasa por `ClubElsaChange` (`ClubBalanceChanged`, `ClubCartChanged`, `ClubOrderUpdated`), que publica el repositorio. No hay que guardar saldos en otra parte.
+- **DI**: el simulador, el repositorio, los casos de uso y `ClubBalanceBloc` son lazySingleton; los blocs de pantalla son factory. El reloj llega con `ClubClock`.
+
+**Contrato del backend** (`ClubElsaRemoteDataSource`, JSON en snake_case; rutas propuestas; errores `offline`, `not_found`, `not_eligible`, `insufficient_points`, `store_disabled`, `out_of_stock`, `quota_exhausted`, `already_claimed`, `return_window_closed`, `price_changed`):
+
+| Para | Petición | Respuesta |
+|---|---|---|
+| Saldo | `GET /me/club/balance` | `{spendable, level_points, lots: [{id, points, expires_at, brand}], store_enabled, updated_at}` |
+| Avisar algo que da puntos | `POST /me/club/sync {source, id}` (`session`, `activity`, `challenge`, `event`) | saldo (idempotente) |
+| Movimientos | `GET /me/club/movements?filter&cursor` | página de `{id, kind, points, title, detail, at}` |
+| Ranking | `GET /club/ranking?cursor` | `{entries, me, next_cursor}` (Freemium: el servidor puede limitar) |
+| Puntos perdidos | `GET /me/club/missed?month` | `{month, closed, challenges: [{title, points, reached, …}]}` |
+| Salida gratis · bono | `GET/POST /me/club/free-ride` · `GET /me/club/race-bonus`, `POST /me/club/race-bonus {race_id}` | `{available_until, code}` · `{amount, cost, races, sold_out, last_issued}` |
+| Referidos | `GET /me/club/referrals` | `{code, rewards, referrals}` |
+| Catálogo · producto | `GET /store/products?category` · `GET /store/products/{id}` | precios por plan y nivel, margen, tallas, stock, marca |
+| Carrito | `GET/POST/DELETE /me/cart` (`{product_id, size}`, `/lines/{id}`) | `{lines}` |
+| Cotizar | `POST /me/cart/quote {use_points}` | `{subtotal, points_cap, points_used, brand_points_used, money, blocked}` |
+| Crear pedido | `POST /me/orders {use_points, expected_money}` | pedido `awaiting_payment` con `reference` para Wompi y `reserved_until` |
+| Confirmar pago · cancelar | `POST /me/orders/{id}/confirm` · `POST /me/orders/{id}/cancel` | pedido |
+| Pedidos | `GET /me/orders` · `GET /me/orders/{id}` | pedidos con estado, líneas y fechas |
+| Devolución | `POST /me/orders/{id}/return {reason, detail}` | pedido `return_requested` |
+
+**Back office** (sección 18 de escritorio, no se hace en la app). Debe dejar configurar:
+- la tabla de puntos por fuente, con la versión de la configuración;
+- niveles, beneficios y descuentos;
+- topes y vencimientos;
+- activar la tienda (`store_enabled`);
+- el catálogo, con precios por plan, margen, tallas, stock y marca;
+- el cupo mensual de bonos y salidas;
+- los premios por referido según el plan;
+- revisar y aprobar devoluciones;
+- marcar los pedidos como enviados o entregados.
+
+Además, debe mandar los avisos del Club como notificaciones.
+
 ## Errores
 
 - `Failure` (base) → cada feature define el suyo (p. ej. `AuthFailure` con `AuthFailureType`).
@@ -808,6 +884,7 @@ El servidor decide los derechos, los precios y los límites; la app solo se adel
 - Componentes de notificaciones (`elsa_notification.dart`): `ElsaSheetHeader` y `ElsaHeaderSheet` (cabecera e «Hoja inferior (SD 11.20)» de NOT-001 y NOT-005), `ElsaNotificationItem` + `ElsaNotificationActions` («Ítem de la bandeja», NOT-005). Propuestos: `ElsaGroupHeader` (Hoy, Ayer…), `ElsaSwipeToDelete` (deslizar para borrar, con acción de accesibilidad «Borrar»), `ElsaInAppNotice` + `showElsaInAppNotice` (aviso arriba al llegar una, se va solo; respeta `ElsaMotion.reduce`). El número de `ElsaNotificationBell` cambia con una escala corta.
 - Componentes de pagos (`elsa_pro.dart`): `ElsaTierComparison` + `ElsaTierRow` (tabla Freemium · Pro de PAG-002 y PAG-003, con nota bajo Freemium) y `ElsaPlanGrid` (planes de dos en dos de PAG-007, con `ElsaPlanOption`). Sin animaciones propias. En la galería, sección «Pagos».
 - Si un diseño necesita algo que no existe, se crea en `core/widgets` (documentado con su nombre en Penpot) y se muestra en la galería `/sistema-de-diseno`.
+- Componentes del Club ELSA ([`elsa_club_elsa.dart`](../lib/core/widgets/elsa_club_elsa.dart), CLB-011 a CLB-022, en la galería): `ElsaPointsBalanceCard`, `ElsaLevelProgress`, `ElsaPointsMovementRow`, `ElsaExpiringLotNotice`, `ElsaBrandBalanceRow`, `ElsaPointsPrice`, `ElsaProductCard`, `ElsaCartSummary` + `ElsaSummaryLine`, `ElsaOrderStatus` + `ElsaOrderStep`, `ElsaReferralCard`, `ElsaBenefitRow` y `ElsaCouponCode` (propuesto: código con «Copiar»). Iconos nuevos: clock, coins, copy, crown, gift, hourglass, package, receipt, shoppingCart, storefront, tag, ticket y truck.
 - Movimiento: respetar `ElsaMotion.reduce(context)`.
 - Marca: el logo oficial está en `assets/logos/` (SVG y PNG en blanco, negro y verde); `ElsaLogo` usa el SVG verde teñido con `color.logo`. Los originales de Illustrator (`assets/vectores-ai/`) son fuente de diseño y **no** se empaquetan en la app.
 - Icono de instalación y pantalla de arranque nativa (Android e iOS) se generan con `python3 tool/generate_app_icons.py` (necesita `rsvg-convert` y `magick`). Si cambia el logo, se vuelve a ejecutar; no hace falta ningún paquete.
@@ -910,6 +987,27 @@ flutter build apk --dart-define-from-file=.env.prod
 - **Pendiente en retos**: backend real (contrato arriba); escritorio; insignias (sin diseño); imagen de cada reto; avisos. Falta que diseño valide lo propuesto: selector Clubes | Retos de Comunidad, celebración y compartir, lleno, cerrado y próximo, lista de clubes inscritos, hoja «Tipo de meta», editar y cerrar, confirmación al salir, esqueletos y errores, y los límites de «muy exigente».
 - **Simulado en eventos** (`FakeEventsRemoteDataSource`, 600 ms; fechas relativas a hoy; la lista completa está en el archivo). «Rodada ELSA x Ālma»: inscrita, con QR y sorteo. «Subida a La Calera»: inscribirse funciona. «Fondo nocturno a Zipaquirá»: lleno, entra a la lista de espera. «Fondo de la 80»: en espera (puesto 2). «Clásica ELSA»: de pago, se aprueba y pide los datos del perfil. «Rodada de pago rechazado»: no se aprueba. «Gran Fondo Pro»: gratis por ser Pro. «Gran Fondo Bogotá»: inscripción externa. «Trail Andes privado»: solicitar inscripción. «Vuelta al Embalse»: cancelado. «Rodadores del Norte»: inscribirse siempre falla. «Rodada en curso»: valido entradas (23 de 37; `QR-usado` → YA USADO, `QR-cancelado` → NO VÁLIDO, otro → NO ENCONTRADA). «Rodada del club hoy»: la organizo (pagos, recordatorios, inscribir asistente). «Gran Fondo Ciudad de México»: otra zona horaria. «Gran Fondo Medellín»: el de Inicio. Pasado «Vuelta a la Sabana»: se puede registrar como actividad. Soy staff de ELSA; el primer evento propio se crea y el segundo pide Pro. Banderas `failLoads`, `failMore`, `failSaves`, `offline` y `emptyWorld`.
 - **Pendiente en eventos**: backend real (contrato arriba) y pasarela Wompi; escritorio, correos, push y feria (tableros descartados); avisos. Paquetes por decidir (no se agregó ninguno; hoy dicen «Muy pronto»):
+- **Simulado en el Club ELSA** (`FakeClubElsaRemoteDataSource`, 500 ms; fechas relativas a hoy; los casos están en el archivo).
+  - Escenarios (`ClubScenario`):
+    - `level2` es el de la app: 8.500 para gastar, de los cuales 150 vencen en 7 días y 650 en 26; IB Sports 450 y Medivari 120; 1.500 puntos de nivel; 45 movimientos; puesto 14 de 230.
+    - `level1`, `level3`, `level4` y `empty`.
+  - Ganar puntos (propuesto): sesión +10, actividad +5, reto +200 y evento +40.
+  - Pago (`FakePayment`): `approved`, `pending` o `rejected`.
+  - Pedidos 1058 (enviado), 1042 (entregado hace 2 días, se puede devolver), 1031 (devuelto) y 1019 (rechazado). El bidón está agotado.
+  - Bono desde el nivel 3, con 3 carreras.
+  - Referidos: Andrés, Camila y Juliana.
+  - Banderas: `failLoads`, `failSaves`, `offline`, `storeEnabled`, `bonusSoldOut` y `rankingWithoutMe`.
+  - Ayudas de prueba: `approveReturn` y `setName`.
+- **Pendiente en el Club ELSA**:
+  - Backend real (contrato arriba) y back office.
+  - Compartir fuera de la app: falta el paquete `share_plus` (por decidir); hoy se copia el enlace.
+  - Falta que diseño valide lo propuesto: la tienda y el carrito completos, la hoja de pago, los resultados del pago, cancelar el pedido, la devolución, la tarjeta de Mi Perfil, el aviso al subir de nivel, la salida gratis como hoja con código, los vacíos y errores, y los textos `// propuesto`.
+  - Diferencias con Penpot:
+    - el saldo de ejemplo (900 en el diseño, 8.500 en el simulador, para poder canjear);
+    - los lotes con vencimientos de unos 3 años en el diseño, frente a los 18 meses de la regla;
+    - «puntos perdidos»: el diseño suma 265 y sus filas dan 280; la app suma las filas;
+    - «3 amigos pagaron» con 2 que pagaron;
+    - textos que el diseño corta.
 - **Pendiente en pagos**: backend real (contrato arriba), pasarelas Wompi y Stripe y la decisión de vender en las tiendas (paquetes y configuración de App Store y Google Play por decidir con Pablo; hoy no se agregó ninguno). Textos legales de la compra (`proLegal`) propuestos: falta que los revise legal. Falta que diseño valide lo propuesto: la fila «Mi plan» en Editar perfil, «Elige tu plan» en Inicio con los precios del servidor, los avisos del plan en la bandeja, los avisos de pago de eventos y los textos marcados `// propuesto`.
 
 | Para | Paquete | Permisos / notas |

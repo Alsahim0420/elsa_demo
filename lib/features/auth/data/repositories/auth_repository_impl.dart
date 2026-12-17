@@ -112,6 +112,9 @@ class AuthRepositoryImpl implements AuthRepository {
       _guard(() async => (await _remote.lookupReferral(code)).toEntity());
 
   @override
+  Future<Result<String>> myReferralCode() => _guard(_remote.myReferralCode);
+
+  @override
   Future<Result<AuthSession>> verifyEmail({required String code}) =>
       _session$(() => _remote.verifyEmail(code));
 

@@ -1,3 +1,5 @@
+import 'package:app_elsa_360/features/club_elsa/data/datasources/club_elsa_remote_data_source.dart';
+import 'package:app_elsa_360/features/club_elsa/data/datasources/fake_club_elsa_remote_data_source.dart';
 import 'package:app_elsa_360/core/di/injection_container.dart';
 import 'package:app_elsa_360/core/theme/theme.dart';
 import 'package:app_elsa_360/features/auth/data/datasources/fake_auth_remote_data_source.dart';
@@ -70,6 +72,8 @@ Future<void> initTestDependencies({
   FakeExternalPayments? externalPayments,
   FakeStorePurchases? storePurchases,
   DateTime Function()? billingNow,
+  FakeClubElsaRemoteDataSource? clubElsaRemote,
+  ReferralShare? referralShare,
 }) {
   final clubs =
       clubsRemote ?? FakeClubsRemoteDataSource(latency: Duration.zero);
@@ -153,6 +157,10 @@ Future<void> initTestDependencies({
         externalPayments ?? FakeExternalPayments(latency: Duration.zero),
     storePurchases: storePurchases ?? FakeStorePurchases(),
     billingNow: billingNow,
+    clubElsaRemote:
+        clubElsaRemote ??
+        FakeClubElsaRemoteDataSource(latency: Duration.zero, now: billingNow),
+    referralShare: referralShare,
   );
 }
 

@@ -193,6 +193,22 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   `// propuesto`. Pago de eventos: solo «aprobado» inscribe; en proceso o
   rechazado se ve en el evento (`EventPaymentState`).
 
+- Club ELSA (`features/club_elsa/`, solo móvil): la sexta pestaña de la barra
+  (antes de Perfil); tarjeta de resumen en Mi Perfil (la de Inicio se
+  descartó). El backend decide los puntos: la app solo avisa con
+  `SyncClubBalance` (sesión, actividad, reto, evento) y nunca suma. Todo
+  pasa por `ClubElsaChange`: no guardar saldos en otra parte. Reglas en
+  `domain/services/club_elsa_rules.dart` (vencen a 18 meses, FEFO, topes
+  40 % y $ 200.000 / $ 20.000, devolución 5 días, reserva 30 min); el
+  backend debe aplicar las mismas. Pro por `ProFeature.clubBenefits` y
+  `fullRanking`. El dinero se paga con `PayOrderExternally` de billing.
+  Falta que diseño valide lo propuesto: tienda, carrito, hoja de pago,
+  resultados, cancelar pedido, devolución, tarjeta de Mi Perfil, aviso de
+  nivel, salida gratis con código, ganar puntos (+10 / +5 / +200 / +40),
+  bono de nivel 4 por 20.000 y los textos. Por decidir con Pablo:
+  `share_plus` (hoy se copia el enlace). Back office y escritorio no se
+  hacen en la app.
+
 ## Entorno
 
 - No tener el proyecto en Escritorio/Documentos con iCloud: la firma de

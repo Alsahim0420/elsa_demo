@@ -212,7 +212,12 @@ class StaffAthlete {
 
 /// Filtro de la lista del equipo.
 class StaffMembersQuery {
-  const StaffMembersQuery(this.scopeId, {this.text = '', this.role, this.cursor});
+  const StaffMembersQuery(
+    this.scopeId, {
+    this.text = '',
+    this.role,
+    this.cursor,
+  });
 
   final String scopeId;
   final String text;

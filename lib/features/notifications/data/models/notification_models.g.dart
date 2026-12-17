@@ -54,6 +54,9 @@ const _$NotificationTargetKindEnumMap = {
   NotificationTargetKind.session: 'session',
   NotificationTargetKind.coach: 'coach',
   NotificationTargetKind.plan: 'plan',
+  NotificationTargetKind.clubPoints: 'clubPoints',
+  NotificationTargetKind.clubBenefits: 'clubBenefits',
+  NotificationTargetKind.order: 'order',
 };
 
 NotificationActionModel _$NotificationActionModelFromJson(
@@ -156,6 +159,10 @@ const _$NotificationTypeEnumMap = {
   NotificationType.proTrialEnding: 'proTrialEnding',
   NotificationType.proPaymentConfirmed: 'proPaymentConfirmed',
   NotificationType.proRenewalFailed: 'proRenewalFailed',
+  NotificationType.clubPointsExpiring: 'clubPointsExpiring',
+  NotificationType.clubLevelUp: 'clubLevelUp',
+  NotificationType.clubOrderShipped: 'clubOrderShipped',
+  NotificationType.clubReturnApproved: 'clubReturnApproved',
 };
 
 NotificationPageModel _$NotificationPageModelFromJson(

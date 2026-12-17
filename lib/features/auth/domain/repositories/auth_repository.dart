@@ -38,6 +38,9 @@ abstract interface class AuthRepository {
   /// Datos de quien invitó, a partir de un código de referido.
   Future<Result<Referral>> lookupReferral(String code);
 
+  /// Mi código de referido.
+  Future<Result<String>> myReferralCode();
+
   Future<Result<AuthSession>> verifyEmail({required String code});
 
   /// Reenvía el código de verificación. Devuelve cuánto hay que esperar para

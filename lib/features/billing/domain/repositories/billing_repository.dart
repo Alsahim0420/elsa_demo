@@ -62,6 +62,10 @@ abstract interface class BillingRepository {
   /// Stripe en dólares: se abre su página y vuelve el resultado.
   Future<Result<PurchaseOutcome>> payExternally(String planId, {String? code});
 
+  /// Pago externo de un pedido (Wompi). `true` si se terminó en la
+  /// pasarela; el resultado lo confirma el backend dueño del pedido.
+  Future<Result<bool>> payOrder(String reference, int amount);
+
   Future<Result<PurchaseOutcome>> purchase(PurchaseRequest request);
 
   /// Empieza la prueba de 14 días sin tarjeta (variante de PAG-003).

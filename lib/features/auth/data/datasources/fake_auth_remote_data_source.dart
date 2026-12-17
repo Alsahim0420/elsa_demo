@@ -141,6 +141,13 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
     });
   }
 
+  /// En el simulador todas las cuentas comparten `LAURA7Q`.
+  @override
+  Future<String> myReferralCode() async {
+    await _delay();
+    return 'LAURA7Q';
+  }
+
   @override
   Future<AuthSessionModel> verifyEmail(String code) async {
     await _delay();

@@ -48,7 +48,13 @@ enum NotificationType {
   // Plan Pro (llegan del servidor de pagos; propuestos)
   proTrialEnding(NotificationCategory.account),
   proPaymentConfirmed(NotificationCategory.account),
-  proRenewalFailed(NotificationCategory.account);
+  proRenewalFailed(NotificationCategory.account),
+
+  // Club ELSA (los manda el servidor del Club; propuestos)
+  clubPointsExpiring(NotificationCategory.account),
+  clubLevelUp(NotificationCategory.account),
+  clubOrderShipped(NotificationCategory.account),
+  clubReturnApproved(NotificationCategory.account);
 
   const NotificationType(this.category);
   final NotificationCategory category;
@@ -67,6 +73,15 @@ enum NotificationTargetKind {
 
   /// «Mi plan» (sin id).
   plan,
+
+  /// Club ELSA: puntos por vencer (sin id).
+  clubPoints,
+
+  /// Club ELSA: beneficios de nivel (sin id).
+  clubBenefits,
+
+  /// Un pedido de la tienda.
+  order,
 }
 
 class NotificationTarget {

@@ -49,6 +49,7 @@ extension BillingTexts on AppStrings {
     ProFeature.sendToDevice => proRowTitleSendToDevice,
     ProFeature.fullRanking => proRowTitleFullRanking,
     ProFeature.proPricing => proRowTitleProPricing,
+    ProFeature.clubBenefits => proRowTitleClubBenefits,
   };
 
   String rowFree(ProFeature f) => switch (f) {
@@ -65,6 +66,7 @@ extension BillingTexts on AppStrings {
     ProFeature.sendToDevice => proRowFreeSendToDevice,
     ProFeature.fullRanking => proRowFreeFullRanking,
     ProFeature.proPricing => proRowFreeProPricing,
+    ProFeature.clubBenefits => proRowFreeClubBenefits,
   };
 
   String rowPro(ProFeature f) => switch (f) {
@@ -81,6 +83,7 @@ extension BillingTexts on AppStrings {
     ProFeature.sendToDevice => proRowProSendToDevice,
     ProFeature.fullRanking => proRowProFullRanking,
     ProFeature.proPricing => proRowProProPricing,
+    ProFeature.clubBenefits => proRowProClubBenefits,
   };
 
   String wallTitle(ProFeature f) => switch (f) {
@@ -97,6 +100,7 @@ extension BillingTexts on AppStrings {
     ProFeature.sendToDevice => proWallTitleSendToDevice,
     ProFeature.fullRanking => proWallTitleFullRanking,
     ProFeature.proPricing => proWallTitleProPricing,
+    ProFeature.clubBenefits => proWallTitleClubBenefits,
   };
 
   String wallMessage(ProFeature f) => switch (f) {
@@ -113,6 +117,7 @@ extension BillingTexts on AppStrings {
     ProFeature.sendToDevice => proWallMessageSendToDevice,
     ProFeature.fullRanking => proWallMessageFullRanking,
     ProFeature.proPricing => proWallMessageProPricing,
+    ProFeature.clubBenefits => proWallMessageClubBenefits,
   };
 
   String? fieldError(PaymentFieldError? e) => switch (e) {

@@ -14,6 +14,9 @@ import '../../../challenges/presentation/widgets/challenge_actions.dart';
 import '../../../clubs/presentation/bloc/club_actions/club_actions_bloc.dart';
 import '../../../clubs/presentation/bloc/my_clubs/my_clubs_bloc.dart';
 import '../../../clubs/presentation/widgets/club_actions.dart';
+import '../../../club_elsa/presentation/bloc/club_balance/club_balance_bloc.dart';
+import '../../../club_elsa/presentation/pages/club_elsa_tab.dart';
+import '../../../club_elsa/presentation/widgets/club_elsa_listener.dart';
 import '../../../coach/domain/entities/coach_agent.dart';
 import '../../../events/presentation/bloc/event_actions/event_actions_bloc.dart';
 import '../../../events/presentation/bloc/events/events_bloc.dart';
@@ -34,8 +37,8 @@ import '../widgets/home_top_bar.dart';
 import 'community_tab.dart';
 import 'home_view.dart';
 
-/// Contenedor de la app con sesión (`/inicio`): barra superior, las cinco
-/// pestañas de la navegación inferior (SD 11.9) y su contenido. Cada
+/// Contenedor de la app con sesión (`/inicio`): barra superior, las seis
+/// pestañas de la navegación inferior (SD 11.9 y CLB-020) y su contenido. Cada
 /// pestaña conserva su estado al cambiar; las pantallas de detalle se abren
 /// encima con el `Navigator` principal.
 class HomeShellPage extends StatelessWidget {
@@ -84,17 +87,21 @@ class HomeShellPage extends StatelessWidget {
       BlocProvider(
         create: (_) => sl<ProfileBloc>()..add(const ProfileStarted()),
       ),
+      // Único para toda la app: saldo y nivel del Club ELSA.
+      BlocProvider.value(value: sl<ClubBalanceBloc>()),
     ],
     child: PostActionsListener(
       child: ClubActionsListener(
         child: ChallengeActionsListener(
           child: EventActionsListener(
             child: NotificationsListener(
-              child: _HomeShell(
-                initialTab: args.tab,
-                initialSection: args.trainingSection,
-                initialCommunity: args.communitySection,
-                onToggleTheme: onToggleTheme,
+              child: ClubElsaListener(
+                child: _HomeShell(
+                  initialTab: args.tab,
+                  initialSection: args.trainingSection,
+                  initialCommunity: args.communitySection,
+                  onToggleTheme: onToggleTheme,
+                ),
               ),
             ),
           ),
@@ -138,6 +145,7 @@ class _HomeShellState extends State<_HomeShell> {
     // Con sesión: contador, permiso y recordatorios (el bloc es global).
     context.read<NotificationsBloc>().add(const NotificationsStarted());
     context.read<EntitlementsBloc>().add(const EntitlementsStarted());
+    context.read<ClubBalanceBloc>().add(const ClubBalanceStarted());
   }
 
   /// Navegación inferior.
@@ -219,7 +227,14 @@ class _HomeShellState extends State<_HomeShell> {
               section: _community,
               onSectionChanged: (x) => setState(() => _community = x),
             ),
-            ProfileTab(onReopened: () => _open(HomeTab.home)),
+            ClubElsaTab(
+              onSeeChallenges: () =>
+                  _openCommunity(CommunitySection.challenges),
+            ),
+            ProfileTab(
+              onReopened: () => _open(HomeTab.home),
+              onOpenClub: () => _select(HomeTab.club),
+            ),
           ],
         ),
         bottomNavigationBar: keyboard
@@ -239,6 +254,7 @@ class _HomeShellState extends State<_HomeShell> {
                     label: s.navCommunity,
                     icon: ElsaIcons.usersThree,
                   ),
+                  ElsaNavDestination(label: s.navClub, icon: ElsaIcons.medal),
                   ElsaNavDestination(
                     label: s.navProfile,
                     iconBuilder: (_, _) => ElsaAvatar(name: name),

@@ -56,6 +56,17 @@ import '../../features/social/presentation/pages/compose_post_page.dart';
 import '../../features/social/presentation/pages/discover_page.dart';
 import '../../features/social/presentation/pages/post_detail_page.dart';
 import '../../features/social/presentation/pages/post_visibility_page.dart';
+import '../../features/club_elsa/presentation/pages/cart_page.dart';
+import '../../features/club_elsa/presentation/pages/club_ranking_page.dart';
+import '../../features/club_elsa/presentation/pages/level_benefits_page.dart';
+import '../../features/club_elsa/presentation/pages/missed_points_page.dart';
+import '../../features/club_elsa/presentation/pages/order_page.dart';
+import '../../features/club_elsa/presentation/pages/orders_page.dart';
+import '../../features/club_elsa/presentation/pages/points_history_page.dart';
+import '../../features/club_elsa/presentation/pages/product_page.dart';
+import '../../features/club_elsa/presentation/pages/race_bonus_page.dart';
+import '../../features/club_elsa/presentation/pages/referrals_page.dart';
+import '../../features/club_elsa/presentation/pages/store_page.dart';
 import 'app_routes.dart';
 
 /// Construye las rutas aplicando [appRedirect] también a la navegación
@@ -215,6 +226,30 @@ class AppRouter {
     AppRoutes.myPlan => MyPlanPage(onToggleTheme: onToggleTheme),
     AppRoutes.redeemGift => const RedeemGiftPage(),
     AppRoutes.restorePurchases => const RestorePage(),
+    AppRoutes.clubPoints => PointsHistoryPage(
+      args: args is ClubPointsArgs ? args : const ClubPointsArgs(),
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.clubBrands => BrandBalancesPage(onToggleTheme: onToggleTheme),
+    AppRoutes.clubRanking => ClubRankingPage(onToggleTheme: onToggleTheme),
+    AppRoutes.clubMissedPoints => MissedPointsPage(
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.clubBenefits => LevelBenefitsPage(onToggleTheme: onToggleTheme),
+    AppRoutes.clubRaceBonus => RaceBonusPage(onToggleTheme: onToggleTheme),
+    AppRoutes.clubReferrals => ReferralsPage(onToggleTheme: onToggleTheme),
+    AppRoutes.store => StorePage(onToggleTheme: onToggleTheme),
+    AppRoutes.product when args is ProductArgs => ProductPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.cart => CartPage(onToggleTheme: onToggleTheme),
+    AppRoutes.orders => OrdersPage(onToggleTheme: onToggleTheme),
+    AppRoutes.order when args is OrderArgs => OrderPage(
+      args: args,
+      onToggleTheme: onToggleTheme,
+    ),
+    AppRoutes.orderReturn when args is OrderArgs => OrderReturnPage(args: args),
     // Sin argumentos (p. ej. enlace roto): a Inicio.
     AppRoutes.club ||
     AppRoutes.clubMembers ||
@@ -233,7 +268,10 @@ class AppRouter {
     AppRoutes.goal ||
     AppRoutes.racePlanSetup ||
     AppRoutes.racePlan ||
-    AppRoutes.session => HomeShellPage(onToggleTheme: onToggleTheme),
+    AppRoutes.session ||
+    AppRoutes.product ||
+    AppRoutes.order ||
+    AppRoutes.orderReturn => HomeShellPage(onToggleTheme: onToggleTheme),
     _ => const AuthLoadingView(),
   };
 }

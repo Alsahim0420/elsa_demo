@@ -38,6 +38,9 @@ abstract final class NotificationRouter {
       NotificationTargetKind.session => OpenSession(t.id),
       NotificationTargetKind.coach => OpenCoach(t.id),
       NotificationTargetKind.plan => const OpenMyPlan(),
+      NotificationTargetKind.clubPoints => const OpenClubPoints(),
+      NotificationTargetKind.clubBenefits => const OpenClubBenefits(),
+      NotificationTargetKind.order => OpenOrder(t.id),
     };
   }
 

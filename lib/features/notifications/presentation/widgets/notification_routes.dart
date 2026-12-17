@@ -60,6 +60,15 @@ NotificationRoute notificationRoute(NotificationDestination d) => switch (d) {
     arguments: CoachChatArgs(agentId: agentId, origin: CoachOrigin.home),
   ),
   OpenMyPlan() => const NotificationRoute(AppRoutes.myPlan),
+  OpenClubPoints() => const NotificationRoute(
+    AppRoutes.clubPoints,
+    arguments: ClubPointsArgs(expiring: true),
+  ),
+  OpenClubBenefits() => const NotificationRoute(AppRoutes.clubBenefits),
+  OpenOrder(:final orderId) => NotificationRoute(
+    AppRoutes.order,
+    arguments: OrderArgs(orderId),
+  ),
   OpenSection(:final section, :final unavailable) => NotificationRoute(
     AppRoutes.home,
     arguments: _homeArgs(section),

@@ -1,3 +1,4 @@
+import 'package:app_elsa_360/features/goals/data/datasources/fake_goals_remote_data_source.dart';
 import 'package:app_elsa_360/core/di/injection_container.dart';
 import 'package:app_elsa_360/core/domain/person_ref.dart';
 import 'package:app_elsa_360/features/clubs/data/datasources/fake_clubs_remote_data_source.dart';
@@ -45,8 +46,20 @@ class NotificationsWorld {
 
   NotificationsRepository get repository => sl();
 
+  /// Hoy a las 9:00: la sesión de las 6 p. m. siempre está por venir (sin
+  /// esto, las pruebas fallan si se corren en la noche).
+  static DateTime morning() {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day, 9);
+  }
+
   Future<void> start() async {
     await initTestDependencies(
+      goalsRemote: FakeGoalsRemoteDataSource(
+        latency: Duration.zero,
+        now: morning,
+      ),
+      billingNow: morning,
       clubsRemote: clubs,
       eventsRemote: events,
       notificationsRemote: remote,

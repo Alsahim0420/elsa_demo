@@ -40,8 +40,7 @@ abstract final class StaffPermissions {
       StaffAction.assignDoor ||
       StaffAction.manageEvents => lead,
       StaffAction.changeRole => role == StaffRole.admin,
-      StaffAction.viewAthletes ||
-      StaffAction.manageAthletes =>
+      StaffAction.viewAthletes || StaffAction.manageAthletes =>
         role == StaffRole.admin || role == StaffRole.coach,
       StaffAction.checkIn => role != StaffRole.coach,
       // La organización no tiene solicitudes para entrar.

@@ -17,6 +17,9 @@ abstract interface class AuthRemoteDataSource {
 
   Future<ReferralModel> lookupReferral(String code);
 
+  /// Mi código para invitar (el mismo que otros escriben al registrarse).
+  Future<String> myReferralCode();
+
   Future<AuthSessionModel> verifyEmail(String code);
 
   /// Devuelve los segundos que hay que esperar para el siguiente reenvío.

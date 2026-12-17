@@ -187,6 +187,25 @@ class PayExternally extends UseCase<PurchaseOutcome, (String, String?)> {
   }
 }
 
+/// Paga en Wompi la parte en dinero de un pedido de otro feature (tienda del
+/// Club ELSA). Un segundo toque mientras se paga no abre otra pasarela.
+class PayOrderExternally extends UseCase<bool, (String, int)> {
+  PayOrderExternally(this._repository);
+  final BillingRepository _repository;
+  bool _running = false;
+
+  @override
+  Future<Result<bool>> call((String, int) params) async {
+    if (_running) return const Err(BillingFailure(BillingFailureType.busy));
+    _running = true;
+    try {
+      return await _repository.payOrder(params.$1, params.$2);
+    } finally {
+      _running = false;
+    }
+  }
+}
+
 class StartTrial extends UseCase<void, NoParams> {
   const StartTrial(this._repository);
   final BillingRepository _repository;

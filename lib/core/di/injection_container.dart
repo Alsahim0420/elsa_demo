@@ -5,6 +5,25 @@ import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
 
+import '../../features/auth/domain/usecases/get_my_referral_code.dart';
+import '../../features/billing/domain/entities/pro_feature.dart';
+import '../../features/club_elsa/data/datasources/club_elsa_remote_data_source.dart';
+import '../../features/club_elsa/data/datasources/fake_club_elsa_remote_data_source.dart';
+import '../../features/club_elsa/data/repositories/club_elsa_repository_impl.dart';
+import '../../features/club_elsa/domain/repositories/club_elsa_repository.dart';
+import '../../features/club_elsa/domain/usecases/club_elsa_usecases.dart';
+import '../../features/club_elsa/presentation/bloc/cart/cart_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/club_balance/club_balance_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/club_ranking/club_ranking_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/level_benefits/level_benefits_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/missed_points/missed_points_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/order/order_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/orders/orders_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/points_history/points_history_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/product/product_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/race_bonus/race_bonus_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/referrals/referrals_bloc.dart';
+import '../../features/club_elsa/presentation/bloc/store_catalog/store_catalog_bloc.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/datasources/cognito/cognito_auth_client.dart';
 import '../../features/auth/data/datasources/cognito/cognito_social_auth_data_source.dart';
@@ -418,6 +437,8 @@ Future<void> initDependencies({
   ExternalPaymentsDataSource? externalPayments,
   StorePurchasesDataSource? storePurchases,
   DateTime Function()? billingNow,
+  ClubElsaRemoteDataSource? clubElsaRemote,
+  ReferralShare? referralShare,
 }) async {
   await sl.reset();
   final appConfig = config ?? AppConfig.fromEnvironment();
@@ -1416,7 +1437,7 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => PendingDestination(sl()))
     ..registerLazySingleton(() => PermissionOffer(sl()))
     ..registerLazySingleton(() => CheckInitialOpen(sl()))
-    ..registerLazySingleton(() => SyncReminders(sl()))
+    ..registerLazySingleton(() => SyncReminders(sl(), now: clock))
     ..registerLazySingleton(() => WatchNotificationPrefs(sl()))
     ..registerLazySingleton(() => SaveNotificationPrefs(sl(), sl()))
     ..registerLazySingleton(() => WatchActivityDone(sl(), sl()))
@@ -1451,6 +1472,104 @@ Future<void> initDependencies({
       ),
       dispose: (bloc) => bloc.close(),
     );
+
+  // ── Club ELSA y tienda (Penpot · 18) ─────────────────────────────────
+  // Va al final: escucha sesiones, actividades, retos y eventos.
+  sl
+    ..registerLazySingleton<ClubElsaRemoteDataSource>(() {
+      final remote = clubElsaRemote ?? FakeClubElsaRemoteDataSource(now: clock);
+      // El simulador decide precios por plan como el backend: con los
+      // derechos de pagos.
+      if (remote is FakeClubElsaRemoteDataSource) {
+        remote.pro ??= () => sl<HasEntitlement>()(ProFeature.clubBenefits);
+      }
+      return remote;
+    })
+    ..registerLazySingleton<ReferralShare>(
+      () => referralShare ?? const UnavailableReferralShare(),
+    )
+    ..registerLazySingleton<ClubElsaRepository>(
+      () => ClubElsaRepositoryImpl(remote: sl(), viewer: _viewer, share: sl()),
+      dispose: (r) => (r as ClubElsaRepositoryImpl).dispose(),
+    )
+    ..registerLazySingleton(() => GetMyReferralCode(sl()))
+    ..registerLazySingleton(() => PayOrderExternally(sl()))
+    ..registerLazySingleton(() => ClubClock(clock))
+    ..registerLazySingleton(() => ClubPlan(sl(), sl()))
+    ..registerLazySingleton(() => WatchClubElsa(sl()))
+    ..registerLazySingleton(() => GetClubBalance(sl()))
+    ..registerLazySingleton(() => SyncClubBalance(sl()))
+    ..registerLazySingleton(() => GetPointMovements(sl()))
+    ..registerLazySingleton(() => GetClubRanking(sl(), sl()))
+    ..registerLazySingleton(() => GetMissedPoints(sl()))
+    ..registerLazySingleton(() => GetFreeRide(sl()))
+    ..registerLazySingleton(() => ClaimFreeRide(sl(), sl(), clock))
+    ..registerLazySingleton(() => GetRaceBonus(sl()))
+    ..registerLazySingleton(() => IssueRaceBonus(sl(), sl(), clock))
+    ..registerLazySingleton(() => GetReferrals(sl(), sl()))
+    ..registerLazySingleton(() => ShareReferral(sl()))
+    ..registerLazySingleton(() => GetCatalog(sl()))
+    ..registerLazySingleton(() => GetProduct(sl()))
+    ..registerLazySingleton(() => GetCart(sl()))
+    ..registerLazySingleton(() => AddToCart(sl()))
+    ..registerLazySingleton(() => RemoveFromCart(sl()))
+    ..registerLazySingleton(() => ClearCart(sl()))
+    ..registerLazySingleton(() => PreviewPoints(sl(), sl(), clock))
+    ..registerLazySingleton(() => QuoteCart(sl()))
+    ..registerLazySingleton(() => CheckoutCart(sl(), sl()))
+    ..registerLazySingleton(() => PayOrder(sl(), sl(), clock))
+    ..registerLazySingleton(() => CancelOrder(sl()))
+    ..registerLazySingleton(() => GetOrders(sl()))
+    ..registerLazySingleton(() => GetOrder(sl()))
+    ..registerLazySingleton(() => RequestReturn(sl(), clock))
+    // Uno solo: saldo y nivel en la pestaña Club, Inicio y Mi Perfil.
+    ..registerLazySingleton(
+      () => ClubBalanceBloc(
+        getBalance: sl(),
+        sync: sl(),
+        watch: sl(),
+        plan: sl(),
+        watchSessions: sl(),
+        watchActivities: sl(),
+        watchChallenges: sl(),
+        watchEvents: sl(),
+        now: clock,
+      ),
+      dispose: (bloc) => bloc.close(),
+    )
+    ..registerFactory(
+      () => PointsHistoryBloc(getMovements: sl(), getBalance: sl()),
+    )
+    ..registerFactory(() => ClubRankingBloc(getRanking: sl(), plan: sl()))
+    ..registerFactory(() => MissedPointsBloc(getMissed: sl(), now: clock))
+    ..registerFactory(
+      () => StoreCatalogBloc(getCatalog: sl(), getCart: sl(), watch: sl()),
+    )
+    ..registerFactory(() => ProductBloc(getProduct: sl(), addToCart: sl()))
+    ..registerFactory(
+      () => CartBloc(
+        getCart: sl(),
+        remove: sl(),
+        clear: sl(),
+        preview: sl(),
+        quote: sl(),
+        checkout: sl(),
+        watch: sl(),
+      ),
+    )
+    ..registerFactory(() => OrdersBloc(getOrders: sl(), watch: sl()))
+    ..registerFactory(
+      () => OrderBloc(
+        getOrder: sl(),
+        pay: sl(),
+        cancel: sl(),
+        requestReturn: sl(),
+        watch: sl(),
+      ),
+    )
+    ..registerFactory(() => RaceBonusBloc(get: sl(), issue: sl()))
+    ..registerFactory(() => LevelBenefitsBloc(getRide: sl(), claim: sl()))
+    ..registerFactory(() => ReferralsBloc(get: sl(), share: sl()));
 }
 
 /// Quien tiene la sesión, como autor o miembro en el feed y los clubes.

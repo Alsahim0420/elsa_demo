@@ -705,6 +705,102 @@ class _Gallery extends StatelessWidget {
           ],
         ),
         _Section(
+          title: 'Club ELSA (CLB-011 a CLB-022 y propuestos)',
+          children: [
+            const ElsaPointsBalanceCard(
+              label: 'Puntos para gastar',
+              points: '8.500',
+              unit: 'puntos',
+              equivalent: r'Equivalen a $ 85.000',
+            ),
+            const ElsaLevelProgress(
+              level: 'Nivel 2',
+              points: '1.500 puntos de nivel',
+              value: 0.06,
+              badge: 'Pro',
+              message: 'Te faltan 8.500 puntos para el nivel 3.',
+            ),
+            const ElsaExpiringLotNotice(
+              message: '150 puntos vencen en 7 días. Úsalos en la tienda.',
+            ),
+            const ElsaPointsMovementRow(
+              title: 'Reto Correr 100 km',
+              detail: '8 dic 2026 · Ganados',
+              points: '+450',
+              positive: true,
+            ),
+            const ElsaPointsMovementRow(
+              title: 'Pedido en IB Sports',
+              detail: '3 dic 2026 · Canjeados',
+              points: '-900',
+              positive: false,
+            ),
+            const ElsaBrandBalanceRow(
+              brand: 'IB Sports',
+              points: '450 puntos',
+              detail: 'Vence el 6 dic 2027',
+            ),
+            const ElsaBenefitRow(
+              icon: ElsaIcons.bicycle,
+              title: 'Una salida gratis cada 3 meses',
+              status: 'Reclamar',
+            ),
+            const ElsaBenefitRow(
+              icon: ElsaIcons.ticket,
+              title: r'Bono de carrera de $ 100.000 cada 6 meses',
+              status: 'Solo para Pro',
+              statusKind: ElsaStatus.info,
+              locked: true,
+            ),
+            ElsaProductCard(
+              name: 'Jersey ELSA 2026',
+              caption: 'Jersey',
+              onTap: () {},
+              price: const ElsaPointsPrice(
+                price: r'$ 170.100',
+                listPrice: r'$ 189.000',
+                discount: '-10 %',
+                points: 'Hasta 6.804 puntos',
+              ),
+            ),
+            const ElsaCartSummary(
+              lines: [
+                ElsaSummaryLine('Subtotal', r'$ 170.100'),
+                ElsaSummaryLine(
+                  'Puntos usados (6.804)',
+                  r'- $ 68.040',
+                  highlight: true,
+                ),
+              ],
+              totalLabel: 'Total a pagar',
+              total: r'$ 102.060',
+              note: 'Tope en esta compra: 6.804 puntos',
+            ),
+            const ElsaOrderStatus(
+              label: 'En camino',
+              status: ElsaStatus.success,
+              steps: [
+                ElsaOrderStep(title: 'Pagado', date: '13 dic', done: true),
+                ElsaOrderStep(title: 'Enviado', date: '15 dic', done: true),
+                ElsaOrderStep(title: 'Entregado'),
+              ],
+            ),
+            const ElsaCouponCode(
+              code: 'ELSA-GFNQ-7K4P2',
+              caption: 'Válido hasta el 16 jun 2027',
+            ),
+            ElsaReferralCard(
+              title: 'Gana puntos con tus amigos',
+              link: 'elsa360.com/r/LAURA7Q',
+              rewards: const [('Plan mensual', '+10'), ('Plan anual', '+100')],
+              actionLabel: 'Compartir enlace',
+              onShare: () {},
+              copyLabel: 'Copiar',
+              onCopy: () {},
+            ),
+          ],
+        ),
+        _Section(
           title: 'Listas',
           children: [
             ElsaListGroup(

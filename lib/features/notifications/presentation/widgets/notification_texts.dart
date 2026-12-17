@@ -35,6 +35,10 @@ extension NotificationTexts on AppStrings {
       NotificationType.proTrialEnding => notifyProTrialEnding,
       NotificationType.proPaymentConfirmed => notifyProPaymentConfirmed,
       NotificationType.proRenewalFailed => notifyProRenewalFailed,
+      NotificationType.clubPointsExpiring => notifyClubPointsExpiring,
+      NotificationType.clubLevelUp => notifyClubLevelUp,
+      NotificationType.clubOrderShipped => notifyClubOrderShipped,
+      NotificationType.clubReturnApproved => notifyClubReturnApproved,
     };
   }
 
@@ -77,6 +81,10 @@ extension NotificationTexts on AppStrings {
         at == null ? null : notifyDaysLeft(_daysBetween(now, at)),
       NotificationType.proPaymentConfirmed => notifyProPaymentConfirmedBody,
       NotificationType.proRenewalFailed => notifyProRenewalFailedBody,
+      NotificationType.clubPointsExpiring => notifyClubPointsExpiringBody,
+      NotificationType.clubLevelUp => notifyClubLevelUpBody,
+      NotificationType.clubOrderShipped => notifyClubOrderShippedBody,
+      NotificationType.clubReturnApproved => notifyClubReturnApprovedBody,
     };
   }
 

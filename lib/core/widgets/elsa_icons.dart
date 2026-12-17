@@ -79,4 +79,19 @@ abstract final class ElsaIcons {
   static const whatsappLogo = IconData(0xe5d0, fontFamily: _family);
   static const wifiSlash = IconData(0xe4f2, fontFamily: _family);
   static const x = IconData(0xe4f6, fontFamily: _family);
+
+  // Club ELSA (tienda y beneficios).
+  static const clock = IconData(0xe19a, fontFamily: _family);
+  static const coins = IconData(0xe78e, fontFamily: _family);
+  static const copy = IconData(0xe1ca, fontFamily: _family);
+  static const crown = IconData(0xe614, fontFamily: _family);
+  static const gift = IconData(0xe276, fontFamily: _family);
+  static const hourglass = IconData(0xe2b2, fontFamily: _family);
+  static const package = IconData(0xe390, fontFamily: _family);
+  static const receipt = IconData(0xe3ec, fontFamily: _family);
+  static const shoppingCart = IconData(0xe41e, fontFamily: _family);
+  static const storefront = IconData(0xe470, fontFamily: _family);
+  static const tag = IconData(0xe478, fontFamily: _family);
+  static const ticket = IconData(0xe490, fontFamily: _family);
+  static const truck = IconData(0xe4b4, fontFamily: _family);
 }

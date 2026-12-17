@@ -5,6 +5,7 @@ import '../../features/clubs/presentation/bloc/club_detail/club_detail_bloc.dart
     show ClubSection;
 import '../../features/billing/domain/entities/payment.dart';
 import '../../features/billing/domain/entities/pro_feature.dart';
+import '../../features/club_elsa/domain/entities/club_store.dart';
 import '../../features/coach/domain/entities/coach_agent.dart';
 import '../../features/events/domain/entities/event_ticket.dart';
 import '../../features/integrations/domain/entities/integration_provider.dart';
@@ -92,6 +93,21 @@ abstract final class AppRoutes {
   static const redeemGift = '/mi-plan/canjear';
   static const restorePurchases = '/mi-plan/restaurar';
 
+  /// Club ELSA y tienda (Penpot · 18). El resumen es la pestaña Club.
+  static const clubPoints = '/club-elsa/puntos';
+  static const clubBrands = '/club-elsa/marcas';
+  static const clubRanking = '/club-elsa/ranking';
+  static const clubMissedPoints = '/club-elsa/puntos-perdidos';
+  static const clubBenefits = '/club-elsa/beneficios';
+  static const clubRaceBonus = '/club-elsa/bono';
+  static const clubReferrals = '/club-elsa/referidos';
+  static const store = '/tienda';
+  static const product = '/tienda/producto';
+  static const cart = '/tienda/carrito';
+  static const orders = '/tienda/pedidos';
+  static const order = '/tienda/pedido';
+  static const orderReturn = '/tienda/pedido/devolucion';
+
   /// Pantallas que se ven sin sesión.
   static const public = {login, register, resetPassword};
 
@@ -145,6 +161,19 @@ abstract final class AppRoutes {
     myPlan,
     redeemGift,
     restorePurchases,
+    clubPoints,
+    clubBrands,
+    clubRanking,
+    clubMissedPoints,
+    clubBenefits,
+    clubRaceBonus,
+    clubReferrals,
+    store,
+    product,
+    cart,
+    orders,
+    order,
+    orderReturn,
   };
 
   /// Accesibles con cualquier estado (herramientas internas).
@@ -174,7 +203,7 @@ class ResetPasswordArgs {
 }
 
 /// Pestañas de Inicio (navegación inferior), en orden.
-enum HomeTab { home, training, coach, community, profile }
+enum HomeTab { home, training, coach, community, club, profile }
 
 /// Secciones de Entreno (chips bajo el título).
 enum TrainingSection { today, week, history, nutrition, wellness }
@@ -378,4 +407,28 @@ class CheckoutArgs {
   final ProFeature? feature;
   final CheckoutMode? mode;
   final String? planId;
+}
+
+/// Argumentos de [AppRoutes.clubPoints]: la pestaña que se abre.
+class ClubPointsArgs {
+  const ClubPointsArgs({this.expiring = false});
+
+  /// Abre «Por vencer» (desde el aviso de vencimiento).
+  final bool expiring;
+}
+
+/// Argumentos de [AppRoutes.product].
+class ProductArgs {
+  const ProductArgs(this.id, {this.product});
+  final String id;
+
+  /// Ya cargado en el catálogo: se muestra mientras llega.
+  final Product? product;
+}
+
+/// Argumentos de [AppRoutes.order] y [AppRoutes.orderReturn].
+class OrderArgs {
+  const OrderArgs(this.id, {this.order});
+  final String id;
+  final Order? order;
 }

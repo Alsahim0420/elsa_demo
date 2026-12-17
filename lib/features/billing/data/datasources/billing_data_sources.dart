@@ -73,6 +73,12 @@ abstract interface class ExternalPaymentsDataSource {
   /// Abre la página de pago en dólares; vuelve la referencia si se pagó,
   /// `null` si la persona la cerró.
   Future<String?> openCheckout(String planId, {String? code});
+
+  /// Abre la página de Wompi para pagar la parte en dinero de un pedido de
+  /// la tienda del Club ELSA ([reference] la crea el backend del Club).
+  /// `true` si la persona terminó en la pasarela; `false` si la cerró. Quien
+  /// confirma el pago es el backend, no la app.
+  Future<bool> openOrderCheckout(String reference, int amount);
 }
 
 /// App Store / Google Play: solo para restaurar (PAG-017).

@@ -870,6 +870,14 @@ abstract class AppStrings {
   String get notifyProPaymentConfirmedBody;
   String get notifyProRenewalFailed;
   String get notifyProRenewalFailedBody;
+  String get notifyClubPointsExpiring;
+  String get notifyClubPointsExpiringBody;
+  String get notifyClubLevelUp;
+  String get notifyClubLevelUpBody;
+  String get notifyClubOrderShipped;
+  String get notifyClubOrderShippedBody;
+  String get notifyClubReturnApproved;
+  String get notifyClubReturnApprovedBody;
   String get privacyProfileLabel;
   List<String> get privacyProfileOptions;
   String get privacyActivitiesLabel;
@@ -2026,6 +2034,271 @@ abstract class AppStrings {
   String get restoreDone;
   String get restoreNothing;
   String get restoreError;
+  // ── Club ELSA (Penpot · 18) ──
+  String get proRowTitleClubBenefits;
+  String get proRowFreeClubBenefits;
+  String get proRowProClubBenefits;
+  String get proWallTitleClubBenefits;
+  String get proWallMessageClubBenefits;
+  String get navClub;
+  String get clubElsaTitle;
+  String get clubElsaSpendable;
+  String clubElsaPointsWord(int n);
+  String clubElsaNumber(int n);
+  String clubElsaPoints(int n);
+  String clubElsaSigned(int n);
+  String clubElsaEquivalent(int money);
+  String clubElsaBrandSummary(int points);
+  String clubElsaLevel(int n);
+  String clubElsaLevelPoints(int n);
+  String clubElsaMissingFor(int missing, int next);
+  String get clubElsaMaxLevel;
+  String get clubElsaMaxBadge;
+  String get clubElsaProBadge;
+  String get clubElsaBenefitsOfYourLevel;
+  String clubElsaBenefitsOfLevel(int n);
+  String clubElsaReachLevel(int n);
+  String get clubElsaOnlyPro;
+  String get clubElsaFreemiumCap;
+  String get clubElsaKnowPro;
+  String clubElsaBenefitCoachChats(int n);
+  String get clubElsaBenefitFreeRide;
+  String clubElsaBenefitDiscount(int pct);
+  String get clubElsaBenefitRedeem;
+  String clubElsaBenefitRaceBonus(int amount);
+  String get clubElsaBenefitWeeklyReport;
+  String get clubElsaNoBenefits;
+  String get clubElsaSeeHistory;
+  String get clubElsaRanking;
+  String get clubElsaStore;
+  String get clubElsaLevelBenefits;
+  String get clubElsaMissedPoints;
+  String get clubElsaMyOrders;
+  String get clubElsaInvite;
+  String get clubElsaRaceBonus;
+  String get clubElsaEmptyTitle;
+  String get clubElsaEmptyMessage;
+  String get clubElsaSeeChallenges;
+  String get clubElsaErrorTitle;
+  String get clubElsaErrorMessage;
+  String get clubElsaStoreSoon;
+  String get clubElsaStoreSoonMessage;
+  String clubElsaExpiringNotice(int points, int days);
+  String get clubElsaGoToStore;
+  String clubElsaEarned(int n);
+  String clubElsaLevelUp(int level);
+  String clubElsaSummaryLine(int level, int points);
+  String get clubElsaSeeClub;
+  String get clubElsaHistoryTitle;
+  String get clubElsaTabHistory;
+  String get clubElsaTabExpiring;
+  String get clubElsaFilterAll;
+  String get clubElsaFilterEarned;
+  String get clubElsaFilterRedeemed;
+  String get clubElsaKindReturned;
+  String get clubElsaKindAdjusted;
+  String get clubElsaKindExpired;
+  String clubElsaMovementDetail(DateTime at, String kind);
+  String clubElsaSpendableFooter(int n);
+  String get clubElsaLoadMore;
+  String get clubElsaLoadMoreFailed;
+  String get clubElsaFefo;
+  String clubElsaDaysLeft(int days);
+  String clubElsaExpiresOn(DateTime at);
+  String get clubElsaNoMovementsTitle;
+  String get clubElsaNoMovementsMessage;
+  String get clubElsaNoLotsTitle;
+  String get clubElsaNoLotsMessage;
+  String get clubElsaOfflineTitle;
+  String get clubElsaOfflineMessage;
+  String get clubElsaBrandBalances;
+  String get clubElsaBrandNote;
+  String get clubElsaNoBrandsTitle;
+  String get clubElsaNoBrandsMessage;
+  String get clubElsaRankingTitle;
+  String get clubElsaYourPosition;
+  String clubElsaPosition(int n);
+  String clubElsaRankingValue(int points, int level);
+  String get clubElsaRankingLimited;
+  String get clubElsaRankingEmptyTitle;
+  String get clubElsaRankingEmptyMessage;
+  String get clubElsaRankingNoMe;
+  String get clubElsaRankingError;
+  String clubElsaMonth(DateTime month);
+  String clubElsaMissedTotal(int n);
+  String clubElsaMissedEarned(int n);
+  String clubElsaMissedReached(DateTime? at);
+  String clubElsaMissedKm(int done, int target);
+  String clubElsaMissedActivities(int done, int target);
+  String clubElsaMissedPercent(int done, int target);
+  String clubElsaMissedPending(DateTime month, DateTime ready);
+  String get clubElsaSeeMyHistory;
+  String clubElsaSeeMonth(DateTime month);
+  String get clubElsaMissedNone;
+  String get clubElsaStatusActive;
+  String get clubElsaStatusClaim;
+  String get clubElsaStatusSoon;
+  String get clubElsaStatusSee;
+  String get clubElsaStatusClaimed;
+  String get clubElsaYourLevel;
+  String clubElsaFromPoints(int n);
+  String get clubElsaFreeRideTitle;
+  String get clubElsaFreeRideMessage;
+  String clubElsaAvailableUntil(DateTime at);
+  String clubElsaNextFreeRide(DateTime at);
+  String get clubElsaCopyCode;
+  String get clubElsaCodeCopied;
+  String clubElsaBonusIntro(int amount);
+  String clubElsaBonusCost(int cost);
+  String clubElsaBonusRedeem(int cost);
+  String get clubElsaBonusConfirmTitle;
+  String clubElsaBonusConfirmMessage(String race, int cost);
+  String get clubElsaConfirmRedeem;
+  String get clubElsaBonusCode;
+  String clubElsaBonusFor(String race);
+  String clubElsaValidUntil(DateTime at);
+  String clubElsaNextBonus(DateTime at);
+  String get clubElsaBonusSoldOut;
+  String clubElsaBonusSoldOutMessage(DateTime at);
+  String get clubElsaBonusLocked;
+  String get clubElsaRaceDateLabel;
+  String get clubElsaTabInvite;
+  String get clubElsaTabMyReferrals;
+  String get clubElsaReferralCardTitle;
+  String get clubElsaReferralMessage;
+  String get clubElsaPlanMonthly;
+  String get clubElsaPlanQuarterly;
+  String get clubElsaPlanSemiannual;
+  String get clubElsaPlanAnnual;
+  String get clubElsaShareLink;
+  String get clubElsaCopy;
+  String get clubElsaLinkCopied;
+  String clubElsaShareText(String link);
+  String clubElsaReferralsSummary(int paid, int points);
+  String clubElsaRegisteredOn(DateTime at);
+  String get clubElsaReferralPending;
+  String get clubElsaNoReferralsTitle;
+  String get clubElsaNoReferralsMessage;
+  String get storeTitle;
+  String storePlanLine(bool pro, int level, int discount);
+  String get storeAll;
+  String get storeRides;
+  String get storeRuns;
+  String get storeExperiences;
+  String get storeJersey;
+  String get storeAllies;
+  String storePayUpTo(int pct);
+  String storeSeeCart(int count);
+  String get storeSoldOut;
+  String get storeDisabledTitle;
+  String get storeDisabledMessage;
+  String get storeEmpty;
+  String get storeError;
+  String storePointsUpTo(int points);
+  String storeDiscount(int pct);
+  String get storeListPrice;
+  String storeLevelDiscount(int pct);
+  String get storeYourPrice;
+  String storeCanPayWithPoints(int money, int pct, int points);
+  String get storeSize;
+  String get storeSizeRequired;
+  String get storeShipping;
+  String get storeNoShipping;
+  String get storeAddToCart;
+  String get storeAdded;
+  String get storeSeeCartShort;
+  String storeBrandPoints(String brand);
+  String get storeProPrice;
+  String get storeDescription;
+  String get cartTitle;
+  String get cartEmptyTitle;
+  String get cartEmptyMessage;
+  String get cartUsePoints;
+  String cartCap(int points);
+  String get cartSubtotal;
+  String get cartPointsUsed;
+  String get cartBrandPointsUsed;
+  String get cartTotal;
+  String cartPay(int money);
+  String get cartRedeem;
+  String get cartRemove;
+  String get cartClear;
+  String get cartClearTitle;
+  String get cartClearMessage;
+  String get cartClearYes;
+  String cartLineDetail(String? size, int quantity);
+  String get cartBlockLevel;
+  String get cartBlockMinimum;
+  String get cartBlockStore;
+  String get cartConfirmTitle;
+  String cartConfirmMessage(int points, int money);
+  String cartConfirmPointsOnly(int points);
+  String get cartConfirmYes;
+  String get cartPriceChanged;
+  String get cartPaidTitle;
+  String cartPaidMessage(String number);
+  String get cartSeeOrder;
+  String get cartPendingTitle;
+  String cartReserved(int points);
+  String get cartPayOnWeb;
+  String get cartReservedNote;
+  String get cartRejected;
+  String get ordersTitle;
+  String get ordersEmptyTitle;
+  String get ordersEmptyMessage;
+  String orderNumber(String number);
+  String get orderAwaitingPayment;
+  String get orderPaymentPending;
+  String get orderPaymentRejected;
+  String get orderPaid;
+  String get orderShipped;
+  String get orderDelivered;
+  String get orderReturnRequested;
+  String get orderReturned;
+  String get orderCancelled;
+  String orderSummary(DateTime at, int money);
+  String get orderTitle;
+  String get orderProducts;
+  String get orderShipping;
+  String orderTracking(String carrier, String tracking);
+  String orderEstimated(DateTime at);
+  String get orderStepPaid;
+  String get orderStepShipped;
+  String get orderStepDelivered;
+  String orderReturnUntil(DateTime at);
+  String get orderRequestReturn;
+  String get orderCancel;
+  String get orderCancelTitle;
+  String orderCancelMessage(int points);
+  String get orderCancelYes;
+  String get orderKeep;
+  String get orderCancelledDone;
+  String get orderPaidDone;
+  String get orderReturnSent;
+  String get orderNotFound;
+  String get returnSizeDoesNotFit;
+  String get returnDefective;
+  String get returnOther;
+  String get returnIntro;
+  String get returnDetail;
+  String get returnDetailPlaceholder;
+  String get returnSend;
+  String get returnReasonRequired;
+  String get returnDetailRequired;
+  String get returnDetailTooLong;
+  String get returnConfirmTitle;
+  String returnConfirmMessage(int points);
+  String get returnConfirmYes;
+  String get clubElsaNotEligible;
+  String get clubElsaInsufficient;
+  String get clubElsaStoreDisabled;
+  String get clubElsaOutOfStock;
+  String get clubElsaQuotaExhausted;
+  String get clubElsaAlreadyClaimed;
+  String get clubElsaReturnClosed;
+  String get clubElsaGatewayFailed;
+  String get clubElsaSaveFailed;
+  String get clubElsaLoadFailed;
 }
 
 /// Español (Colombia): textos tal como están en Penpot.
@@ -4076,6 +4349,30 @@ class AppStringsEs extends AppStrings {
   @override
   String get notifyProRenewalFailedBody => // propuesto
       'Actualiza tu método de pago para no perder tus funciones Pro.';
+  @override
+  String get notifyClubPointsExpiring => // propuesto
+      'Tienes puntos por vencer';
+  @override
+  String get notifyClubPointsExpiringBody => // propuesto
+      'Úsalos en la tienda ELSA antes de que venzan.';
+  @override
+  String get notifyClubLevelUp => // propuesto
+      '¡Subiste de nivel en el Club ELSA!';
+  @override
+  String get notifyClubLevelUpBody => // propuesto
+      'Mira los beneficios de tu nuevo nivel.';
+  @override
+  String get notifyClubOrderShipped => // propuesto
+      'Tu pedido va en camino';
+  @override
+  String get notifyClubOrderShippedBody => // propuesto
+      'Toca para ver la guía de envío.';
+  @override
+  String get notifyClubReturnApproved => // propuesto
+      'Aprobamos tu devolución';
+  @override
+  String get notifyClubReturnApprovedBody => // propuesto
+      'Tus puntos volvieron a tu saldo con su vencimiento.';
   @override
   String get privacyProfileLabel => 'Perfil';
   @override
@@ -6686,6 +6983,694 @@ class AppStringsEs extends AppStrings {
   /// «dom 13 dic».
   static String _clubDay(DateTime d) =>
       '${_weekdaysShort[d.weekday - 1]} ${d.day} ${_monthsShort[d.month - 1]}';
+
+  // ── Club ELSA (Penpot · 18) ──
+  @override
+  String get proRowTitleClubBenefits => 'Club ELSA';
+  @override
+  String get proRowFreeClubBenefits => 'Canjes hasta \$ 20.000 por compra';
+  @override
+  String get proRowProClubBenefits => // propuesto
+      'Beneficios de nivel y canjes hasta \$ 200.000';
+  @override
+  String get proWallTitleClubBenefits => // propuesto
+      'Disfruta todo el Club ELSA';
+  @override
+  String get proWallMessageClubBenefits => // propuesto
+      'Con Pro tienes los beneficios de tu nivel: descuentos en la tienda, salidas gratis y bonos de carrera.';
+  @override
+  String get navClub => 'Club ELSA';
+  @override
+  String get clubElsaTitle => 'Club ELSA';
+  @override
+  String get clubElsaSpendable => 'Puntos para gastar';
+  @override
+  String clubElsaPointsWord(int n) => n == 1 ? 'punto' : 'puntos';
+  @override
+  String clubElsaNumber(int n) => _thousands(n);
+  @override
+  String clubElsaPoints(int n) =>
+      '${_thousands(n)} ${n == 1 ? 'punto' : 'puntos'}';
+  @override
+  String clubElsaSigned(int n) => n > 0 ? '+${_thousands(n)}' : _thousands(n);
+  @override
+  String clubElsaEquivalent(int money) => 'Equivalen a \$ ${_thousands(money)}';
+  @override
+  String clubElsaBrandSummary(int points) => // propuesto
+      'Más ${_thousands(points)} en saldos de marca';
+  @override
+  String clubElsaLevel(int n) => 'Nivel $n';
+  @override
+  String clubElsaLevelPoints(int n) => '${_thousands(n)} puntos de nivel';
+  @override
+  String clubElsaMissingFor(int missing, int next) =>
+      'Te faltan ${_thousands(missing)} ${missing == 1 ? 'punto' : 'puntos'} para el nivel $next.';
+  @override
+  String get clubElsaMaxLevel => // propuesto
+      'Llegaste al nivel máximo del Club.';
+  @override
+  String get clubElsaMaxBadge => 'Máximo';
+  @override
+  String get clubElsaProBadge => 'Pro';
+  @override
+  String get clubElsaBenefitsOfYourLevel => 'Beneficios de tu nivel';
+  @override
+  String clubElsaBenefitsOfLevel(int n) => 'Beneficios del nivel $n';
+  @override
+  String clubElsaReachLevel(int n) => 'Cumple retos para llegar al nivel $n.';
+  @override
+  String get clubElsaOnlyPro => 'Solo para Pro';
+  @override
+  String get clubElsaFreemiumCap =>
+      'Puedes canjear puntos hasta \$20.000 por compra.';
+  @override
+  String get clubElsaKnowPro => 'Conocer Pro';
+  @override
+  String clubElsaBenefitCoachChats(int n) => // propuesto
+      'Hasta $n chats al mes con tu coach';
+  @override
+  String get clubElsaBenefitFreeRide => 'Una salida gratis cada 3 meses';
+  @override
+  String clubElsaBenefitDiscount(int pct) =>
+      '$pct % de descuento en la tienda ELSA';
+  @override
+  String get clubElsaBenefitRedeem => 'Canjea tus puntos en la tienda';
+  @override
+  String clubElsaBenefitRaceBonus(int amount) =>
+      'Bono de carrera de \$ ${_thousands(amount)} cada 6 meses';
+  @override
+  String get clubElsaBenefitWeeklyReport => 'Reporte semanal de tu avance';
+  @override
+  String get clubElsaNoBenefits => // propuesto
+      'El nivel 1 aún no tiene beneficios.';
+  @override
+  String get clubElsaSeeHistory => 'Ver historial';
+  @override
+  String get clubElsaRanking => 'Ranking';
+  @override
+  String get clubElsaStore => 'Tienda';
+  @override
+  String get clubElsaLevelBenefits => 'Beneficios de nivel';
+  @override
+  String get clubElsaMissedPoints => 'Puntos que dejaste de ganar';
+  @override
+  String get clubElsaMyOrders => // propuesto
+      'Mis pedidos';
+  @override
+  String get clubElsaInvite => // propuesto
+      'Invita a tus amigos';
+  @override
+  String get clubElsaRaceBonus => 'Bono de carrera';
+  @override
+  String get clubElsaEmptyTitle => 'Aún no tienes puntos';
+  @override
+  String get clubElsaEmptyMessage => 'Cumple un reto para ganar los primeros.';
+  @override
+  String get clubElsaSeeChallenges => 'Ver retos';
+  @override
+  String get clubElsaErrorTitle => 'Algo salió mal';
+  @override
+  String get clubElsaErrorMessage => 'No pudimos cargar tu resumen del Club.';
+  @override
+  String get clubElsaStoreSoon => 'Próximamente a redimir en la tienda ELSA';
+  @override
+  String get clubElsaStoreSoonMessage =>
+      'Mientras la tienda no esté activa no se puede canjear.';
+  @override
+  String clubElsaExpiringNotice(int points, int days) =>
+      '${_thousands(points)} ${points == 1 ? 'punto vence' : 'puntos vencen'} ${_inDays(days)}. Úsalos en la tienda.';
+  @override
+  String get clubElsaGoToStore => 'Ir a la tienda';
+  @override
+  String clubElsaEarned(int n) => // propuesto
+      '+${_thousands(n)} ${n == 1 ? 'punto' : 'puntos'} en el Club ELSA';
+  @override
+  String clubElsaLevelUp(int level) => // propuesto
+      '¡Subiste al nivel $level del Club ELSA!';
+  @override
+  String clubElsaSummaryLine(int level, int points) => // propuesto
+      'Nivel $level · ${_thousands(points)} ${points == 1 ? 'punto' : 'puntos'} para gastar';
+  @override
+  String get clubElsaSeeClub => // propuesto
+      'Ver mi Club';
+  @override
+  String get clubElsaHistoryTitle => 'Historial de puntos';
+  @override
+  String get clubElsaTabHistory => 'Historial';
+  @override
+  String get clubElsaTabExpiring => 'Por vencer';
+  @override
+  String get clubElsaFilterAll => 'Todos';
+  @override
+  String get clubElsaFilterEarned => 'Ganados';
+  @override
+  String get clubElsaFilterRedeemed => 'Canjeados';
+  @override
+  String get clubElsaKindReturned => // propuesto
+      'Devueltos';
+  @override
+  String get clubElsaKindAdjusted => // propuesto
+      'Ajuste de ELSA';
+  @override
+  String get clubElsaKindExpired => // propuesto
+      'Vencidos';
+  @override
+  String clubElsaMovementDetail(DateTime at, String kind) =>
+      '${mediumDate(at)} · $kind';
+  @override
+  String clubElsaSpendableFooter(int n) =>
+      'Saldo para gastar: ${_thousands(n)} ${n == 1 ? 'punto' : 'puntos'}';
+  @override
+  String get clubElsaLoadMore => 'Cargar más';
+  @override
+  String get clubElsaLoadMoreFailed => // propuesto
+      'No pudimos cargar más.';
+  @override
+  String get clubElsaFefo => 'Se consume primero el lote que vence antes.';
+  @override
+  String clubElsaDaysLeft(int days) => days <= 0
+      ? 'Vence hoy'
+      : days == 1
+      ? 'Falta 1 día'
+      : 'Faltan $days días';
+  @override
+  String clubElsaExpiresOn(DateTime at) => 'Vence el ${mediumDate(at)}';
+  @override
+  String get clubElsaNoMovementsTitle => 'Sin movimientos';
+  @override
+  String get clubElsaNoMovementsMessage => // propuesto
+      'Aquí verás los puntos que ganes y canjees.';
+  @override
+  String get clubElsaNoLotsTitle => 'No tienes puntos por vencer';
+  @override
+  String get clubElsaNoLotsMessage => // propuesto
+      'Cuando ganes puntos verás aquí cuándo vence cada lote.';
+  @override
+  String get clubElsaOfflineTitle => 'Sin conexión';
+  @override
+  String get clubElsaOfflineMessage =>
+      'Revisa tu conexión e inténtalo de nuevo.';
+  @override
+  String get clubElsaBrandBalances => 'Saldos por marca';
+  @override
+  String get clubElsaBrandNote => // propuesto
+      'Los puntos de una marca solo se usan en sus productos y vencen a los 12 meses.';
+  @override
+  String get clubElsaNoBrandsTitle => // propuesto
+      'No tienes saldos de marca';
+  @override
+  String get clubElsaNoBrandsMessage => // propuesto
+      'Cumple retos de las marcas aliadas para ganarlos.';
+  @override
+  String get clubElsaRankingTitle => 'Ranking del Club';
+  @override
+  String get clubElsaYourPosition => 'Tu posición';
+  @override
+  String clubElsaPosition(int n) => 'Puesto $n';
+  @override
+  String clubElsaRankingValue(int points, int level) => // propuesto
+      '${_thousands(points)} pts · Nivel $level';
+  @override
+  String get clubElsaRankingLimited => 'Con Pro ves el ranking completo';
+  @override
+  String get clubElsaRankingEmptyTitle => // propuesto
+      'Aún no hay ranking';
+  @override
+  String get clubElsaRankingEmptyMessage =>
+      '¡Puedes entrar al ranking del Club con tu primer reto!';
+  @override
+  String get clubElsaRankingNoMe => 'No pudimos cargar tu posición.';
+  @override
+  String get clubElsaRankingError => // propuesto
+      'No pudimos cargar el ranking.';
+  @override
+  String clubElsaMonth(DateTime month) =>
+      '${_cap(_months[month.month - 1])} ${month.year}';
+  @override
+  String clubElsaMissedTotal(int n) =>
+      'Dejaste de ganar ${_thousands(n)} ${n == 1 ? 'punto' : 'puntos'}';
+  @override
+  String clubElsaMissedEarned(int n) => // propuesto
+      'Ganaste ${_thousands(n)} ${n == 1 ? 'punto' : 'puntos'} con retos';
+  @override
+  String clubElsaMissedReached(DateTime? at) =>
+      at == null ? 'Cumplido' : 'Cumplido el ${dayMonth(at)}';
+  @override
+  String clubElsaMissedKm(int done, int target) => '$done de $target km';
+  @override
+  String clubElsaMissedActivities(int done, int target) =>
+      '$done de $target actividades';
+  @override
+  String clubElsaMissedPercent(int done, int target) => '$done % de $target %';
+  @override
+  String clubElsaMissedPending(DateTime month, DateTime ready) =>
+      'Calculamos los puntos que dejaste de ganar al cierre de cada mes. Tu cálculo de ${_months[month.month - 1]} estará listo el ${dayMonth(ready)}.';
+  @override
+  String get clubElsaSeeMyHistory => 'Ver mi historial';
+  @override
+  String clubElsaSeeMonth(DateTime month) =>
+      'Ver el cálculo de ${_months[month.month - 1]}';
+  @override
+  String get clubElsaMissedNone => // propuesto
+      'Cumpliste todos los retos del mes.';
+  @override
+  String get clubElsaStatusActive => 'Activo';
+  @override
+  String get clubElsaStatusClaim => 'Reclamar';
+  @override
+  String get clubElsaStatusSoon => 'Pronto';
+  @override
+  String get clubElsaStatusSee => 'Ver';
+  @override
+  String get clubElsaStatusClaimed => // propuesto
+      'Reclamada';
+  @override
+  String get clubElsaYourLevel => 'Tu nivel';
+  @override
+  String clubElsaFromPoints(int n) => // propuesto
+      'Desde ${_thousands(n)} puntos de nivel';
+  @override
+  String get clubElsaFreeRideTitle => // propuesto
+      'Tu salida gratis';
+  @override
+  String get clubElsaFreeRideMessage => // propuesto
+      'Muestra este código al inscribirte en una salida ELSA.';
+  @override
+  String clubElsaAvailableUntil(DateTime at) => // propuesto
+      'Disponible hasta el ${mediumDate(at)}';
+  @override
+  String clubElsaNextFreeRide(DateTime at) => // propuesto
+      'La próxima estará disponible el ${mediumDate(at)}';
+  @override
+  String get clubElsaCopyCode => 'Copiar código';
+  @override
+  String get clubElsaCodeCopied => // propuesto
+      'Código copiado';
+  @override
+  String clubElsaBonusIntro(int amount) =>
+      'Elige la carrera para tu bono de \$ ${_thousands(amount)}.';
+  @override
+  String clubElsaBonusCost(int cost) => 'Cuesta ${_thousands(cost)} puntos';
+  @override
+  String clubElsaBonusRedeem(int cost) =>
+      'Canjear por ${_thousands(cost)} puntos';
+  @override
+  String get clubElsaBonusConfirmTitle => '¿Canjear el bono?';
+  @override
+  String clubElsaBonusConfirmMessage(String race, int cost) => // propuesto
+      'Usaremos ${_thousands(cost)} de tus puntos para el bono de $race. Una vez emitido, los puntos no se devuelven.';
+  @override
+  String get clubElsaConfirmRedeem => 'Sí, canjear';
+  @override
+  String get clubElsaBonusCode => 'Tu código';
+  @override
+  String clubElsaBonusFor(String race) => 'Bono para $race';
+  @override
+  String clubElsaValidUntil(DateTime at) => 'Válido hasta el ${mediumDate(at)}';
+  @override
+  String clubElsaNextBonus(DateTime at) => // propuesto
+      'Puedes pedir otro bono desde el ${mediumDate(at)}';
+  @override
+  String get clubElsaBonusSoldOut => 'Se acabó el cupo de bonos de este mes';
+  @override
+  String clubElsaBonusSoldOutMessage(DateTime at) =>
+      'Vuelve a intentarlo desde el ${mediumDate(at)}.';
+  @override
+  String get clubElsaBonusLocked => // propuesto
+      'El bono de carrera llega con el nivel 3 y Pro.';
+  @override
+  String get clubElsaRaceDateLabel => // propuesto
+      'Fecha';
+  @override
+  String get clubElsaTabInvite => 'Invitar';
+  @override
+  String get clubElsaTabMyReferrals => 'Mis referidos';
+  @override
+  String get clubElsaReferralCardTitle => 'Gana puntos con tus amigos';
+  @override
+  String get clubElsaReferralMessage =>
+      'Tu amigo se registra con tu enlace y tú ganas puntos cuando paga su plan.';
+  @override
+  String get clubElsaPlanMonthly => 'Plan mensual';
+  @override
+  String get clubElsaPlanQuarterly => 'Plan trimestral';
+  @override
+  String get clubElsaPlanSemiannual => 'Plan semestral';
+  @override
+  String get clubElsaPlanAnnual => 'Plan anual';
+  @override
+  String get clubElsaShareLink => 'Compartir enlace';
+  @override
+  String get clubElsaCopy => // propuesto
+      'Copiar';
+  @override
+  String get clubElsaLinkCopied => // propuesto
+      'Enlace copiado';
+  @override
+  String clubElsaShareText(String link) => // propuesto
+      'Entrena conmigo en ELSA 360: $link';
+  @override
+  String clubElsaReferralsSummary(int paid, int points) =>
+      '${paid == 1 ? '1 amigo pagó' : '$paid amigos pagaron'} · +${_thousands(points)} puntos';
+  @override
+  String clubElsaRegisteredOn(DateTime at) => 'Se registró el ${dayMonth(at)}';
+  @override
+  String get clubElsaReferralPending => // propuesto
+      'Aún no paga';
+  @override
+  String get clubElsaNoReferralsTitle => 'Aún no tienes referidos';
+  @override
+  String get clubElsaNoReferralsMessage =>
+      'Comparte tu enlace y gana puntos cuando tus amigos paguen.';
+  @override
+  String get storeTitle => 'Tienda ELSA';
+  @override
+  String storePlanLine(bool pro, int level, int discount) => pro
+      ? 'Tu plan: Pro, nivel $level. Descuento de nivel: $discount %'
+      : 'Tu plan: Freemium, nivel $level.';
+  @override
+  String get storeAll => 'Todo';
+  @override
+  String get storeRides => 'Rodadas';
+  @override
+  String get storeRuns => 'Trotadas';
+  @override
+  String get storeExperiences => 'Experiencias';
+  @override
+  String get storeJersey => 'Jersey';
+  @override
+  String get storeAllies => // propuesto
+      'Aliados';
+  @override
+  String storePayUpTo(int pct) => 'Puedes pagar hasta $pct % con tus puntos';
+  @override
+  String storeSeeCart(int count) =>
+      count == 0 ? 'Ver mi carrito' : 'Ver mi carrito ($count)';
+  @override
+  String get storeSoldOut => // propuesto
+      'Agotado';
+  @override
+  String get storeDisabledTitle => 'La tienda no está disponible';
+  @override
+  String get storeDisabledMessage =>
+      'Próximamente podrás canjear tus puntos en la tienda ELSA.';
+  @override
+  String get storeEmpty => // propuesto
+      'No hay productos en esta categoría.';
+  @override
+  String get storeError => // propuesto
+      'No pudimos cargar la tienda.';
+  @override
+  String storePointsUpTo(int points) => // propuesto
+      'Hasta ${_thousands(points)} puntos';
+  @override
+  String storeDiscount(int pct) => '-$pct %';
+  @override
+  String get storeListPrice => 'Precio de lista';
+  @override
+  String storeLevelDiscount(int pct) => 'Descuento de nivel ($pct %)';
+  @override
+  String get storeYourPrice => 'Tu precio';
+  @override
+  String storeCanPayWithPoints(int money, int pct, int points) =>
+      'Con puntos puedes pagar hasta \$ ${_thousands(money)} ($pct %), o ${_thousands(points)} puntos.';
+  @override
+  String get storeSize => 'Talla';
+  @override
+  String get storeSizeRequired => // propuesto
+      'Elige una talla.';
+  @override
+  String get storeShipping =>
+      'Envío a todo el país. Devolución hasta 5 días después de recibirlo.';
+  @override
+  String get storeNoShipping => // propuesto
+      'Te enviamos el cupo por correo: no tiene envío.';
+  @override
+  String get storeAddToCart => 'Agregar al carrito';
+  @override
+  String get storeAdded => // propuesto
+      'Agregado al carrito';
+  @override
+  String get storeSeeCartShort => // propuesto
+      'Ver carrito';
+  @override
+  String storeBrandPoints(String brand) => // propuesto
+      'Puedes usar tus puntos de $brand en este producto.';
+  @override
+  String get storeProPrice => // propuesto
+      'Con Pro pagas menos.';
+  @override
+  String get storeDescription => // propuesto
+      'Descripción';
+  @override
+  String get cartTitle => 'Mi carrito';
+  @override
+  String get cartEmptyTitle => // propuesto
+      'Tu carrito está vacío';
+  @override
+  String get cartEmptyMessage => // propuesto
+      'Agrega productos de la tienda.';
+  @override
+  String get cartUsePoints => 'Usar mis puntos';
+  @override
+  String cartCap(int points) =>
+      'Tope en esta compra: ${_thousands(points)} puntos';
+  @override
+  String get cartSubtotal => 'Subtotal';
+  @override
+  String get cartPointsUsed => 'Puntos usados';
+  @override
+  String get cartBrandPointsUsed => // propuesto
+      'Puntos de marca';
+  @override
+  String get cartTotal => 'Total a pagar';
+  @override
+  String cartPay(int money) => 'Pagar \$ ${_thousands(money)}';
+  @override
+  String get cartRedeem => // propuesto
+      'Canjear con mis puntos';
+  @override
+  String get cartRemove => // propuesto
+      'Quitar';
+  @override
+  String get cartClear => // propuesto
+      'Vaciar carrito';
+  @override
+  String get cartClearTitle => // propuesto
+      '¿Vaciar el carrito?';
+  @override
+  String get cartClearMessage => // propuesto
+      'Quitaremos todos los productos. Tus puntos no se tocan.';
+  @override
+  String get cartClearYes => // propuesto
+      'Sí, vaciar';
+  @override
+  String cartLineDetail(String? size, int quantity) => // propuesto
+      [if (size != null) 'Talla $size', 'Cantidad: $quantity'].join(' · ');
+  @override
+  String get cartBlockLevel => // propuesto
+      'Llega al nivel 2 para usar tus puntos.';
+  @override
+  String get cartBlockMinimum =>
+      'Necesitas al menos 1.000 puntos para canjear.';
+  @override
+  String get cartBlockStore => 'La tienda aún no permite canjear.';
+  @override
+  String get cartConfirmTitle => // propuesto
+      'Confirmar compra';
+  @override
+  String cartConfirmMessage(int points, int money) => // propuesto
+  points == 0
+      ? 'Pagas \$ ${_thousands(money)} en Wompi.'
+      : 'Reservamos ${_thousands(points)} puntos por 30 minutos y pagas \$ ${_thousands(money)} en Wompi. Si el pago no se aprueba, tus puntos vuelven a tu saldo.';
+  @override
+  String cartConfirmPointsOnly(int points) => // propuesto
+      'Usaremos ${_thousands(points)} puntos. Si cancelas el pedido, vuelven a tu saldo.';
+  @override
+  String get cartConfirmYes => // propuesto
+      'Ir a pagar';
+  @override
+  String get cartPriceChanged => // propuesto
+      'El precio cambió. Revisa el total antes de pagar.';
+  @override
+  String get cartPaidTitle => // propuesto
+      '¡Pedido confirmado!';
+  @override
+  String cartPaidMessage(String number) => // propuesto
+      'Tu pedido $number está pagado. Te avisaremos cuando salga.';
+  @override
+  String get cartSeeOrder => // propuesto
+      'Ver pedido';
+  @override
+  String get cartPendingTitle => 'Pago pendiente';
+  @override
+  String cartReserved(int points) => 'Puntos reservados: ${_thousands(points)}';
+  @override
+  String get cartPayOnWeb => 'Pagar en la web';
+  @override
+  String get cartReservedNote =>
+      'Los puntos quedan reservados 30 minutos mientras terminas el pago.';
+  @override
+  String get cartRejected => // propuesto
+      'El pago fue rechazado. Tus puntos volvieron a tu saldo.';
+  @override
+  String get ordersTitle => 'Mis pedidos';
+  @override
+  String get ordersEmptyTitle => // propuesto
+      'Aún no tienes pedidos';
+  @override
+  String get ordersEmptyMessage => // propuesto
+      'Lo que compres en la tienda aparecerá aquí.';
+  @override
+  String orderNumber(String number) => 'Pedido $number';
+  @override
+  String get orderAwaitingPayment => // propuesto
+      'Por pagar';
+  @override
+  String get orderPaymentPending => 'Pago pendiente';
+  @override
+  String get orderPaymentRejected => 'Pago rechazado';
+  @override
+  String get orderPaid => 'Pagado';
+  @override
+  String get orderShipped => 'En camino';
+  @override
+  String get orderDelivered => 'Entregado';
+  @override
+  String get orderReturnRequested => // propuesto
+      'Devolución solicitada';
+  @override
+  String get orderReturned => 'Devuelto';
+  @override
+  String get orderCancelled => // propuesto
+      'Cancelado';
+  @override
+  String orderSummary(DateTime at, int money) => // propuesto
+      '${mediumDate(at)} · \$ ${_thousands(money)}';
+  @override
+  String get orderTitle => 'Detalle del pedido';
+  @override
+  String get orderProducts => 'Productos';
+  @override
+  String get orderShipping => 'Envío';
+  @override
+  String orderTracking(String carrier, String tracking) =>
+      '$carrier · guía $tracking';
+  @override
+  String orderEstimated(DateTime at) => 'Llega hacia el ${mediumDate(at)}';
+  @override
+  String get orderStepPaid => 'Pagado';
+  @override
+  String get orderStepShipped => 'Enviado';
+  @override
+  String get orderStepDelivered => 'Entregado';
+  @override
+  String orderReturnUntil(DateTime at) =>
+      'Puedes pedir devolución hasta el ${mediumDate(at)}.';
+  @override
+  String get orderRequestReturn => 'Pedir devolución';
+  @override
+  String get orderCancel => // propuesto
+      'Cancelar pedido';
+  @override
+  String get orderCancelTitle => // propuesto
+      '¿Cancelar el pedido?';
+  @override
+  String orderCancelMessage(int points) => // propuesto
+  points == 0
+      ? 'El pedido se cancela y no se cobra nada.'
+      : 'Los ${_thousands(points)} puntos reservados vuelven a tu saldo con su vencimiento.';
+  @override
+  String get orderCancelYes => // propuesto
+      'Sí, cancelar';
+  @override
+  String get orderKeep => // propuesto
+      'No, volver';
+  @override
+  String get orderCancelledDone => // propuesto
+      'Pedido cancelado. Tus puntos volvieron a tu saldo.';
+  @override
+  String get orderPaidDone => // propuesto
+      'Pago aprobado.';
+  @override
+  String get orderReturnSent => // propuesto
+      'Enviamos tu solicitud de devolución.';
+  @override
+  String get orderNotFound => // propuesto
+      'No encontramos este pedido.';
+  @override
+  String get returnSizeDoesNotFit => 'La talla no me queda';
+  @override
+  String get returnDefective => 'Llegó con defectos';
+  @override
+  String get returnOther => 'Otro motivo';
+  @override
+  String get returnIntro => 'Cuéntanos por qué lo devuelves.';
+  @override
+  String get returnDetail => // propuesto
+      'Cuéntanos más';
+  @override
+  String get returnDetailPlaceholder => // propuesto
+      'Escribe aquí';
+  @override
+  String get returnSend => 'Enviar solicitud';
+  @override
+  String get returnReasonRequired => // propuesto
+      'Elige un motivo.';
+  @override
+  String get returnDetailRequired => // propuesto
+      'Cuéntanos el motivo.';
+  @override
+  String get returnDetailTooLong => // propuesto
+      'Máximo 280 caracteres.';
+  @override
+  String get returnConfirmTitle => // propuesto
+      '¿Enviar la solicitud?';
+  @override
+  String returnConfirmMessage(int points) => // propuesto
+  points == 0
+      ? 'Si ELSA la aprueba, te devolvemos el dinero.'
+      : 'Si ELSA la aprueba, te devolvemos el dinero y los ${_thousands(points)} puntos vuelven a tu saldo con su vencimiento original. Los que ya vencieron no vuelven.';
+  @override
+  String get returnConfirmYes => // propuesto
+      'Sí, enviar';
+  @override
+  String get clubElsaNotEligible => // propuesto
+      'Tu plan o tu nivel aún no lo permiten.';
+  @override
+  String get clubElsaInsufficient => // propuesto
+      'No te alcanzan los puntos.';
+  @override
+  String get clubElsaStoreDisabled => // propuesto
+      'La tienda aún no permite canjear.';
+  @override
+  String get clubElsaOutOfStock => // propuesto
+      'Este producto se agotó.';
+  @override
+  String get clubElsaQuotaExhausted => // propuesto
+      'Se acabó el cupo de este mes.';
+  @override
+  String get clubElsaAlreadyClaimed => // propuesto
+      'Ya lo usaste en este periodo.';
+  @override
+  String get clubElsaReturnClosed => // propuesto
+      'Ya pasó el plazo de devolución.';
+  @override
+  String get clubElsaGatewayFailed => // propuesto
+      'No pudimos abrir el pago. Inténtalo de nuevo.';
+  @override
+  String get clubElsaSaveFailed => // propuesto
+      'No pudimos guardar. Inténtalo de nuevo.';
+  @override
+  String get clubElsaLoadFailed => // propuesto
+      'No pudimos cargar. Inténtalo de nuevo.';
+
+  /// «en 7 días», «mañana», «hoy».
+  static String _inDays(int days) => days <= 0
+      ? 'hoy'
+      : days == 1
+      ? 'mañana'
+      : 'en $days días';
 
   static String _signed(int v) => v >= 0 ? '+$v' : '$v';
 }
