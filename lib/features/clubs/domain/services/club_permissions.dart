@@ -1,3 +1,4 @@
+import '../../../../core/domain/team_rules.dart';
 import '../entities/club.dart';
 import '../entities/club_member.dart';
 
@@ -24,7 +25,8 @@ enum ClubAction {
 
 /// Modelo de permisos: función pura de mi relación con el club, mi rol y su
 /// visibilidad. La interfaz no muestra lo que no se puede hacer; el backend
-/// aplica lo mismo. Los roles de ELSA (staff) van aparte.
+/// aplica lo mismo. Los roles de staff van en `features/staff`; las reglas
+/// que comparten (último administrador, uno mismo) están en [TeamRules].
 abstract final class ClubPermissions {
   static bool can(Club club, ClubAction action) => switch (action) {
     ClubAction.viewContent ||
@@ -49,12 +51,15 @@ abstract final class ClubPermissions {
   /// Cambiar el rol de [target]. El único administrador no se lo quita.
   static bool canChangeRole(Club club, ClubMember target) =>
       can(club, ClubAction.changeRole) &&
-      !(target.isAdmin && club.adminCount <= 1);
+      !TeamRules.isLastAdmin(
+        isAdmin: target.isAdmin,
+        adminCount: club.adminCount,
+      );
 
   /// Expulsar a [target]: no a mí, ni a otro administrador (antes hay que
   /// quitarle el rol).
   static bool canRemove(Club club, ClubMember target, {String? myId}) =>
       can(club, ClubAction.removeMember) &&
       !target.isAdmin &&
-      target.person.id != myId;
+      !TeamRules.isSelf(target.person.id, myId);
 }

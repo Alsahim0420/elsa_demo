@@ -1,3 +1,5 @@
+import '../../../../core/domain/team_rules.dart';
+
 /// Deporte principal de un club.
 enum ClubSport { cycling, running }
 
@@ -67,7 +69,8 @@ class Club {
   bool get isAdmin => isMember && role == ClubRole.admin;
 
   /// Soy el único administrador: no puedo salir ni dejar el rol (CLUB-028).
-  bool get isSoleAdmin => isAdmin && adminCount <= 1;
+  bool get isSoleAdmin =>
+      TeamRules.isLastAdmin(isAdmin: isAdmin, adminCount: adminCount);
 
   ClubRef get ref => ClubRef(id: id, name: name, logoUrl: logoUrl);
 
