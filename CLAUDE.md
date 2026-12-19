@@ -194,6 +194,14 @@ flutter run --dart-define-from-file=.env.prod # Cognito real (producción)
   `// propuesto`. Pago de eventos: solo «aprobado» inscribe; en proceso o
   rechazado se ve en el evento (`EventPaymentState`).
 
+- Integración con la API: auth ya va contra el backend real en dev, qa y
+  prod (`ApiAuthRemoteDataSource`, `core/network/ApiClient`); el resto sigue
+  simulado. Offline first con Hive cifrado (`core/storage/SecureHive`):
+  sesión y tokens de auth en la caja `auth`. Avance por API en
+  `apis_por_vista.csv` (`python3 tool/avance_apis.py`). Falta confirmar con
+  backend los campos de las respuestas (la colección no trae ejemplos; ver
+  la guía) y probar contra dev con un usuario real. Referidos sin endpoint.
+
 - Club ELSA (`features/club_elsa/`, solo móvil): la sexta pestaña de la barra
   (antes de Perfil); tarjeta de resumen en Mi Perfil (la de Inicio se
   descartó). El backend decide los puntos: la app solo avisa con

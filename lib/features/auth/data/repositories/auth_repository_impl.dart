@@ -7,15 +7,25 @@ import '../../domain/entities/referral.dart';
 import '../../domain/entities/social_provider.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_exception.dart';
+import '../datasources/auth_local_data_source.dart';
 import '../datasources/auth_remote_data_source.dart';
 import '../datasources/social_auth_data_source.dart';
 import '../models/auth_session_model.dart';
 
+/// Offline first: cada sesión que llega del servidor se guarda en el
+/// teléfono ([AuthLocalDataSource]). Al abrir la app se publica primero la
+/// guardada (se entra sin esperar a la red) y luego la del servidor; sin
+/// conexión se sigue con la guardada.
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl({required this._remote, required this._social});
+  AuthRepositoryImpl({
+    required this._remote,
+    required this._social,
+    required this._local,
+  });
 
   final AuthRemoteDataSource _remote;
   final SocialAuthDataSource _social;
+  final AuthLocalDataSource _local;
   final _controller = StreamController<AuthSession>.broadcast();
   AuthSession _session = const AuthSession.unknown();
 
@@ -37,10 +47,38 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<AuthSession>> _session$(
     Future<AuthSessionModel> Function() call,
   ) => _guard(() async {
-    final session = (await call()).toEntity();
+    final model = await call();
+    await _save(model);
+    final session = model.toEntity();
     _publish(session);
     return session;
   });
+
+  /// La caché es la mejor intención: si el teléfono no puede guardar, la
+  /// sesión sigue en memoria.
+  Future<void> _save(AuthSessionModel model) async {
+    try {
+      if (model.status == AuthStatusModel.unauthenticated) {
+        await _local.clear();
+      } else {
+        await _local.writeSession(model);
+      }
+    } catch (_) {}
+  }
+
+  Future<AuthSessionModel?> _cached() async {
+    try {
+      return await _local.readSession();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _forget() async {
+    try {
+      await _local.clear();
+    } catch (_) {}
+  }
 
   Future<Result<T>> _guard<T>(Future<T> Function() call) async {
     try {
@@ -62,6 +100,9 @@ class AuthRepositoryImpl implements AuthRepository {
       AuthException.invalidCode => AuthFailureType.invalidCode,
       AuthException.tooManyRequests => AuthFailureType.tooManyRequests,
       AuthException.cancelled => AuthFailureType.cancelled,
+      AuthException.linkRequired => AuthFailureType.linkRequired,
+      AuthException.passwordResetRequired =>
+        AuthFailureType.passwordResetRequired,
       _ => AuthFailureType.unknown,
     },
     retryAfter: e.retryAfterSeconds == null
@@ -71,12 +112,31 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<AuthSession>> restoreSession() async {
-    final result = await _session$(
-      () async =>
-          await _social.restoreSession() ?? await _remote.currentSession(),
-    );
-    // Si no se pudo restaurar, se trata como sin sesión.
+    final cached = await _cached();
+    // 1. Lo guardado, al instante (también sin conexión).
+    if (cached != null) _publish(cached.toEntity());
+
+    // 2. Lo que diga el servidor.
+    final result = await _session$(() async {
+      final provider = await _social.restoreSession();
+      final remote = provider != null
+          ? await _remote.resolveSession(provider)
+          : await _remote.currentSession();
+      // El código del registro pendiente solo lo recuerda el teléfono.
+      if (remote.status == AuthStatusModel.unauthenticated &&
+          cached?.status == AuthStatusModel.pendingVerification) {
+        return cached!;
+      }
+      return remote;
+    });
+
     if (result is Err<AuthSession>) {
+      final failure = result.failure;
+      final offline =
+          failure is AuthFailure && failure.type == AuthFailureType.network;
+      // Sin conexión se sigue con la sesión guardada.
+      if (offline && cached != null) return Ok(cached.toEntity());
+      // Si no se pudo restaurar, se trata como sin sesión.
       _publish(const AuthSession.unauthenticated());
     }
     return result;
@@ -90,7 +150,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<AuthSession>> signInWithProvider(SocialProvider provider) =>
-      _session$(() => _social.signIn(provider));
+      _session$(
+        () async => _remote.resolveSession(await _social.signIn(provider)),
+      );
 
   @override
   Future<Result<AuthSession>> signUp({
@@ -116,11 +178,16 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<AuthSession>> verifyEmail({required String code}) =>
-      _session$(() => _remote.verifyEmail(code));
+      _session$(() => _remote.verifyEmail(_pendingEmail, code));
+
+  /// Correo al que se mandó el código del registro.
+  String get _pendingEmail =>
+      _session.pendingEmail ?? _session.user?.email ?? '';
 
   @override
   Future<Result<Duration>> resendVerificationCode() => _guard(
-    () async => Duration(seconds: await _remote.resendVerificationCode()),
+    () async =>
+        Duration(seconds: await _remote.resendVerificationCode(_pendingEmail)),
   );
 
   @override
@@ -149,8 +216,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> signOut() => _guard(() async {
-    await _social.signOut();
+    // Primero el servidor (aún con el token) y luego el proveedor.
     await _remote.signOut();
+    await _social.signOut();
+    await _forget();
     _publish(const AuthSession.unauthenticated());
   });
 
@@ -160,13 +229,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<AuthSession>> deactivateAccount() => _session$(() async {
     final user = _session.user;
     if (user == null) throw _noUser;
-    final session = await _remote.deactivateAccount(
-      user.id,
-      user.email,
-      user.name,
-    );
-    await _social.signOut();
-    return session;
+    // Los tokens se conservan: reactivar es una llamada con sesión.
+    return _remote.deactivateAccount(user.id, user.email, user.name);
   });
 
   @override
@@ -175,6 +239,7 @@ class AuthRepositoryImpl implements AuthRepository {
     if (user == null) throw _noUser;
     await _remote.deleteAccount(user.id);
     await _social.signOut();
+    await _forget();
     _publish(const AuthSession.unauthenticated());
   });
 

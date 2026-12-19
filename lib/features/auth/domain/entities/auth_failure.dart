@@ -25,6 +25,14 @@ enum AuthFailureType {
   /// La persona cerró el flujo del proveedor: no se muestra error.
   cancelled,
 
+  /// El correo ya tiene una cuenta con otro método de entrar: hay que
+  /// entrar con ese y vincular este desde la cuenta.
+  linkRequired,
+
+  /// La contraseña era correcta, pero hay que crear una nueva (cuenta
+  /// creada por un administrador).
+  passwordResetRequired,
+
   /// Cualquier otro error.
   unknown,
 }

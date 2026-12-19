@@ -97,6 +97,8 @@ abstract class AppStrings {
   String get errorForbidden;
   String get errorEmailInUse;
   String get errorInvalidCode;
+  String get errorLinkRequired;
+  String get errorPasswordResetRequired;
   String errorTooManyRequests(int seconds);
 
   // ── Validación de formularios ─────────────────────────────────────────
@@ -2480,6 +2482,14 @@ class AppStringsEs extends AppStrings {
       'Ya hay una cuenta con este correo. Inicia sesión o usa otro correo.';
   @override
   String get errorInvalidCode => 'Ese código no es válido o venció.';
+  @override
+  String get errorLinkRequired => // propuesto
+      'Ya tienes una cuenta con este correo. Entra como lo hiciste la '
+      'primera vez y vincula este método desde tu perfil.';
+  @override
+  String get errorPasswordResetRequired => // propuesto
+      'Por seguridad debes crear una contraseña nueva. Toca «¿Olvidaste tu '
+      'contraseña?» para recibir un código.';
   @override
   String errorTooManyRequests(int seconds) => resendCountdown(seconds);
 

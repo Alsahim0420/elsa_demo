@@ -6,6 +6,10 @@ import '../models/referral_model.dart';
 abstract interface class AuthRemoteDataSource {
   Future<AuthSessionModel> currentSession();
 
+  /// Completa la sesión que dio Google o Apple con lo que sabe el servidor
+  /// (cuenta desactivada, términos pendientes).
+  Future<AuthSessionModel> resolveSession(AuthSessionModel fromProvider);
+
   Future<AuthSessionModel> signInWithEmail(String email, String password);
 
   Future<AuthSessionModel> signUp({
@@ -20,10 +24,12 @@ abstract interface class AuthRemoteDataSource {
   /// Mi código para invitar (el mismo que otros escriben al registrarse).
   Future<String> myReferralCode();
 
-  Future<AuthSessionModel> verifyEmail(String code);
+  /// Confirma el código enviado a [email] al registrarse.
+  Future<AuthSessionModel> verifyEmail(String email, String code);
 
-  /// Devuelve los segundos que hay que esperar para el siguiente reenvío.
-  Future<int> resendVerificationCode();
+  /// Reenvía el código a [email]. Devuelve los segundos que hay que esperar
+  /// para el siguiente reenvío.
+  Future<int> resendVerificationCode(String email);
 
   Future<void> requestPasswordReset(String email);
 

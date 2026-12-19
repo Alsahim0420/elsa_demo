@@ -13,6 +13,8 @@ extension AuthMessages on AppStrings {
       AuthFailureType.forbidden => errorForbidden,
       AuthFailureType.emailInUse => errorEmailInUse,
       AuthFailureType.invalidCode => errorInvalidCode,
+      AuthFailureType.linkRequired => errorLinkRequired,
+      AuthFailureType.passwordResetRequired => errorPasswordResetRequired,
       AuthFailureType.tooManyRequests => errorTooManyRequests(
         failure.retryAfter?.inSeconds ?? 0,
       ),

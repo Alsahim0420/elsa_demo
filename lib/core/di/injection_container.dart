@@ -4,6 +4,12 @@ import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
+import '../network/access_token_provider.dart';
+import '../network/api_client.dart';
+import '../storage/secure_hive.dart';
+import '../../features/auth/data/datasources/api/api_auth_remote_data_source.dart';
+import '../../features/auth/data/datasources/auth_local_data_source.dart';
+import '../../features/auth/data/datasources/cognito/cognito_access_token_provider.dart';
 
 import '../../features/auth/domain/usecases/get_my_referral_code.dart';
 import '../../features/billing/domain/entities/pro_feature.dart';
@@ -360,11 +366,17 @@ import '../../features/training/presentation/bloc/training_week/training_week_bl
 /// Localizador de servicios de la app.
 final sl = GetIt.instance;
 
+/// Caja cifrada de Hive con la sesión y los tokens.
+const authBoxName = 'auth';
+
 /// Registra las dependencias según [config] (por defecto, el ambiente de
 /// compilación). En tests se pasan fuentes de datos propias.
 ///
 /// - Google y Apple: Cognito en `qa` y `prod`; simulados en `local`.
-/// - Correo, registro, verificación y recuperación: simulados por ahora.
+/// - Correo, registro, verificación, recuperación, términos, reactivar y
+///   salir: API real (`ApiAuthRemoteDataSource`) en `dev`, `qa` y `prod`;
+///   simulados en `local`. La sesión y los tokens se guardan en Hive cifrado
+///   para abrir la app sin conexión (offline first).
 /// - Onboarding: servidor y permiso de Apple Health simulados; el progreso
 ///   se guarda en el equipo con `flutter_secure_storage`.
 /// - Objetivos y plan: servidor simulado; el GPX se elige con el selector
@@ -399,6 +411,7 @@ final sl = GetIt.instance;
 Future<void> initDependencies({
   AppConfig? config,
   AuthRemoteDataSource? authRemote,
+  AuthLocalDataSource? authLocal,
   SocialAuthDataSource? socialAuth,
   OnboardingRemoteDataSource? onboardingRemote,
   OnboardingLocalDataSource? onboardingLocal,
@@ -450,27 +463,69 @@ Future<void> initDependencies({
       dispose: (c) => c.close(),
     );
 
+  // ── API y almacenamiento local ────────────────────────────────────────
+  // En los ambientes reales: la API con el token de Cognito y Hive cifrado
+  // (offline first). En `local` todo es simulado y en memoria.
+  final real = appConfig.usesCognito;
+  if (real) {
+    sl
+      ..registerLazySingleton(SecureHive.new)
+      ..registerLazySingleton<CognitoTokenStorage>(
+        () => HiveCognitoTokenStorage(
+          () => sl<SecureHive>().box(authBoxName),
+          legacy: SecureCognitoTokenStorage(),
+        ),
+      )
+      ..registerLazySingleton(
+        () => CognitoAuthClient(config: appConfig.cognito, client: sl()),
+      )
+      ..registerLazySingleton<AccessTokenProvider>(
+        () => CognitoAccessTokenProvider(storage: sl(), client: sl()),
+      );
+  }
+  sl.registerLazySingleton(
+    () => ApiClient(
+      config: appConfig,
+      client: sl(),
+      tokens: real ? sl<AccessTokenProvider>() : null,
+    ),
+  );
+
   // ── Auth · datos ──────────────────────────────────────────────────────
   sl
     ..registerLazySingleton<AuthRemoteDataSource>(
-      () => authRemote ?? FakeAuthRemoteDataSource(),
+      () =>
+          authRemote ??
+          (real
+              ? ApiAuthRemoteDataSource(
+                  api: sl(),
+                  tokens: sl(),
+                  cognito: sl(),
+                  // Sin endpoints de referidos en el contrato v0.27.0.
+                  referrals: FakeAuthRemoteDataSource(),
+                )
+              : FakeAuthRemoteDataSource()),
+    )
+    ..registerLazySingleton<AuthLocalDataSource>(
+      () =>
+          authLocal ??
+          (real
+              ? HiveAuthLocalDataSource(() => sl<SecureHive>().box(authBoxName))
+              : InMemoryAuthLocalDataSource()),
     )
     ..registerLazySingleton<SocialAuthDataSource>(
       () =>
           socialAuth ??
-          (appConfig.usesCognito
+          (real
               ? CognitoSocialAuthDataSource(
                   config: appConfig.cognito,
-                  client: CognitoAuthClient(
-                    config: appConfig.cognito,
-                    client: sl(),
-                  ),
-                  storage: SecureCognitoTokenStorage(),
+                  client: sl(),
+                  storage: sl(),
                 )
               : const FakeSocialAuthDataSource()),
     )
     ..registerLazySingleton<AuthRepository>(
-      () => AuthRepositoryImpl(remote: sl(), social: sl()),
+      () => AuthRepositoryImpl(remote: sl(), social: sl(), local: sl()),
     )
     // ── Auth · dominio ──────────────────────────────────────────────────
     ..registerLazySingleton(() => RestoreSession(sl()))

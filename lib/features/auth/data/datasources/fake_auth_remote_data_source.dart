@@ -72,6 +72,11 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
+  Future<AuthSessionModel> resolveSession(
+    AuthSessionModel fromProvider,
+  ) async => _set(fromProvider.toJson());
+
+  @override
   Future<AuthSessionModel> signInWithEmail(
     String email,
     String password,
@@ -149,7 +154,7 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthSessionModel> verifyEmail(String code) async {
+  Future<AuthSessionModel> verifyEmail(String email, String code) async {
     await _delay();
     if (code != validCode) {
       throw const AuthException(AuthException.invalidCode);
@@ -158,7 +163,7 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<int> resendVerificationCode() async {
+  Future<int> resendVerificationCode(String email) async {
     await _delay();
     final now = _clock();
     final next = _nextResendAt;

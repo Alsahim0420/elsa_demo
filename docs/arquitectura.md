@@ -56,7 +56,9 @@ Contexto para trabajar en el código: cómo está organizada la app, qué conven
 | Modelos | `json_serializable` + `json_annotation` (archivos `.g.dart`). **Sin freezed.** |
 | Rutas | `Navigator` de Flutter con rutas nombradas + función de redirección propia (sin go_router) |
 | Auth real | Amazon Cognito, Hosted UI con OAuth 2.0 + PKCE: `flutter_web_auth_2`, `http`, `crypto` |
-| Almacenamiento seguro | `flutter_secure_storage` (tokens) |
+| Almacenamiento seguro | `flutter_secure_storage` (llave de Hive y datos pequeños de otros features) |
+| Offline first | `hive` + `hive_flutter`: cajas cifradas con AES-256 (`SecureHive`), guardan el JSON de los modelos (sin adaptadores ni generadores de Hive) |
+| API | `http` con `ApiClient` (`core/network`): Bearer, refresh ante 401, `Idempotency-Key` UUIDv7 y errores del contrato como `ApiException` |
 | Tipografías e iconos | `google_fonts` (Archivo, Inter, Inter Tight); Phosphor Regular empaquetado en `assets/fonts` |
 | Imágenes vectoriales | `flutter_svg` (logos en `assets/brand`) |
 | Archivos | `file_picker` (elegir el GPX de una ruta). El GPX se lee sin paquetes extra (`GpxParser`). |
@@ -75,6 +77,8 @@ lib/
   core/
     config/app_config.dart  Ambiente (local/qa/prod) y configuración de Cognito
     di/injection_container.dart  Registro de dependencias (get_it)
+    network/                ApiClient, ApiException, AccessTokenProvider y uuidV7
+    storage/secure_hive.dart  Hive cifrado (llave en Keychain / Keystore)
     error/                  Failure (base) y Result<T> (Ok / Err)
     l10n/app_strings.dart   Todos los textos (AppStrings + AppStringsEs)
     domain/                 Tipos que comparten varios features (CursorPage, PersonRef)
@@ -270,17 +274,41 @@ flutter run --dart-define-from-file=.env.prod
 | QA | `https://api.qa.elsa360.com` |
 | prod | `https://api.elsa360.com` |
 
-  Hoy ningún feature la usa: todas las fuentes remotas siguen simuladas. Cuando se conecte un feature, su `RemoteDataSource` real recibe `AppConfig` por la DI y arma las rutas del contrato de su sección.
+  Hoy solo auth la usa (ver [Autenticación](#autenticación)); el resto de fuentes remotas siguen simuladas. Para conectar un feature, su `RemoteDataSource` real recibe `ApiClient` por la DI, llama las rutas del contrato de su sección y traduce `ApiException` a su propia excepción. El avance por API está en `apis_por_vista.csv` (`python3 tool/avance_apis.py` arma el resumen por vista).
 - Los `.env.*` reales **no se versionan** (`.gitignore`); solo `.env.example`. En VS Code hay configuraciones de lanzamiento por ambiente en `.vscode/launch.json`.
 - QA usa el callback `elsa360://elsa360.com/grant` (ya registrado en el App Client). El esquema `elsa360` está registrado en `AndroidManifest.xml` (`CallbackActivity` de `flutter_web_auth_2`); iOS no necesita configuración.
 
 ## Autenticación
 
-| Pieza | Real (qa/prod) | Simulada (local/tests) |
+| Pieza | Real (dev/qa/prod) | Simulada (local/tests) |
 |---|---|---|
-| Google / Apple | `CognitoSocialAuthDataSource`: Hosted UI con `identity_provider=Google` / `SignInWithApple`, PKCE S256, verificación de `state`, intercambio en `/oauth2/token`, comprobación de `iss` y `aud` del ID token | `FakeSocialAuthDataSource` |
-| Tokens | `SecureCognitoTokenStorage` (Keychain / almacenamiento cifrado); se refrescan al restaurar; salir los borra y revoca el refresh token | `InMemoryCognitoTokenStorage` |
-| Correo, registro, verificación, recuperación, términos, reactivar | — (pendiente) | `FakeAuthRemoteDataSource` |
+| Correo, registro, verificación, recuperación, términos, reactivar, desactivar y salir | `ApiAuthRemoteDataSource` contra la API (contrato v0.27.0, secciones `auth` y `account`) | `FakeAuthRemoteDataSource` |
+| Google / Apple | `CognitoSocialAuthDataSource`: Hosted UI con `identity_provider=Google` / `SignInWithApple`, PKCE S256, verificación de `state`, intercambio en `/oauth2/token`, comprobación de `iss` y `aud` del ID token. Luego la API completa la sesión (`resolveSession`) | `FakeSocialAuthDataSource` |
+| Tokens | `HiveCognitoTokenStorage` (caja `auth` cifrada). Trae solos los que hubiera en `SecureCognitoTokenStorage` de versiones anteriores | `InMemoryCognitoTokenStorage` |
+| Token para la API | `CognitoAccessTokenProvider`: refresca en Cognito si está por vencer o tras un 401; varios pedidos comparten un refresh; sin red conserva los tokens | — |
+| Sesión guardada (offline first) | `HiveAuthLocalDataSource` (misma caja) | `InMemoryAuthLocalDataSource` |
+| Referidos | Siguen simulados: el contrato no tiene sus endpoints | `FakeAuthRemoteDataSource` |
+
+Endpoints que usa la app:
+
+| Operación | Endpoint |
+|---|---|
+| Entrar con correo | `POST /v1/auth/password/login` (`channel: mobile`) → tokens del proveedor |
+| Sesión | `GET /v1/account` (nombre, desactivada y fecha para reactivar) + `GET /v1/account/consents` (términos pendientes) |
+| Registro | `POST /v1/auth/signup` (202; la cuenta se crea con la primera llamada con sesión) |
+| Verificar | `POST /v1/auth/signup/confirmation`, luego entra con la contraseña que quedó **solo en memoria** y registra `tos` / `privacy` con `surface: signup` |
+| Reenviar código | `POST /v1/auth/signup/resend` (uno cada 120 s) |
+| Recuperar contraseña | `POST /v1/auth/password/forgot` y `POST /v1/auth/password/reset` |
+| Aceptar términos | `POST /v1/account/consents` por cada pendiente (`Idempotency-Key`) |
+| Reactivar | `POST /v1/account/reactivation` |
+| Desactivar y eliminar | `DELETE /v1/account` (30 días para reactivar; el contrato no tiene borrado inmediato). Desactivar conserva los tokens para poder reactivar; eliminar además sale |
+| Salir | `POST /v1/auth/logout` con Bearer y revocar el refresh token en `/oauth2/revoke` (el servidor no lo revoca con Bearer) |
+
+**Offline first.** `AuthRepositoryImpl` guarda cada sesión que llega del servidor. Al abrir la app publica primero la guardada (se entra sin esperar la red) y después la del servidor; sin conexión se queda con la guardada. El registro pendiente de verificar solo vive en el teléfono, así que sobrevive a cerrar la app (pero la contraseña no: si se cerró, después de verificar se entra a mano). Salir y eliminar borran la caché. Si el teléfono no puede escribir, la sesión sigue en memoria.
+
+**Errores del contrato** (`ApiAuthRemoteDataSource.toAuthException`): `AUTH_INVALID_CREDENTIALS`, `AUTH_CODE_INVALID`, `LIM_RATE_LIMITED` (con `Retry-After`), `AUTH_LINK_REQUIRED` y `AUTH_PASSWORD_RESET_REQUIRED` (textos propuestos), `AUTH_FORBIDDEN` / `AUTH_ACCOUNT_DEACTIVATED` → sin acceso, vencidos y `AUTH_REAUTH_REQUIRED` → «venció», 5xx y sin red → «Algo salió mal» con Reintentar.
+
+**Por confirmar con backend** (la colección no trae ejemplos de respuesta): los campos de la cuenta (`id`, `email`, `full_name`, `status`, `deactivated_at`, `grace_ends_at`), los de cada consentimiento (`type`, `action`, `outdated`) y qué tipos son «Términos y Privacidad» (`ConsentModel.termsTypes`: `tos` y `privacy`), el cuerpo de los tokens del login (`id_token`, `access_token`, `refresh_token`) y la forma del error (`{"code"}` o `{"error": {"code"}}`; se aceptan ambas). Si la lista de consentimientos no se entiende no bloquea la entrada. También falta confirmar que el refresh token del login con contraseña sirve en `/oauth2/token` del mismo App Client.
 
 Datos de prueba del simulador (documentados en `fake_auth_remote_data_source.dart`): cuenta `laura.gomez@ejemplo.co` / `elsa1234`; correos que fuerzan estados (`vencido@`, `sinconexion@`, `sinpermiso@`, `desactivada@`, `terminos@` en `ejemplo.co`); código `123456`; referido `LAURA7Q`.
 
